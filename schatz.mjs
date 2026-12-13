@@ -1,7 +1,7 @@
 import {labels, buildCourse, queue, storageKey, readStats, number} from './model.mjs';
 import {icon} from './icons.mjs';
 import {
-  esc, modes, shell, home, emptyLevel, topicList, topicPage, setPage, library,
+  modes, shell, studyPage, emptyLevel, topicList, topicPicker, wordCell, library,
   results, filters, filtered, detail, saveButton, progressPage, dialogShell
 } from './ui.mjs';
 import {Practice} from './practice.mjs';
@@ -13,7 +13,7 @@ const modal = document.querySelector('#dialog');
 const toast = document.querySelector('#toast');
 const courses = new Map(), cache = new Map();
 const ctx = {};
-let practice, setup, notifyTimer, savedTop = 0;
+let practice, notifyTimer, savedTop = 0;
 let stored = true;
 let nextRefresh = 0;
 
@@ -37,7 +37,6 @@ const save = () => put(storageKey(ctx.course.id),JSON.stringify(ctx.stats));
 function closeDialog() {
   if (modal.open) modal.close();
   modal.innerHTML='';
-  setup=null;
 }
 function showDialog(content) {
   modal.innerHTML=content;
@@ -55,111 +54,75 @@ function scheduleRefresh() {
 function render() {
   scheduleRefresh();
   ctx.resume=savedMatch(ctx.course,ctx.stats);
-  const pages={study:home,topic:topicPage,set:setPage,words:library,progress:progressPage};
-  const content=ctx.course.words.length?pages[ctx.view](ctx):emptyLevel(ctx.view,ctx.course);
+  const page=ctx.view==='progress'?progressPage:ctx.view==='words'?library:studyPage;
+  const content=ctx.course.words.length?page(ctx):emptyLevel(ctx.view,ctx.course);
   app.innerHTML=shell(ctx,content);
   document.title=`${ctx.course.label} · Schatz`;
   document.querySelector('meta[name="theme-color"]').content=
-    document.documentElement.dataset.theme==='dark'?'#121524':'#f8f9fd';
+    document.documentElement.dataset.theme==='dark'?'#131e1c':'#faf9f5';
+  alignSelection();
+}
+function alignSelection() {
+  const list=app.querySelector('.topic-list');
+  const strip=app.querySelector('.set-strip');
+  const item=list?.querySelector('[aria-current]');
+  const active=strip?.querySelector('[aria-current]');
+  if (item && list.clientHeight) list.scrollTop=item.offsetTop-(list.clientHeight-item.offsetHeight)/2;
+  if (active && strip.clientWidth) strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
 }
 function route() {
   practice?.stop();
   practice=null;
   closeDialog();
   const [page,level,param,position]=location.hash.slice(1).split('/');
-  let view=['study','progress','topic','set','words'].includes(page)?page:page==='saved'?'words':'study';
+  const view=page==='progress'?'progress':['words','category','saved'].includes(page)?'words':'study';
   const storedLevel=get('schatz:course');
   let id=courses.has(level)?level:courses.has(storedLevel)?storedLevel:'testdaf';
-  // Existing shared TestDaF set links use #set/source/category/number.
-  if ((!courses.has(level) && view==='set') || page==='path' || page==='category') id='testdaf';
+  // Shared links from the first release used #set/source/category/number.
+  if ((!courses.has(level) && page==='set') || page==='path' || page==='category') id='testdaf';
   const course=courses.get(id);
   if (!cache.has(id)) cache.set(id,readStats(course,get));
   const stats=cache.get(id);
-  const topic=course.byTopic.get(param);
-  const setIndex=Number(position)-1;
-  if (page==='path' && topic) view='topic';
-  if (page==='category') view='words';
-  if ((view==='set'||view==='topic') && !topic) view='study';
-  if (view==='set' && !topic.sets[setIndex]) view='topic';
+  const last=get('schatz:place:'+id)?.split('/') || [];
+  const targeted=['set','topic','path'].includes(page) && course.byTopic.has(param);
+  const topic=course.byTopic.get(targeted?param:last[0]) || course.topics[0];
+  const raw=targeted?(page==='set'?Number(position)-1:-1):Number(last[1]);
+  const setIndex=raw===-1 || topic?.sets[raw]?raw:0;
+  if (view==='study' && topic) put('schatz:place:'+id,topic.id+'/'+setIndex);
   const filter=page==='saved'?'saved':Object.hasOwn(filters,param)?param:'all';
   const category=page==='category'?level:position;
-  const allTopics=ctx.allTopics && ctx.course?.id===id;
-  Object.assign(ctx,{view,course,stats,allTopics,topic,setIndex,filter,visible:40,query:'',
+  Object.assign(ctx,{view,course,stats,topic,setIndex,filter,visible:40,query:'',hiddenSide:'',
+    options:false,limit:'all',reverse:get('schatz:reverse')==='true',shuffle:get('schatz:shuffle')==='true',
     category:course.byTopic.has(category)?category:''});
   put('schatz:course',id);
   if (!location.hash) history.replaceState(null,'',`#study/${id}`);
   render();
   window.scrollTo(0,0);
 }
-
 function currentPool() {
-  if (ctx.view==='set') return ctx.topic.sets[ctx.setIndex];
-  if (ctx.view==='topic') return ctx.topic.words;
   if (ctx.view==='words') return filtered(ctx);
+  if (ctx.view==='study') return ctx.setIndex<0?ctx.topic.words:ctx.topic.sets[ctx.setIndex];
   return ctx.course.words;
 }
-function scopes() {
-  const {course,stats}=ctx;
-  const items=[{id:'all',name:course.label+' · Tüm kelimeler',words:course.words}];
-  if (ctx.view==='words') items.unshift({id:'selection',name:'Ekrandaki liste',words:currentPool()});
-  const saved=stats.saved.map(id=>course.byId.get(id)).filter(Boolean);
-  if (saved.length) items.push({id:'saved',name:'Kaydedilenler',words:saved});
-  const due=queue(course,stats).due;
-  if (due.length) items.push({id:'due',name:'Tekrar zamanı',words:due});
-  for (const topic of course.topics) items.push({id:topic.id,name:topic.title,words:topic.words,topic});
-  return items;
-}
-function choose(mode) {
+
+function play(mode,alternate=false) {
   if (!Object.hasOwn(modes,mode)) return;
-  setup={mode,classic:Object.hasOwn(formats,mode),items:scopes(),set:ctx.view==='set'?ctx.setIndex:-1,
-    scope:ctx.view==='words'?'selection':ctx.view==='set'||ctx.view==='topic'?ctx.topic.id:'all',
-    shuffle:false,reverse:false,limit:ctx.view==='set'?'all':'10'};
-  configure();
-}
-function selection() {
-  const scope=setup.items.find(o=>o.id===setup.scope);
-  const words=setup.set<0?scope.words:scope.topic.sets[setup.set];
-  const name=scope.name+(setup.set<0?'':' · Set '+(setup.set+1));
-  return {scope,name,words};
-}
-function configure() {
-  const {mode,classic,items,set,reverse,shuffle}=setup;
-  const {scope,words}=selection();
-  const match=mode==='match';
-  const multichoice=mode==='test'||mode==='race';
-  const limits=(classic?[10,20]:mode==='cards'?[5,10,20,40]:[5,10,20]).filter(n=>n<words.length).map(String);
-  if (classic || words.length <= (multichoice?20:40)) limits.push('all');
-  if (!limits.includes(setup.limit)) setup.limit=limits.at(-1);
-  const pairCount=Math.min(6,words.length);
-  const noPairs=match && !canPair(classic && setup.limit!=='all'?words.slice(0,Number(setup.limit)):words);
-  const info=classic?{
-    cards:'Kartı çevirip ne kadar iyi bildiğini seç. Tur sonunda kalan kartlara dönebilirsin.',
-    test:'Dört seçenekten doğru karşılığı bul. Test sen bitirene kadar sürer. Yönü istediğin zaman değiştirebilirsin.',
-    match:'Almanca ve Türkçe karşılıkları iki sütunda eşleştir. Her doğru cevapta yeni bir çift gelir ve kartlar karışır. Süre sınırı yok.'
-  }:{
-    cards:'Kartı çevir ve ne kadar iyi hatırladığını seç. Sonraki tekrarını bu puan belirler.',
-    test:'Çoktan seçmeli ve doğru–yanlış sorularını yanıtla. Tur sonunda hatalarını tekrar çalışabilirsin.',
-    match:`${pairCount} Almanca ve Türkçe çifti en kısa sürede bul. Kartlara istediğin sırayla dokun.`,
-    race:'Düşen kelimenin karşılığını süre dolmadan bul. Her doğru cevapla hız artar. Üç canın var.'
-  };
-  showDialog(dialogShell(modes[mode][0],`
-    ${formats[mode]?`<div class="segmented format-choice" role="group" aria-label="Çalışma biçimi">${formats[mode].map((label,i)=>
-      `<button data-a="format" data-id="${i}" aria-pressed="${classic===(i===0)}">${label}</button>`).join('')}</div>`:''}
-    <p class="dialog-desc">${info[mode]}</p>
-    ${match && classic && ctx.resume?`<button class="link" data-a="resume">Yarım kalan eşleştirmeye dön ${icon('right',16)}</button>`:''}
-    <label class="form-field">Kelime grubu<select id="scope">${items.map(o=>
-      `<option value="${esc(o.id)}" ${o===scope?'selected':''}>${esc(o.name)} (${number(o.words.length)})</option>`).join('')}</select></label>
-    ${scope.topic?`<label class="form-field">Set<select id="set"><option value="-1">Tüm setler</option>
-    ${scope.topic.sets.map((list,i)=>`<option value="${i}" ${i===set?'selected':''}>Set ${i+1} · ${list.length} kelime</option>`).join('')}</select></label>`:''}
-    ${match&&!classic?'':`<fieldset><legend>Kelime sayısı</legend><div class="segmented">
-      ${limits.map(n=>`<button data-a="limit" data-id="${n}" aria-pressed="${setup.limit===n}">${n==='all'?'Tümü ('+words.length+')':n}</button>`).join('')}
-    </div></fieldset>`}
-    ${match?'':`<fieldset><legend>Yön</legend><div class="segmented">
-      ${['Almanca → Türkçe','Türkçe → Almanca'].map((d,i)=>`<button data-a="reverse" data-id="${i}" aria-pressed="${Boolean(i)===reverse}">${d}</button>`).join('')}
-    </div></fieldset>`}
-    ${mode==='cards'?`<label class="check-row"><input type="checkbox" id="shuffle" ${shuffle?'checked':''}> Kartları karıştır</label>`:''}
-    ${noPairs?'<p class="warn">Eşleştirme için karşılıkları farklı en az iki kelime seç.</p>':''}
-    <button class="primary wide" data-a="start" ${!words.length||noPairs?'disabled':''}>Başla ${icon('right',18)}</button>`));
+  const {course,view,topic,setIndex,reverse,shuffle,limit}=ctx;
+  const words=currentPool();
+  if (!words.length) return;
+  const classic=!alternate && Object.hasOwn(formats,mode);
+  const scope=view==='study'?topic.id+'/'+setIndex:view==='words'?ctx.filter+'/'+ctx.category:'all';
+  const name=view==='study'?topic.title+(setIndex<0?'':' · Set '+(setIndex+1)):
+    course.label+' · '+(view==='words'?(ctx.query?'Arama sonuçları':filters[ctx.filter]):'Tüm kelimeler');
+  const max=mode==='race'||(!classic&&mode==='test')?20:words.length;
+  const count=Math.min(max,limit==='all'?words.length:Number(limit));
+  const source=buildDeck(words,null,shuffle||(!classic&&mode!=='cards')).slice(0,count);
+  if (mode==='match'&&!canPair(source)) {
+    notify('Eşleştirme için karşılıkları farklı en az iki kelime gerekli.');
+    return;
+  }
+  const choices=words.length<5?course.words:words;
+  launch({name,scope,originalMode:mode,classic,source,choices,reverse});
 }
 function launch(options) {
   closeDialog();
@@ -175,18 +138,6 @@ function launch(options) {
     }
   });
 }
-function start() {
-  if (!setup) return;
-  const {mode,classic,set,reverse,shuffle,limit}=setup;
-  const {words,name,scope}=selection();
-  if (!words.length || (mode==='match' && words.length<2)) return;
-  const count=limit==='all'?words.length:Number(limit);
-  const source=classic?buildDeck(words,null,mode==='cards' && shuffle).slice(0,count):
-    mode==='match'?words:buildDeck(words,null,shuffle||mode!=='cards').slice(0,count);
-  const choices=words.length<5?ctx.course.words:words;
-  launch({name,scope:scope.id+'/'+set,originalMode:mode,classic,source,choices,reverse});
-}
-
 function refreshWords() {
   const container=document.querySelector('#results');
   if (container) container.innerHTML=results(ctx);
@@ -206,6 +157,7 @@ function bookmark(id) {
 }
 function updateFilter() {
   ctx.visible=40;
+  ctx.limit='all';
   const url=`#words/${ctx.course.id}/${ctx.filter}${ctx.category?'/'+ctx.category:''}`;
   history.replaceState(null,'',url);
   render();
@@ -225,10 +177,24 @@ function click(event) {
       render();break;
     }
     case 'close':closeDialog();break;
-    case 'all-topics':
-      ctx.allTopics=!ctx.allTopics;
-      document.querySelector('#topics').innerHTML=topicList(ctx,ctx.allTopics);
-      document.querySelector('[data-a="all-topics"]').focus({preventScroll:true});
+    case 'topics':
+      showDialog(dialogShell(course.id==='testdaf'?'Konular':'Üniteler',topicPicker(ctx,true)));
+      break;
+    case 'hide-language':
+      ctx.hiddenSide=ctx.hiddenSide===id?'':id;
+      if (ctx.view==='words') refreshWords();
+      else render();
+      break;
+    case 'reveal':
+      if (course.byId.has(id)) el.outerHTML=wordCell(course.byId.get(id),ctx.hiddenSide);
+      break;
+    case 'play':play(id);break;
+    case 'alternate':play(id,true);break;
+    case 'options':
+      ctx.options=!ctx.options;
+      document.querySelector('#options').hidden=!ctx.options;
+      document.querySelector('[aria-controls="options"]').setAttribute('aria-expanded',String(ctx.options));
+      if (!ctx.options) document.querySelector('[aria-controls="options"]').focus({preventScroll:true});
       break;
     case 'goal':
       showDialog(dialogShell('Günlük hedef',`<p class="dialog-desc">Her gün kaç farklı kelime çalışmak istersin?</p>
@@ -237,21 +203,15 @@ function click(event) {
     case 'daily': {
       const {daily}=queue(course,stats);
       if (daily.length) launch({originalMode:'cards',source:daily,name:course.label+' · Akıllı tekrar',scope:'daily'});
-      else render();
+      else notify('Tüm tekrarların güncel.');
       break;
     }
-    case 'setup':choose(id);break;
-    case 'format':setup.classic=id==='0';configure();break;
     case 'resume': {
       const resume=savedMatch(course,stats);
       if (resume) launch({classic:true,originalMode:'match',name:resume.name,scope:resume.scope,
         source:resume.ids.map(id=>course.byId.get(id)),resume});
       break;
     }
-    case 'practice-list':choose('cards');break;
-    case 'limit':setup.limit=id;configure();break;
-    case 'reverse':setup.reverse=!!Number(id);configure();break;
-    case 'start':start();break;
     case 'filter':ctx.filter=id;updateFilter();break;
     case 'clear':ctx.filter='all';ctx.category='';ctx.query='';updateFilter();break;
     case 'more':ctx.visible+=40;refreshWords();break;
@@ -261,11 +221,13 @@ function click(event) {
 }
 function change({target}) {
   switch (target.id) {
-    case 'category':ctx.category=target.value;updateFilter();break;
-    case 'scope':setup.scope=target.value;setup.set=-1;configure();break;
-    case 'set':setup.set=Number(target.value);setup.limit=setup.set<0?'10':'all';configure();break;
-    case 'shuffle':setup.shuffle=target.checked;break;
+    case 'category':ctx.category=target.value;updateFilter();return;
+    case 'direction':ctx.reverse=target.value==='tr';put('schatz:reverse',String(ctx.reverse));break;
+    case 'limit':ctx.limit=target.value;break;
+    case 'shuffle':ctx.shuffle=target.checked;put('schatz:shuffle',String(ctx.shuffle));break;
+    default:return;
   }
+  document.querySelector('[aria-controls="options"]')?.toggleAttribute('data-custom',ctx.reverse||ctx.shuffle||ctx.limit!=='all');
 }
 function keydown(e) {
   if (!practice || modal.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -284,14 +246,22 @@ document.addEventListener('click',click);
 document.addEventListener('change',change);
 document.addEventListener('keydown',keydown);
 document.addEventListener('input',e=>{
-  if (e.target.id==='search') {ctx.query=e.target.value;ctx.visible=40;refreshWords();}
+  if (e.target.id==='search') {ctx.query=e.target.value;ctx.limit='all';ctx.visible=40;refreshWords();}
+  if (['topic-search','find-topic'].includes(e.target.id)) {
+    const list=e.target.closest('.picker').querySelector('.topic-list');
+    list.innerHTML=topicList(ctx,e.target.value);
+    list.scrollTop=0;
+  }
 });
 modal.addEventListener('click',e=>{
+  if (e.target.closest('a[href]')) {
+    modal.close();
+    return;
+  }
   if (e.target!==modal) return;
   const r=modal.getBoundingClientRect();
   if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) closeDialog();
 });
-modal.addEventListener('cancel',()=>{setup=null;});
 try {
   const res=await fetch('./data.json');
   if (!res.ok) throw Error('Kelime dosyası alınamadı');
@@ -299,6 +269,7 @@ try {
   for (const id of Object.keys(labels)) courses.set(id,buildCourse(id,data));
   route();
   window.addEventListener('hashchange',route);
+  window.addEventListener('resize',alignSelection);
   function refreshDue() {
     if (document.hidden || practice || modal.open || Date.now()<nextRefresh) return;
     if (ctx.view==='words' && ctx.filter==='due') {scheduleRefresh();refreshWords();}
@@ -310,6 +281,12 @@ try {
   });
   setInterval(refreshDue,10000);
   if ('serviceWorker' in navigator && window.isSecureContext) {
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{
+        if (!practice && !modal.open && !ctx.query && !document.hidden) location.reload();
+        else notify('Yeni sürüm hazır. Çalışman bitince sayfayı yenileyebilirsin.');
+      },{once:true});
+    }
     navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>notify('Çevrimdışı kullanım açılamadı.'));
   }
 } catch (error) {

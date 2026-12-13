@@ -40,6 +40,7 @@ test('Offline start under a GitHub Pages subdirectory with no outside requests',
   assert.equal(await offline('./'),files.get(url('index.html')));
   assert.match((await offline('./?start=1')).toString(),/schatz\.mjs/);
   assert.equal(JSON.parse(await offline('data.json')).words.length,1696);
+  assert.equal([...files.keys()].filter(key=>key.endsWith('.webp')).length,26);
   assert.equal(await offline('https://example.test/other/data.json'),undefined);
   assert.equal(await offline('index.html','POST'),undefined);
   // Every browser-side module, font and image referenced by a cached file must be cached too.

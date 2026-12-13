@@ -12,6 +12,12 @@ Schatz, Almanca kelimeleri Türkçe karşılıklarıyla çalışmak için mobil 
 
 ## Çalışma
 
+Çalış ekranı doğrudan kelimelerle açılır. Uygulama en son baktığınız konu ve seti her seviye için ayrı hatırlar. Geniş ekranlarda soldaki listeden, dar ekranlarda Konular veya Üniteler düğmesinden arama yapabilirsiniz. Setlerin yanındaki Tümü seçeneği konunun bütün kelimelerini gösterir.
+
+Almanca veya Türkçe başlığına dokunarak bir sütunu gizleyin. Göster düğmesi tek bir cevabı açar. Kelimeye dokunarak ayrıntıları inceleyebilir, yer imiyle kaydedebilirsiniz.
+
+Çalışma düğmeleri seçtiğiniz seti veya arama sonuçlarını hemen açar. Yön, kelime sayısı, karıştırma ve diğer çalışma modları için düğmelerin sağındaki ayarlar simgesini kullanın. Günlük tekrarı üst çubuktan başlatabilir, hedefi İlerleme ekranında değiştirebilirsiniz.
+
 - **Kartlar** modunda Tekrar et, Kararsızım veya Biliyorum seçenekleriyle ilerleyin. Önceki karta dönebilir, tur sonunda kalanları çalışabilirsiniz. Akıllı tekrar seçeneğinde dört puan ve sonraki tekrar aralıkları görünür.
 - **Test** siz bitirene kadar dört seçenekli sorularla devam eder. Yönü test sırasında değiştirebilirsiniz. Doğru yanıtta sonraki soru otomatik gelir. Yanlış yanıtta doğru karşılığı inceleyip Sonraki soru düğmesine dokunun. Karma test seçeneği doğru–yanlış sorularını da içerir.
 - **İkili eşleştirme** modunda solda Almanca, sağda Türkçe kelimeler yer alır. İki taraftan da başlayabilirsiniz. Her doğru eşleşmeden sonra yeni bir çift gelir ve iki sütun karışır. Ara ver ve çık düğmesiyle aynı seviyede son oyuna dönebilir, Bitir düğmesiyle sonucu görebilirsiniz. Süreli oyun seçeneğinde altı çifti zamana karşı eşleştirin.
