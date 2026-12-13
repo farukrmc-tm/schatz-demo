@@ -6,6 +6,7 @@ Schatz, Almanca kelimeleri Türkçe karşılıklarıyla çalışmak için mobil 
 
 - TestDaF'ın 1.696 kelimesi ve örnek cümleleri özgün `data.json` dosyasındadır. 26 konudaki 159 set aynı sırayı izler. Örneğin `#set/egitim/1.1/1` bağlantısı ilk seti açar.
 - A1 için `a1.mjs` dosyasında Netzwerk Neu A1 listesindeki 1.241 kelime ve ifade, 12 ünite halinde PDF sırasıyla yer alır. Alt konu ve PDF sayfası kelime ayrıntılarında görünür.
+- A2 için `a2.mjs` dosyasındaki 1.160 kelime ve ifade, Netzwerk Neu A2 listesindeki sırayla 12 üniteye ve 109 sete ayrılmıştır. Kelime ayrıntılarında kaynak PDF sayfası görünür.
 - A1, A2, B1 ve B2 listeleri `levels.mjs` dosyasında ayrı tutulur. Listesi henüz eklenmeyen seviyede boş durum ekranı görünür.
 - Her seviyenin listesi `{ id, title, words }` biçimindeki konulardan oluşur. Konu kimliklerini bağlantılarda kullanılabilecek kısa ve benzersiz metinler olarak seçin. Her kelimede `id`, `de` ve `tr` zorunludur. `exampleDe`, `exampleTr`, `grammar`, `register`, `topic` ve `hint` alanları isteğe bağlıdır. İlerlemeyi korumak için kelime kimliğini o seviyede benzersiz ve kalıcı tutun.
 

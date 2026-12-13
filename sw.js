@@ -1,8 +1,8 @@
 // Bump the version with the app shell. Do not touch unrelated caches or study records.
 const prefix = 'schatz-2:' + self.registration.scope + ':';
-const cacheName = prefix + '20261214.1';
+const cacheName = prefix + '20261214.2';
 const files = [
-  'index.html','manifest.webmanifest','schatz.css','schatz.mjs','data.json','levels.mjs','a1.mjs',
+  'index.html','manifest.webmanifest','schatz.css','schatz.mjs','data.json','levels.mjs','a1.mjs','a2.mjs',
   'model.mjs','icons.mjs','practice.mjs','ui.mjs','vendor/studydeck.mjs','vendor/ts-fsrs.mjs',
   'assets/mark.svg','assets/cards.svg','assets/dm-sans-latin-wght-normal.woff2',
   'assets/dm-sans-latin-ext-wght-normal.woff2'
