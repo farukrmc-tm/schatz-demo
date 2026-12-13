@@ -14,8 +14,7 @@ export function recordLearningAnswer(round,id,correct) {
   if(round.streaks[id]>=2)round.mastered.push(id);
   else if(!round.queue.includes(id))round.queue.push(id);
 }
-export function lessonShareText(lesson,words) {
-  const course=lesson.source.startsWith('daily-')?'Günlük Hayat':lesson.source==='a2'?'A2':'TestDaF';
-  return `WortAtlas · ${course} · Ünite ${lesson.category} · Set ${lesson.setNumber}\n${words.length} kelime ve ifade\n\n`+
+export function lessonShareText(lesson,words,course='TestDaF') {
+  return `Schatz · ${course} · Ünite ${lesson.category} · Set ${lesson.setNumber}\n${words.length} kelime ve ifade\n\n`+
     words.map((w,i)=>`${i+1}. ${w.de.replace(/\*/g,'')} — ${w.tr}`).join('\n');
 }

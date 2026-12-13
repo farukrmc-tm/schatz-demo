@@ -18,7 +18,10 @@ self.addEventListener('fetch',event=>{
    if(media&&response.ok&&cache&&request.cache!=='no-store')await cache.put(request,response.clone()).catch(()=>{});
    return response;
   }catch(error){
-   const hit=cache?await (request.mode==='navigate'?cache.match(new URL('index.html',self.registration.scope).href):cache.match(request,{ignoreSearch:true})).catch(()=>null):null;
+   // A refreshed offline copy can contain several versions of the same module.
+   // Always serve the script and stylesheet revisions requested by the cached HTML.
+   const key=request.mode==='navigate'?new URL('index.html',self.registration.scope).href:request;
+   const hit=cache?await cache.match(key,{ignoreSearch:media}).catch(()=>null):null;
    if(hit)return hit;
    return new Response('Bu içerik çevrimdışı kullanım için indirilmedi.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
   }

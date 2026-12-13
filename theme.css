@@ -191,10 +191,7 @@
 :root[data-theme] .match-feedback,:root[data-theme] .match-foot{font-size:12px}
 :root[data-theme] .flash-face strong{font-size:34px;font-weight:700}
 :root[data-theme] .flash-example{font-size:15px;line-height:1.65;font-weight:400}
-:root[data-theme] .writing-input-wrap{background:var(--white);border:1px solid var(--line);border-radius:18px}
-:root[data-theme] .writing-input-wrap input{font-size:20px;font-weight:400}
-:root[data-theme] .special-keys button{background:var(--surface);border:0;min-width:39px;min-height:40px;border-radius:11px}
-:root[data-theme] .test-feedback h3,:root[data-theme] .written-feedback h3{font-size:18px}
+:root[data-theme] .test-feedback h3{font-size:18px}
 :root[data-theme] .test-feedback>p,:root[data-theme] .test-feedback>small{font-size:14px;font-weight:400}
 
 /* Supporting surfaces use the same materials. */
@@ -486,3 +483,45 @@
 /* Three destination navigation */
 :root[data-theme] .bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
 :root[data-theme] .bottom-nav>button{flex:1;min-width:0}
+
+/* Keep all five destinations on a single row, including on narrow phones. */
+.level-picker{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(76px,1.55fr);
+ max-width:1040px;margin:0 auto 24px;gap:4px;padding:5px;
+ background:var(--surface);border:1px solid var(--line);border-radius:19px;
+}
+.level-picker button{
+ min-width:0;min-height:46px;padding:0 4px;border:0;border-radius:14px;
+ background:transparent;color:var(--ink);font-size:16px;line-height:1.2;
+}
+.level-picker button[aria-pressed="true"]{
+ background:var(--ink);color:var(--paper);box-shadow:0 2px 4px #0001;
+}
+@media(hover:hover){
+ .level-picker button[aria-pressed="false"]:hover{background:var(--accent-soft)}
+}
+.level-empty{
+ max-width:1040px;margin:0 auto;padding:clamp(32px,6vw,64px) 22px;text-align:center;
+ border-radius:26px;background:var(--surface);
+}
+.level-symbol{
+ display:grid;place-items:center;margin:0 auto 22px;
+ width:68px;height:68px;background:var(--white);color:var(--accent);border-radius:22px;
+}
+.level-symbol .i{width:34px;height:34px}
+.level-empty :is(h1,h2){font-size:clamp(23px,3vw,32px);margin:0}
+.level-empty p{font-size:15px;line-height:1.65;max-width:420px;margin:12px auto 22px}
+@media(max-width:480px){
+ .level-picker{gap:2px;padding:4px;margin-bottom:18px}
+ .level-picker button{font-size:14px;min-height:44px}
+}
+
+/* Three stacked actions keep the study controls aligned with the card. */
+:root[data-theme] .set-mode-list{grid-template-columns:minmax(0,1fr);gap:10px}
+:root[data-theme] .set-mode-list .set-mode{
+ flex-direction:row;align-items:center;min-height:80px;padding:15px 18px;gap:15px;border-radius:18px;
+}
+:root[data-theme] .set-mode-list .set-mode>.i{position:static;margin-left:auto}
+:root[data-theme] .set-mode-list .set-mode-copy{text-align:left}
+:root[data-theme] .set-mode-list .set-mode-copy small{margin-top:3px}
+:root[data-theme] .insights-grid{grid-template-columns:minmax(0,1fr)}
