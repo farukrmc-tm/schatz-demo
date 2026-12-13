@@ -1,14 +1,22 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<script>try{var t=localStorage.getItem('wortatlas-theme-v20')?(localStorage.getItem('wortatlas-theme')||'light'):'light';document.documentElement.dataset.theme=t==='dark'||t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){}</script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f5f2ff"><meta name="description" content="A1, A2, B1, B2 ve TestDaF bölümlerinde Almanca çalış. Eşleştir, test çöz, örnek cümlelerle pekiştir.">
-<title>Schatz · Almanca kelime atölyen</title>
-<link rel="icon" href="schatz-logo.png" type="image/png"><link rel="apple-touch-icon" href="schatz-logo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css?v=48">
-<link rel="stylesheet" href="./redesign.css?v=48"><link rel="stylesheet" href="./workspace.css?v=48"><link rel="stylesheet" href="./night.css?v=48"><link rel="stylesheet" href="./theme.css?v=48"></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9fd">
+  <meta name="description" content="Schatz ile Almanca kelimeleri kartlar, eşleştirme ve akıllı tekrarlarla öğren.">
+  <title>Schatz · Almanca</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('schatz:theme')||'light'}catch{}</script>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/dm-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="schatz.css">
+  <script type="module" src="schatz.mjs"></script>
+</head>
 <body>
-<div id="app"><div class="loading"><img class="schatz-logo" src="./schatz-logo.png" alt="Schatz" width="170" height="78"><p>Kelime atölyen hazırlanıyor…</p></div></div>
-<div id="modal-root"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="app.mjs?v=48"></script>
-</body></html>
+  <div id="app"><div class="loading"><img src="assets/mark.svg" width="52" height="52" alt="Schatz">Kelimeler hazırlanıyor…</div></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div role="status" aria-live="polite" id="toast"></div>
+</body>
+</html>

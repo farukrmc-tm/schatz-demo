@@ -1,0 +1,8 @@
+// Supply the four CEFR lists as groups of { id, title, de?, words: [{ id, de, tr, ... }] }.
+// IDs are stable within a level. The original TestDaF catalog is always loaded separately.
+export const lists = {
+  a1: [],
+  a2: [],
+  b1: [],
+  b2: []
+};
