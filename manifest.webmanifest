@@ -1,1 +1,6 @@
-{"id": "./", "name": "Schatz · Kelime Atölyen", "short_name": "Schatz", "description": "TestDaF için Almanca–Türkçe kelime atölyen. 1.696 madde, 159 set; kartlar, öğren, test ve eşleştirme.", "lang": "tr", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f5f2ff", "theme_color": "#f5f2ff", "icons": [{"src": "schatz-logo.png", "type": "image/png", "sizes": "1902x827", "purpose": "any"}], "shortcuts": [{"name": "Kelimelerim", "url": "./#words"}, {"name": "Kaydettiklerim", "url": "./#saved"}]}
+{
+  "id":"./", "name":"Schatz · Almanca kelimeler", "short_name":"Schatz", "lang":"tr",
+  "start_url":"./", "scope":"./", "display":"standalone",
+  "background_color":"#f8f9fd", "theme_color":"#5544ed",
+  "icons":[{"src":"assets/mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

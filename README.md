@@ -1,5 +1,42 @@
-# Schatz TestDaF demo
+# Schatz
 
-Hesap gerektirmeyen statik deneme sürümü. 1696 kelime, 26 konu ve 159 set. İlerleme yalnızca kullanılan tarayıcıda saklanır.
+Schatz, Almanca kelimeleri Türkçe karşılıklarıyla çalışmak için mobil uyumlu bir web uygulamasıdır. İlk açılışta TestDaF seçilir. Uygulama son seçilen seviyeyi bu tarayıcıda hatırlar.
 
-GitHub Pages: Settings → Pages → Deploy from a branch → main → /(root).
+## Kelime listeleri
+
+- TestDaF'ın 1.696 kelimesi ve örnek cümleleri özgün `data.json` dosyasındadır. 26 konudaki 159 set aynı sırayı izler. Örneğin `#set/egitim/1.1/1` bağlantısı ilk seti açar.
+- A1 için `a1.mjs` dosyasında Netzwerk Neu A1 listesindeki 1.241 kelime ve ifade, 12 ünite halinde PDF sırasıyla yer alır. Alt konu ve PDF sayfası kelime ayrıntılarında görünür.
+- A1, A2, B1 ve B2 listeleri `levels.mjs` dosyasında ayrı tutulur. Listesi henüz eklenmeyen seviyede boş durum ekranı görünür.
+- Her seviyenin listesi `{ id, title, words }` biçimindeki konulardan oluşur. Konu kimliklerini bağlantılarda kullanılabilecek kısa ve benzersiz metinler olarak seçin. Her kelimede `id`, `de` ve `tr` zorunludur. `exampleDe`, `exampleTr`, `grammar`, `register`, `topic` ve `hint` alanları isteğe bağlıdır. İlerlemeyi korumak için kelime kimliğini o seviyede benzersiz ve kalıcı tutun.
+
+## Çalışma
+
+- **Kartlar** modunda kartı çevirip Tekrar, Zor, İyi veya Kolay seçeneklerinden birini işaretleyin. Düğmelerde tahmini tekrar aralıkları görünür.
+- **Test** çoktan seçmeli ve doğru–yanlış sorularını bir araya getirir. Kartlar ve Test her iki dil yönünde kullanılabilir.
+- **Eşleştir** oyununda en fazla altı çift için süre tutulur. **Kelime yarışı** oyununda düşen ifadenin karşılığını üç seçenek arasından seçin. Üç canınız var.
+- Günlük çalışmada önce süresi gelen tekrarlar, ardından yeni kelimeler sunulur. Varsayılan hedef günde 10 farklı kelimedir. Aynı gün bir kelimeyi tekrar çalışmak hedef sayacını yeniden artırmaz.
+- ts-fsrs her kartın bir sonraki tekrar tarihini hesaplar. Test ve oyunlarda yanlış cevaplar erken tekrara alınır. Henüz süresi gelmeyen bir kelimeyi doğru yanıtlamak mevcut tekrar tarihini korur.
+
+İlerleme, kaydedilen kelimeler, günlük hedef ve oyun rekorları her seviye için ayrı bir `schatz:v2:` anahtarıyla tarayıcıda saklanır. Yeni uygulama önceki sürümün kayıtlarını değiştirmez. Eski puanlar bu takvime aktarılmaz.
+
+## Yerel kullanım
+
+Derleme veya paket kurulumu gerekmez. Proje dizininde aşağıdaki komutu çalıştırın ve [yerel sayfayı](http://localhost:8000/) açın.
+
+```sh
+python3 -m http.server 8000
+```
+
+İlk başarılı çevrimiçi kurulumdan sonra uygulama, kelimeler ve yazı tipleri çevrimdışı kullanılabilir. Service worker için HTTPS veya localhost gerekir. Yayına çıkarken `sw.js` içindeki önbellek sürümünü artırın ve yeni çalışma dosyalarını varlık listesine ekleyin.
+
+Otomatik testleri Node.js 22 veya üzeriyle çalıştırabilirsiniz.
+
+```sh
+node --test
+```
+
+## Kaynaklar
+
+- [StudyDeck](https://github.com/bendawg2010/StudyDeck/tree/f0f02f82ed47264ca8e028fd9a66519b92683bae) kart, test, eşleştirme ve Blocks mantığı Türkçe dokunmatik arayüz için `vendor/studydeck.mjs` içinde uyarlandı. [MIT lisansı](vendor/studydeck.LICENSE.txt)
+- [ts-fsrs 5.4.2](https://github.com/open-spaced-repetition/ts-fsrs/tree/bb71e35a2f5af5a5ac6cce9ef7c41ad24855721d) zamanlayıcısı `vendor/ts-fsrs.mjs` içinde yerel ES modülü olarak sunulur. Kullanımdan kaldırılmış Date uzantıları dahil edilmedi. [MIT lisansı](vendor/ts-fsrs.LICENSE.txt)
+- [DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) yazı tipinin Latin ve genişletilmiş Latin dosyaları [Fontsource](https://github.com/fontsource/font-files/tree/fa8c73271b90ac671cdbeb4524a934487d6a3efa) üzerinden alınmıştır. [SIL Open Font License](assets/OFL.txt)
