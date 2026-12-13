@@ -194,6 +194,7 @@ export function detail(ctx,w) {
     <p>${esc(w.tr)}</p>
     <div class="tags">${[w.grammar,w.register].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
     ${w.exampleDe?`<div class="examples"><strong lang="de">${esc(w.exampleDe)}</strong><p>${esc(w.exampleTr)}</p></div>`:''}
+    ${ctx.course.id==='a1'?`<p class="hint">${esc(w.topic)}<br>Netzwerk Neu A1 · PDF s. ${w.pdfPage}</p>`:''}
     ${w.hint?`<p class="hint">${esc(w.hint)}</p>`:''}
     <div class="title-row detail-bottom"><span>${icon('time',17)}Sonraki tekrar</span><strong>${c?formatDue(c):'Henüz çalışılmadı'}</strong></div>
     </div>`);

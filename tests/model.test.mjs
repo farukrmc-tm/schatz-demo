@@ -130,3 +130,17 @@ test('StudyDeck matching avoids duplicate texts and records missed pairs once', 
   assert.equal(selectTile(board,c).finished,true);
   assert.equal(board.matchedCount,4);
 });
+
+test('A1 keeps all 24 PDF pages in unit and column order', () => {
+  const course=buildCourse('a1');
+  assert.equal(course.byId.size,1241);
+  assert.deepEqual(course.topics.map(t=>t.words.length),[91,123,112,112,97,95,97,112,104,92,105,101]);
+  assert.equal(course.topics.flatMap(t=>t.sets).length,120);
+  const counts=[66,25,73,50,63,49,64,48,71,26,62,33,63,34,66,46,65,39,62,30,61,44,63,38];
+  assert.deepEqual(course.words.map(w=>w.pdfPage),counts.flatMap((n,i)=>Array(n).fill(i+1)));
+  assert.ok(course.words.every(w=>w.term && w.tr && w.topic && !exam.byId.has(w.id)));
+  assert.equal(course.words[0].term,'der Name, -n');
+  assert.equal(course.words[2].term,'dein (Wie ist dein Name?)');
+  assert.equal(course.words.at(-1).tr,'dilemek, istemek');
+  assert.equal(queue(course,initialStats()).daily[0].id,course.words[0].id);
+});
