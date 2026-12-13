@@ -4,8 +4,8 @@ import {labels, number, day, shift, streak, queue, percent, filterWords, isDue, 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 export const modes = {
   cards:['Kartlar','Çevir ve hatırla'],
-  test:['Test','Kendini sına'],
-  match:['Eşleştir','6 çifti bul'],
+  test:['Test','4 seçenek · Sınırsız'],
+  match:['İkili eşleştirme','İki sütunda eşleştir'],
   race:['Kelime yarışı','Zamana karşı oyna']
 };
 export const progress = (n,d) => `<span class="track" role="progressbar" aria-label="İlerleme" aria-valuenow="${percent(n,d)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent(n,d)}%"></i></span>`;
@@ -119,6 +119,10 @@ export function home(ctx) {
       <img class="hero-art" src="assets/cards.svg" width="344" height="242" alt="">
     </section>${goalPanel(stats,today,now)}
   </div>
+  ${ctx.resume?`<button class="panel resume-match" data-a="resume">
+    ${badge('match',2)}<span><strong>Eşleştirmeye devam et</strong>
+    <small>${esc(ctx.resume.name)} · ${ctx.resume.good} doğru · ${ctx.resume.wrong} hata</small></span>
+    ${icon('right',18)}</button>`:''}
   <section class="section"><div class="title-row"><h2>Çalışma modları</h2></div>${modeButtons()}</section>
   <div id="topics">${topicList(ctx,ctx.allTopics)}</div>`;
 }

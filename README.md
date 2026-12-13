@@ -12,9 +12,10 @@ Schatz, Almanca kelimeleri Türkçe karşılıklarıyla çalışmak için mobil 
 
 ## Çalışma
 
-- **Kartlar** modunda kartı çevirip Tekrar, Zor, İyi veya Kolay seçeneklerinden birini işaretleyin. Düğmelerde tahmini tekrar aralıkları görünür.
-- **Test** çoktan seçmeli ve doğru–yanlış sorularını bir araya getirir. Kartlar ve Test her iki dil yönünde kullanılabilir.
-- **Eşleştir** oyununda en fazla altı çift için süre tutulur. **Kelime yarışı** oyununda düşen ifadenin karşılığını üç seçenek arasından seçin. Üç canınız var.
+- **Kartlar** modunda Tekrar et, Kararsızım veya Biliyorum seçenekleriyle ilerleyin. Önceki karta dönebilir, tur sonunda kalanları çalışabilirsiniz. Akıllı tekrar seçeneğinde dört puan ve sonraki tekrar aralıkları görünür.
+- **Test** siz bitirene kadar dört seçenekli sorularla devam eder. Yönü test sırasında değiştirebilirsiniz. Doğru yanıtta sonraki soru otomatik gelir. Yanlış yanıtta doğru karşılığı inceleyip Sonraki soru düğmesine dokunun. Karma test seçeneği doğru–yanlış sorularını da içerir.
+- **İkili eşleştirme** modunda solda Almanca, sağda Türkçe kelimeler yer alır. İki taraftan da başlayabilirsiniz. Her doğru eşleşmeden sonra yeni bir çift gelir ve iki sütun karışır. Ara ver ve çık düğmesiyle aynı seviyede son oyuna dönebilir, Bitir düğmesiyle sonucu görebilirsiniz. Süreli oyun seçeneğinde altı çifti zamana karşı eşleştirin.
+- **Kelime yarışı** oyununda düşen ifadenin karşılığını üç seçenek arasından seçin. Üç canınız var.
 - Günlük çalışmada önce süresi gelen tekrarlar, ardından yeni kelimeler sunulur. Varsayılan hedef günde 10 farklı kelimedir. Aynı gün bir kelimeyi tekrar çalışmak hedef sayacını yeniden artırmaz.
 - ts-fsrs her kartın bir sonraki tekrar tarihini hesaplar. Test ve oyunlarda yanlış cevaplar erken tekrara alınır. Henüz süresi gelmeyen bir kelimeyi doğru yanıtlamak mevcut tekrar tarihini korur.
 

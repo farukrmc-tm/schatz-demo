@@ -5,6 +5,7 @@ import {
   results, filters, filtered, detail, saveButton, progressPage, dialogShell
 } from './ui.mjs';
 import {Practice} from './practice.mjs';
+import {Classic, formats, savedMatch, canPair} from './classic.mjs';
 import {buildDeck} from './vendor/studydeck.mjs';
 
 const app = document.querySelector('#app');
@@ -53,6 +54,7 @@ function scheduleRefresh() {
 }
 function render() {
   scheduleRefresh();
+  ctx.resume=savedMatch(ctx.course,ctx.stats);
   const pages={study:home,topic:topicPage,set:setPage,words:library,progress:progressPage};
   const content=ctx.course.words.length?pages[ctx.view](ctx):emptyLevel(ctx.view,ctx.course);
   app.innerHTML=shell(ctx,content);
@@ -109,9 +111,9 @@ function scopes() {
 }
 function choose(mode) {
   if (!Object.hasOwn(modes,mode)) return;
-  setup={mode,items:scopes(),set:ctx.view==='set'?ctx.setIndex:-1,
+  setup={mode,classic:Object.hasOwn(formats,mode),items:scopes(),set:ctx.view==='set'?ctx.setIndex:-1,
     scope:ctx.view==='words'?'selection':ctx.view==='set'||ctx.view==='topic'?ctx.topic.id:'all',
-    shuffle:ctx.view!=='set' && ctx.view!=='topic',reverse:false,limit:ctx.view==='set'?'all':'10'};
+    shuffle:false,reverse:false,limit:ctx.view==='set'?'all':'10'};
   configure();
 }
 function selection() {
@@ -121,40 +123,50 @@ function selection() {
   return {scope,name,words};
 }
 function configure() {
-  const {mode,items,set,reverse,shuffle}=setup;
+  const {mode,classic,items,set,reverse,shuffle}=setup;
   const {scope,words}=selection();
   const match=mode==='match';
   const multichoice=mode==='test'||mode==='race';
-  const limits=(mode==='cards'?[5,10,20,40]:[5,10,20]).filter(n=>n<words.length).map(String);
-  if (words.length <= (multichoice?20:40)) limits.push('all');
+  const limits=(classic?[10,20]:mode==='cards'?[5,10,20,40]:[5,10,20]).filter(n=>n<words.length).map(String);
+  if (classic || words.length <= (multichoice?20:40)) limits.push('all');
   if (!limits.includes(setup.limit)) setup.limit=limits.at(-1);
   const pairCount=Math.min(6,words.length);
-  const info={
+  const noPairs=match && !canPair(classic && setup.limit!=='all'?words.slice(0,Number(setup.limit)):words);
+  const info=classic?{
+    cards:'Kartı çevirip ne kadar iyi bildiğini seç. Tur sonunda kalan kartlara dönebilirsin.',
+    test:'Dört seçenekten doğru karşılığı bul. Test sen bitirene kadar sürer. Yönü istediğin zaman değiştirebilirsin.',
+    match:'Almanca ve Türkçe karşılıkları iki sütunda eşleştir. Her doğru cevapta yeni bir çift gelir ve kartlar karışır. Süre sınırı yok.'
+  }:{
     cards:'Kartı çevir ve ne kadar iyi hatırladığını seç. Sonraki tekrarını bu puan belirler.',
     test:'Çoktan seçmeli ve doğru–yanlış sorularını yanıtla. Tur sonunda hatalarını tekrar çalışabilirsin.',
     match:`${pairCount} Almanca ve Türkçe çifti en kısa sürede bul. Kartlara istediğin sırayla dokun.`,
     race:'Düşen kelimenin karşılığını süre dolmadan bul. Her doğru cevapla hız artar. Üç canın var.'
   };
-  showDialog(dialogShell(modes[mode][0],`<p class="dialog-desc">${info[mode]}</p>
+  showDialog(dialogShell(modes[mode][0],`
+    ${formats[mode]?`<div class="segmented format-choice" role="group" aria-label="Çalışma biçimi">${formats[mode].map((label,i)=>
+      `<button data-a="format" data-id="${i}" aria-pressed="${classic===(i===0)}">${label}</button>`).join('')}</div>`:''}
+    <p class="dialog-desc">${info[mode]}</p>
+    ${match && classic && ctx.resume?`<button class="link" data-a="resume">Yarım kalan eşleştirmeye dön ${icon('right',16)}</button>`:''}
     <label class="form-field">Kelime grubu<select id="scope">${items.map(o=>
       `<option value="${esc(o.id)}" ${o===scope?'selected':''}>${esc(o.name)} (${number(o.words.length)})</option>`).join('')}</select></label>
     ${scope.topic?`<label class="form-field">Set<select id="set"><option value="-1">Tüm setler</option>
     ${scope.topic.sets.map((list,i)=>`<option value="${i}" ${i===set?'selected':''}>Set ${i+1} · ${list.length} kelime</option>`).join('')}</select></label>`:''}
-    ${match?'':`<fieldset><legend>Kelime sayısı</legend><div class="segmented">
+    ${match&&!classic?'':`<fieldset><legend>Kelime sayısı</legend><div class="segmented">
       ${limits.map(n=>`<button data-a="limit" data-id="${n}" aria-pressed="${setup.limit===n}">${n==='all'?'Tümü ('+words.length+')':n}</button>`).join('')}
-    </div></fieldset>
-    <fieldset><legend>Yön</legend><div class="segmented">
+    </div></fieldset>`}
+    ${match?'':`<fieldset><legend>Yön</legend><div class="segmented">
       ${['Almanca → Türkçe','Türkçe → Almanca'].map((d,i)=>`<button data-a="reverse" data-id="${i}" aria-pressed="${Boolean(i)===reverse}">${d}</button>`).join('')}
     </div></fieldset>`}
     ${mode==='cards'?`<label class="check-row"><input type="checkbox" id="shuffle" ${shuffle?'checked':''}> Kartları karıştır</label>`:''}
-    ${match && words.length<2?'<p class="warn">Eşleştirme için en az iki kelime seç.</p>':''}
-    <button class="primary wide" data-a="start" ${!words.length||match&&words.length<2?'disabled':''}>Başla ${icon('right',18)}</button>`));
+    ${noPairs?'<p class="warn">Eşleştirme için karşılıkları farklı en az iki kelime seç.</p>':''}
+    <button class="primary wide" data-a="start" ${!words.length||noPairs?'disabled':''}>Başla ${icon('right',18)}</button>`));
 }
 function launch(options) {
   closeDialog();
   savedTop=window.scrollY;
   window.scrollTo(0,0);
-  practice=new Practice({
+  const Session=options.classic?Classic:Practice;
+  practice=new Session({
     host:app, course:ctx.course, stats:ctx.stats, save, shuffle:false, reverse:false, ...options,
     exit:()=>{
       practice=null;
@@ -165,13 +177,14 @@ function launch(options) {
 }
 function start() {
   if (!setup) return;
-  const {mode,set,reverse,shuffle,limit}=setup;
+  const {mode,classic,set,reverse,shuffle,limit}=setup;
   const {words,name,scope}=selection();
   if (!words.length || (mode==='match' && words.length<2)) return;
-  const count=mode==='match'||limit==='all'?words.length:Number(limit);
-  const source=mode==='match'?words:buildDeck(words,null,shuffle||mode!=='cards').slice(0,count);
+  const count=limit==='all'?words.length:Number(limit);
+  const source=classic?buildDeck(words,null,mode==='cards' && shuffle).slice(0,count):
+    mode==='match'?words:buildDeck(words,null,shuffle||mode!=='cards').slice(0,count);
   const choices=words.length<5?ctx.course.words:words;
-  launch({name,scope:scope.id+'/'+set,originalMode:mode,source,choices,reverse});
+  launch({name,scope:scope.id+'/'+set,originalMode:mode,classic,source,choices,reverse});
 }
 
 function refreshWords() {
@@ -228,6 +241,13 @@ function click(event) {
       break;
     }
     case 'setup':choose(id);break;
+    case 'format':setup.classic=id==='0';configure();break;
+    case 'resume': {
+      const resume=savedMatch(course,stats);
+      if (resume) launch({classic:true,originalMode:'match',name:resume.name,scope:resume.scope,
+        source:resume.ids.map(id=>course.byId.get(id)),resume});
+      break;
+    }
     case 'practice-list':choose('cards');break;
     case 'limit':setup.limit=id;configure();break;
     case 'reverse':setup.reverse=!!Number(id);configure();break;
@@ -243,7 +263,7 @@ function change({target}) {
   switch (target.id) {
     case 'category':ctx.category=target.value;updateFilter();break;
     case 'scope':setup.scope=target.value;setup.set=-1;configure();break;
-    case 'set':setup.set=Number(target.value);configure();break;
+    case 'set':setup.set=Number(target.value);setup.limit=setup.set<0?'10':'all';configure();break;
     case 'shuffle':setup.shuffle=target.checked;break;
   }
 }

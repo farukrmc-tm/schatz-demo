@@ -57,7 +57,7 @@ export class Practice {
     if (this.timed && !this.done && !this.answered) this.runTimer();
   }
 
-  flash() {
+  flashFace() {
     const w=this.word;
     const front=this.reverse?w.tr:w.term, back=this.reverse?w.term:w.tr;
     const side=this.flipped ? back : front;
@@ -74,7 +74,11 @@ export class Practice {
         ${sample?`<span class="example" lang="${de?'de':'tr'}">${esc(sample)}</span>`:''}
         <span class="flip-tip">${icon('repeat',16)} ${flipTip}</span>
       </button>
-    </div>
+    </div>`;
+  }
+  flash() {
+    const w=this.word;
+    return `${this.flashFace()}
     ${this.flipped?`<div class="judge"><p>Bu kelimeyi ne kadar iyi hatırladın?</p>
       <div class="ratings">${preview(this.stats,w.id).map(({label,grade,wait})=>
         `<button data-a="grade" data-id="${grade}" class="grade-${grade}">${label}<small>${wait}</small></button>`).join('')}</div>
