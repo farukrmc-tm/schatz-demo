@@ -144,3 +144,22 @@ test('A1 keeps all 24 PDF pages in unit and column order', () => {
   assert.equal(course.words.at(-1).tr,'dilemek, istemek');
   assert.equal(queue(course,initialStats()).daily[0].id,course.words[0].id);
 });
+
+test('A2 preserves both columns of the 24 PDF pages, including wrapped sentences', () => {
+  const course=buildCourse('a2');
+  const a1=buildCourse('a1');
+  assert.equal(course.byId.size,1160);
+  assert.deepEqual(course.topics.map(t=>t.words.length),[72,108,98,88,97,105,111,117,95,94,78,97]);
+  const sets=course.topics.flatMap(t=>t.sets);
+  assert.equal(sets.length,109);
+  assert.deepEqual(sets.flat(),course.words);
+  const counts=[60,12,60,48,60,38,60,28,60,37,60,45,60,51,60,57,60,35,60,34,60,18,60,37];
+  assert.deepEqual(course.words.map(w=>w.pdfPage),counts.flatMap((n,i)=>Array(n).fill(i+1)));
+  assert.ok(course.words.every(w=>w.term && w.tr && !exam.byId.has(w.id) && !a1.byId.has(w.id)));
+  assert.equal(course.words[0].term,'geboren sein');
+  assert.equal(course.words[30].term,'der Verein, -e');
+  assert.equal(course.byId.get('a2-06-023').term,'Wo möchten Sie sitzen: am Gang oder Fenster?');
+  assert.equal(course.byId.get('a2-11-034').term,'Mit wem hast du dich so lang unterhalten?');
+  assert.equal(course.byId.get('a2-11-036').term,'Ich erinnere mich noch an den letzten Ausflug.');
+  assert.equal(course.words.at(-1).tr,'her zamanki gibi');
+});
