@@ -1,0 +1,30 @@
+name: Schatz mobile web checks
+on:
+  push:
+    branches: [codex/kisisel-kutuphane]
+    paths-ignore: ['**.md']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test && npm run build
+      - run: npm install --no-save --ignore-scripts --no-package-lock playwright@1.56.1
+      - run: npm run test:browser
+        env:
+          CHROME_CHANNEL: chrome
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schatz-mobile
+          path: qa-results/
+          retention-days: 7

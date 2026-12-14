@@ -518,3 +518,62 @@ kbd{font:700 13px DM,system-ui;width:30px;height:30px;flex:none;display:grid;pla
   .resume-match{padding:13px;gap:10px}
   .resume-match strong{font-size:15px}
 }
+
+/* Personal library and practice share the classic surfaces and type scale. */
+.utility,.extra-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;justify-content:space-between}
+.utility{margin-top:8px}
+.add-bar{margin:0 0 12px;justify-content:flex-start}
+.extra-filters:not(:empty){margin-top:10px;gap:10px}
+.extra-filters select{flex:1 1 165px;min-width:0}
+.link,.back,.chips button,.primary.small,.segmented button,.switcher a,summary,.check-row{min-height:44px}
+.icon-btn,.tools .icon-btn,.goal .icon-btn{min-width:44px;min-height:44px}
+.goal .icon-btn{margin:-6px -5px}
+.goal-options button{overflow-wrap:anywhere}
+.goal-options small{display:block;margin-top:5px}
+.goal-options button:disabled{color:var(--muted);background:var(--subtle)}
+.form-field input,.form-field textarea{font:500 16px/1.45 DM,sans-serif;border:1px solid var(--line);color:var(--ink);background:var(--bg);padding:12px;margin:6px 0 0;width:100%;border-radius:13px;min-height:48px;resize:vertical}
+dialog{overflow-wrap:anywhere}
+dialog .fold{border-block:1px solid var(--line);margin:16px 0}
+.fold[open]{padding-bottom:14px}
+summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;padding-block:12px}
+.import-row{padding:12px 0;border-top:1px solid var(--line)}
+.import-row select{margin-top:6px}
+.import-row small,.report small,.solution small{display:block}
+.warn:not(:empty){margin:12px 0}
+.detail p,.solution,.import-row div{white-space:pre-wrap}
+.report{margin-top:18px}
+.report h3{margin-top:20px}
+.report p,.history>p{margin-top:10px}
+.report small{margin-top:12px;line-height:1.55}
+.bars i{min-height:0}
+.recall{min-height:clamp(230px,43dvh,425px);padding:clamp(28px,8dvh,80px) 7% 34px;text-align:center;overflow-wrap:anywhere}
+.recall h2,.solution strong{display:block;font-size:clamp(26px,5vw,40px);line-height:1.22;letter-spacing:-.035em;margin:18px 0 6px}
+.solution{border-top:1px solid var(--line);padding-top:18px;margin-top:24px}
+.solution strong{font-size:clamp(22px,4vw,30px);margin:0 0 10px;color:var(--accent)}
+.solution p,.solution small{margin-top:8px}
+.daily-actions,#task{text-align:center;margin-top:16px}
+.daily-actions .primary{margin:0;min-height:56px}
+.daily-actions [role=alert]:not(:empty),.finished [role=alert]{color:var(--red);margin:12px auto}
+.undo{display:flex;margin:10px auto}
+.drill .recall{min-height:150px;padding-block:30px}
+#task .form-field{text-align:left}
+.letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;margin-top:12px}
+.letters button{border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:44px}
+.feedback{padding:18px;background:var(--tint);color:var(--ink);border-radius:16px;overflow-wrap:anywhere}
+.feedback p{margin-top:6px}
+#task .link{margin-top:8px}
+@media(max-width:560px){
+  .daily-actions .ratings,.judge .ratings{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .daily-actions .ratings button{padding:10px}
+  .add-bar{gap:0 12px}
+  .add-bar .link{font-size:13px;gap:5px}
+  .utility .link{min-height:44px}
+  .chips{gap:7px;margin:12px 0}
+  .chips button{padding:8px 13px}
+  .goal .icon-btn{margin:-6px -6px -6px 0}
+  .recall{padding-top:clamp(28px,7dvh,62px)}
+}
+@media(max-width:380px){
+  .letters{grid-template-columns:repeat(4,1fr)}
+  .add-bar .link:last-child{width:100%;justify-content:flex-start}
+}

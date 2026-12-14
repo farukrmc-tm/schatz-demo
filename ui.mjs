@@ -1,5 +1,7 @@
+import {resume} from './learning.mjs';
+import {fields,noun} from './vocab.mjs';
 import {icon} from './icons.mjs';
-import {labels, number, day, shift, streak, queue, percent, filterWords, isDue, State} from './model.mjs';
+import {labels, number, day, shift, streak, queue, percent, filterWords, isDue, skillLabels, keyFor, wasSeen} from './model.mjs';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 export const modes = {
@@ -63,7 +65,8 @@ export function emptyLevel(view,course) {
   return `<section class="panel empty">${badge('book')}
     <h2>${course.label} kelimeleri henüz eklenmedi</h2>
     <p>${view==='progress'?'Bu seviyede çalışmaya başladığında ilerlemen burada görünecek.':'Bu seviyenin kelime listesi eklendiğinde çalışmaya başlayabilirsin.'}</p>
-    <a class="primary" href="#${view}/testdaf">TestDaF’a geç ${icon('right',18)}</a></section>`;
+    <button data-a="upload" class="primary">Kelimelerimi ekle ${icon('right',18)}</button>
+    <div><button class="link" data-a="settings">Ayarlar</button></div></section>`;
 }
 
 const topicIcons = {graduate:'college', clock:'time',activity:'race',brain:'star',wallet:'cards',spark:'star',bolt:'race',chat:'book',briefcase:'test',scale:'college',train:'match',radio:'cards',chip:'test',compass:'target'};
@@ -75,7 +78,7 @@ export function topicList({course,stats}, all) {
   return `<section class="section"><div class="title-row"><h2>Konular</h2>
     ${course.topics.length>6?`<button data-a="all-topics" aria-expanded="${all}" class="link">${all?'Daha az göster':'Tümünü gör ('+course.topics.length+')'} ${icon(all?'down':'right',17)}</button>`:''}</div>
     <div class="topics">${course.topics.slice(0,all?undefined:6).map(t=>{
-      const count=t.words.filter(w=>stats.cards[w.id]).length;
+      const count=t.words.filter(w=>wasSeen(w,stats)).length;
       return `<a class="topic panel" href="#topic/${course.id}/${t.id}">
         <div class="topic-name">${topicBadge(t)}<div><h3>${esc(t.title)}</h3><small>${t.words.length} kelime · ${t.sets.length} set</small></div>${icon('next',17)}</div>
         <div class="topic-foot">${progress(count,t.words.length)}<small>%${percent(count,t.words.length)}</small></div>
@@ -101,9 +104,13 @@ function goalPanel(stats,today,now) {
 
 export function home(ctx) {
   const {course,stats}=ctx, now=new Date();
-  const {today, daily, due, upcoming}=queue(course,stats,now);
+  const {today, daily, due, upcoming, fresh}=queue(course,stats,now);
   const review=Math.min(due.length,daily.length);
-  const extra=today>=stats.goal;
+  const pending=resume(course,stats,now);
+  const incomplete=!course.words.some(w=>w.tr);
+  const edit=!pending && !daily.length && (!upcoming.length && !fresh.length || incomplete);
+  const title=pending?'Kaldığın yerden':daily.length?review?'Tekrar zamanı':'Bugünün kelimeleri':edit?'Listeni tamamla':'Bugünlük tamam';
+  const action=pending?'Devam et':daily.length?review?'Tekrarları çalış':'Çalışmaya başla':edit?'Listemi düzenle':'Ayarlar';
   const subtitle = [
     review && review+' tekrar',
     daily.length>review && (daily.length-review)+' yeni kelime'
@@ -112,9 +119,9 @@ export function home(ctx) {
     <section class="hero">
       <div class="hero-copy">
         <span class="eyebrow">${icon('star',16)} Akıllı tekrar</span>
-        <h2>${!daily.length?'Tüm kartlar güncel':review?'Tekrar zamanı':extra?'Bir tur daha?':'Bugünün kelimeleri'}</h2>
-        <p>${daily.length?subtitle:`Sıradaki tekrar ${formatDue(stats.cards[upcoming[0].id])}`}</p>
-        <button class="primary" data-a="${daily.length?'daily':'setup'}" data-id="cards">${!daily.length?'Kartları incele':review?'Tekrara başla':today&&!extra?'Devam et':'Çalışmaya başla'} ${icon('right',19)}</button>
+        <h2>${title}</h2>
+        <p>${pending?pending.items.length+' kart kaldı':daily.length?subtitle:edit?'Bu çalışma için eksik alanları ekle.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'Bugünkü sınıra ulaştın.'}</p>
+        <button class="primary" data-a="${pending||daily.length?'daily':edit?'manage':'settings'}">${action} ${icon('right',19)}</button>
       </div>
       <img class="hero-art" src="assets/cards.svg" width="344" height="242" alt="">
     </section>${goalPanel(stats,today,now)}
@@ -124,6 +131,8 @@ export function home(ctx) {
     <small>${esc(ctx.resume.name)} · ${ctx.resume.good} doğru · ${ctx.resume.wrong} hata</small></span>
     ${icon('right',18)}</button>`:''}
   <section class="section"><div class="title-row"><h2>Çalışma modları</h2></div>${modeButtons()}</section>
+  <div class="utility"><button class="link" data-a="exercises">Diğer alıştırmalar ${icon('right',16)}</button>
+    <button class="link" data-a="settings">Ayarlar</button></div>
   <div id="topics">${topicList(ctx,ctx.allTopics)}</div>`;
 }
 
@@ -142,7 +151,7 @@ export function topicPage({course,stats,topic}) {
     ${modeButtons()}
     <section class="section"><div class="title-row"><h2>Kelime setleri</h2></div><div class="sets">
     ${topic.sets.map((words,i)=>{
-      const n=words.filter(w=>stats.cards[w.id]).length;
+      const n=words.filter(w=>wasSeen(w,stats)).length;
       return `<a class="panel set-row" href="#set/${course.id}/${topic.id}/${i+1}">
       <div class="title-row"><h3>Set ${i+1}</h3><small>${n} / ${words.length} kelime</small></div>
       <div class="preview" lang="de">${words.slice(0,3).map(w=>esc(w.term)).join(' · ')}</div>${progress(n,words.length)}</a>`;
@@ -151,7 +160,7 @@ export function topicPage({course,stats,topic}) {
 
 export function rows(words,stats) {
   return words.map(w=>`<div class="word-row">
-    <button data-a="word" data-id="${esc(w.id)}"><strong lang="de">${esc(w.term)}</strong><span>${esc(w.tr)}</span></button>
+    <button data-a="word" data-id="${esc(w.id)}"><strong lang="de">${esc(w.term)}</strong><span>${esc(w.tr||'Anlam ekle')}</span></button>
     ${saveButton(w.id,stats)}</div>`).join('');
 }
 
@@ -164,23 +173,46 @@ export function setPage({course,stats,topic,setIndex}) {
     <div class="set-nav">${setIndex?back(`#set/${course.id}/${topic.id}/${setIndex}`,'Önceki set'):'<span></span>'}
     ${setIndex+1<topic.sets.length?`<a class="link" href="#set/${course.id}/${topic.id}/${setIndex+2}">Sonraki set ${icon('right',17)}</a>`:''}</div>`;
 }
-export const filters = {all:'Tümü', saved:'Kaydedilenler', due:'Tekrar zamanı', new:'Yeni', seen:'Çalışılanlar'};
-export const filtered = ctx => filterWords(ctx.course.words,ctx.stats,ctx.filter,ctx.category,ctx.query);
+export const filters = {all:'Tümü', saved:'Kaydedilenler', due:'Tekrar zamanı', new:'Yeni', seen:'Çalışılanlar',missing:'Anlam eksik',archived:'Arşiv'};
+export function filtered(ctx) {
+  const {course,stats,filter,category,query,collection,levelTag,groupTag}=ctx;
+  const words=filter==='archived'?course.all.filter(w=>w.archived):course.words;
+  const c=stats.collections.find(c=>c.id===collection);
+  return filterWords(words,stats,filter,category,query).filter(w=>
+    (!c||c.ids.includes(w.id)) && (!levelTag||w.level===levelTag) && (!groupTag||w.group===groupTag));
+}
+function tagFilter(course,key,title,selected) {
+  const tags=[...new Set(course.words.map(w=>w[key]).filter(Boolean))];
+  return tags.length?`<select id="${key}Tag" aria-label="${title}"><option value="">${title}</option>
+    ${tags.map(t=>`<option ${selected===t?'selected':''} value="${esc(t)}">${esc(t)}</option>`).join('')}</select>`:'';
+}
 export function library(ctx) {
   const {course,filter,category,query}=ctx;
   return `<section class="library">
+    <div class="utility add-bar">
+      <button class="link" data-a="add">${icon('pencil',16)} Kelime ekle</button>
+      <button class="link" data-a="upload">İçe aktar</button>
+      <button class="link" data-a="collection">Koleksiyon oluştur</button>
+    </div>
     <div class="controls">
       <label class="search">${icon('search')}<input type="search" aria-label="Kelime ara" placeholder="Almanca veya Türkçe ara" autocomplete="off" id="search" value="${esc(query)}"></label>
       <select aria-label="Konu seç" id="category"><option value="">Tüm konular</option>${course.topics.map(t=>`<option value="${esc(t.id)}" ${category===t.id?'selected':''}>${esc(t.title)}</option>`).join('')}</select>
     </div>
-    <div class="chips" role="group" aria-label="Kelime filtresi">${Object.entries(filters).map(([id,text])=>
+    <div class="extra-filters">
+      ${ctx.stats.collections.length?`<select aria-label="Koleksiyon" id="collection"><option value="">Tüm koleksiyonlar</option>
+      ${ctx.stats.collections.map(c=>`<option value="${c.id}" ${ctx.collection===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}
+      ${ctx.collection?`<button data-a="collection" data-id="${esc(ctx.collection)}" class="link">Adını değiştir</button>`:''}
+      ${tagFilter(course,'level','Tüm seviyeler',ctx.levelTag)}${tagFilter(course,'group','Tüm kategoriler',ctx.groupTag)}
+    </div>
+    <div class="chips" role="group" aria-label="Kelime filtresi">${Object.entries(filters)
+      .filter(([id])=>id===filter || (id==='archived'?course.all.length>course.words.length:id!=='missing'||course.words.some(w=>!w.tr))).map(([id,text])=>
       `<button data-a="filter" data-id="${id}" aria-pressed="${filter===id}">${text}</button>`).join('')}
     </div><div id="results">${results(ctx)}</div></section>`;
 }
 export function results(ctx) {
   const words=filtered(ctx);
   return words.length?`<div class="title-row list-title"><strong role="status">${number(words.length)} kelime</strong>
-    <button data-a="practice-list" class="primary small">Kartlarla çalış ${icon('right',17)}</button></div>
+    ${ctx.filter==='archived'?'':`<button data-a="exercises" class="primary small">Çalış ${icon('right',17)}</button>`}</div>
     <div class="panel words">${rows(words.slice(0,ctx.visible),ctx.stats)}</div>
     ${words.length>ctx.visible?`<button class="secondary more" data-a="more">Daha fazla göster ${icon('down',17)}</button>`:''}`:
     `<div class="empty panel">${badge(ctx.filter==='saved'?'save':'search')}<h2>${ctx.filter==='saved'?'Kaydedilen kelime bulunamadı':ctx.filter==='due'?'Bekleyen tekrar yok':'Kelime bulunamadı'}</h2>
@@ -192,47 +224,73 @@ export function dialogShell(title,body) {
 }
 
 export function detail(ctx,w) {
-  const c=ctx.stats.cards[w.id];
-  return dialogShell(ctx.course.byTopic.get(w.category).title,`<div class="detail">
+  const times=Object.entries(skillLabels).map(([skill,label])=>[label,ctx.stats.cards[keyFor(w,skill)]]).filter(([,c])=>c);
+  const data={...w,article:w.article||noun(w).article,plural:w.plural||noun(w).plural};
+  const details=[...['article','plural','present','past','perfect','prefix','level','group','note','target','alternatives'].map(k=>[fields[k],data[k]]),...(w.extra||[])];
+  return dialogShell(ctx.course.byTopic.get(w.category)?.title||ctx.course.label,`<div class="detail">
     <div class="title-row"><h3 lang="de">${esc(w.term)}</h3>${saveButton(w.id,ctx.stats)}</div>
-    <p>${esc(w.tr)}</p>
+    <p>${esc(w.tr||'Anlam eklenmedi')}</p>
+    ${details.filter(([,v])=>v).map(([k,v])=>`<p><b>${esc(k)}</b> · ${esc(v)}</p>`).join('')}
     <div class="tags">${[w.grammar,w.register].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
     ${w.exampleDe?`<div class="examples"><strong lang="de">${esc(w.exampleDe)}</strong><p>${esc(w.exampleTr)}</p></div>`:''}
-    ${['a1','a2'].includes(ctx.course.id)?`<p class="hint">${w.topic?esc(w.topic)+'<br>':''}Netzwerk Neu ${ctx.course.label} · PDF s. ${w.pdfPage}</p>`:''}
+    ${w.pdfPage && ['a1','a2'].includes(ctx.course.id)?`<p class="hint">${w.topic?esc(w.topic)+'<br>':''}Netzwerk Neu ${ctx.course.label} · PDF s. ${w.pdfPage}</p>`:''}
     ${w.hint?`<p class="hint">${esc(w.hint)}</p>`:''}
-    <div class="title-row detail-bottom"><span>${icon('time',17)}Sonraki tekrar</span><strong>${c?formatDue(c):'Henüz çalışılmadı'}</strong></div>
+    <div class="detail-bottom"><b>Sonraki tekrar</b>
+      ${times.length?times.map(([label,c])=>`<p>${label} · ${formatDue(c)}</p>`).join(''):' · Henüz çalışılmadı'}</div>
+    <button class="primary wide" data-a="edit" data-id="${esc(w.id)}">Düzenle</button>
+    <div class="utility">${!ctx.stats.collections.length?`<button class="link" data-a="member" data-id="${esc(w.id)}">Koleksiyon oluştur</button>`:'<small>Koleksiyonları düzenleme ekranından seçebilirsin.</small>'}
+      <button class="link" data-a="archive" data-id="${esc(w.id)}">${w.archived?'Geri yükle':'Arşivle'}</button></div>
     </div>`);
 }
 
 export function progressPage({course, stats}) {
   const now=new Date();
-  const {due, fresh, upcoming, today}=queue(course,stats,now);
-  const viewed=course.words.length-fresh.length;
-  const reviews=Object.values(stats.cards).filter(c=>c.state===State.Review).length;
+  const {due, upcoming, today,daily}=queue(course,stats,now);
+  const viewed=course.words.filter(w=>wasSeen(w,stats)).length;
+  const reviews=course.words.filter(w=>stats.learned[keyFor(w,'de')]).length;
+  const recall=Object.values(stats.history[day(now)]?.recall||{});
+  const rate=items=>items.length?'%'+percent(items.filter(r=>r.success).length,items.length)+' ('+items.length+' kart)':'Henüz ölçülmedi';
+  const practice=Object.values(stats.practice[day(now)]||{}).reduce((n,p)=>n+p.total,0);
+  const calendar=new Map();
+  for(const {key} of upcoming) {
+    const date=new Date(stats.cards[key].due).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+    calendar.set(date,(calendar.get(date)||0)+1);
+  }
   const days=Array.from({length:7},(_,n)=>{
     const date=shift(now,n-6);
     return {label:date.toLocaleDateString('tr-TR',{weekday:'short'}),amount:stats.history[day(date)]?.unique || 0};
   });
   const max=Math.max(stats.goal,...days.map(d=>d.amount));
   const cards=[
-    [viewed,'Çalışılan kelime','book'],[reviews,'Uzun vadeli tekrar','repeat'],
+    [viewed,'Çalışılan kelime','book'],[reviews,'Öğrenilen','repeat'],
     [due.length,'Tekrar zamanı','time'],[stats.saved.length,'Kaydedilenler','save']
   ];
   return `<div class="metrics">${cards.map(([n,label,ico],i)=>`<article class="panel">${badge(ico,i)}<strong>${number(n)}</strong><small>${label}</small></article>`).join('')}</div>
+    <section class="panel history report">
+      <h2>Bugün · ${today} kelime</h2>
+      <p>İlk denemede hatırlama · ${rate(recall)}</p>
+      ${Object.entries(skillLabels).map(([skill,label])=>{
+        const items=recall.filter(r=>r.skill===skill);
+        return items.length?`<p>${label} · ${rate(items)}</p>`:'';
+      }).join('')}
+      <p>Serbest alıştırma · ${practice} yanıt</p>
+      <small>Hatırlama oranı yalnızca vadesi gelen tekrar kartlarının ilk yanıtını sayar. Farklı bir günde başarılı tekrar yaptığın kelimeler öğrenilmiş sayılır.</small>
+      ${calendar.size?`<h3>Yaklaşan tekrarlar · Tahmin</h3>${[...calendar].slice(0,7).map(([date,n])=>`<p>${date} · ${n} kart</p>`).join('')}`:''}
+    </section>
     <section class="dashboard section"><div class="panel history">
       <div class="title-row"><h2>Son 7 gün</h2><small>Günlük kelime sayısı</small></div>
-      <div class="bars">${days.map(d=>`<div><b>${d.amount}</b><i style="height:${Math.max(3,percent(d.amount,max))}%"></i><small>${d.label}</small></div>`).join('')}</div>
+      ${days.some(d=>d.amount)?`<div class="bars">${days.map(d=>`<div><b>${d.amount}</b><i style="height:${percent(d.amount,max)}%"></i><small>${d.label}</small></div>`).join('')}</div>`:'<p>Bu hafta henüz planlı çalışma yok.</p>'}
     </div>${goalPanel(stats,today,now)}</section>
     <section class="panel upcoming section">
       ${badge('time',2)}
       <div><h2>${due.length?due.length+' kelime hazır':'Akıllı tekrar'}</h2>
-        <p>${due.length?'Süresi gelen kelimeler günlük çalışmanda ilk sırada.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].id]):'İlk kartını değerlendirince tekrar takvimin oluşacak.'}</p>
+        <p>${due.length?'Süresi gelen kelimeler günlük çalışmanda ilk sırada.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'İlk kartını değerlendirince tekrar takvimin oluşacak.'}</p>
       </div>
-      <button data-a="${due.length||fresh.length?'daily':'setup'}" data-id="cards" class="primary">Çalış ${icon('right',18)}</button>
+      <button data-a="${daily.length||stats.session?'daily':'exercises'}" data-id="cards" class="primary">Çalış ${icon('right',18)}</button>
     </section>
     <section class="section"><div class="title-row"><h2>Konu ilerlemesi</h2></div>
     <div class="panel progress-list">${course.topics.map(t=>{
-      const n=t.words.filter(w=>stats.cards[w.id]).length;
+      const n=t.words.filter(w=>wasSeen(w,stats)).length;
       return `<a href="#topic/${course.id}/${t.id}"><strong>${esc(t.title)}</strong>${progress(n,t.words.length)}<span>${n} / ${t.words.length}</span>${icon('next',16)}</a>`;
     }).join('')}</div></section>`;
 }

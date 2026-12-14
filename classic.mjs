@@ -1,13 +1,13 @@
 import {Practice} from './practice.mjs';
 import {buildQuestion, shuffle} from './vendor/studydeck.mjs';
-import {record, Rating, percent} from './model.mjs';
+import {recordPractice, Rating, percent} from './model.mjs';
 import {esc, modes, iconButton, badge, progress} from './ui.mjs';
 import {icon} from './icons.mjs';
 
 export const formats = {
   match:['İkili eşleştirme','Süreli oyun'],
   test:['4 seçenekli test','Karma test'],
-  cards:['Klasik kartlar','Akıllı tekrar']
+  cards:['Klasik kartlar','Dört puanlı tur']
 };
 const ratings=['Tekrar et','Kararsızım','Biliyorum'];
 
@@ -98,7 +98,7 @@ export function fourChoices(word,choices,course,reversed) {
 export function savedMatch(course,stats) {
   const s=stats.classicMatch;
   if (!s || !Array.isArray(s.ids) || s.ids.length<2 || s.ids.length>course.words.length ||
-      !s.ids.every(id=>course.byId.has(id)) || !Number.isSafeInteger(s.good) ||
+      !s.ids.every(id=>course.byId.get(id)?.tr) || !Number.isSafeInteger(s.good) ||
       !Number.isSafeInteger(s.wrong) || !Array.isArray(s.missed) || !Array.isArray(s.left) || !Array.isArray(s.right) ||
       s.left.length!==s.right.length || s.left.length<2 || s.left.length>5 ||
       !s.left.every(id=>s.ids.includes(id)&&s.right.includes(id))) return null;
@@ -143,7 +143,7 @@ export class Classic extends Practice {
   score(id,correct) {
     if (correct) this.good++;
     else {this.wrong++;this.missed.add(id);}
-    record(this.stats,id,correct?Rating.Good:Rating.Again,this.mode);
+    recordPractice(this.stats,id,correct?Rating.Good:Rating.Again,this.mode);
     if (this.mode==='match') this.remember();
     this.save();
   }
@@ -261,6 +261,9 @@ export class Classic extends Practice {
       feedback.textContent='Doğru!';
       this.delay=setTimeout(()=>this.nextQuestion(),650);
     } else {
+      const later=this.pending.indexOf(q.id);
+      if(later>=0) this.pending.splice(later,1);
+      this.pending.splice(2,0,q.id);
       feedback.innerHTML=`<div><b>Doğru cevap</b><p>${esc(q.correctText)}</p></div>
         <button class="primary small" data-a="next">Sonraki soru ${icon('right',16)}</button>`;
       feedback.querySelector('button').focus({preventScroll:true});
@@ -284,7 +287,7 @@ cards() {
     else if (action==='next' || (action==='grade' && ratings[Number(id)-1])) {
       if (action==='grade') {
         this.stats.ratings[this.word.id]=Number(id);
-        record(this.stats,this.word.id,Number(id),'cards');
+        recordPractice(this.stats,this.word.id,Number(id),'cards');
         this.save();
       }
       this.index++;

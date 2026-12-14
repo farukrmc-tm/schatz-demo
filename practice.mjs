@@ -1,5 +1,5 @@
 import {buildDeck, buildTest, makeBoard, selectTile, fmtDuration, fallDuration, burst} from './vendor/studydeck.mjs';
-import {preview, record, Rating, percent} from './model.mjs';
+import {grades, recordPractice, Rating, percent} from './model.mjs';
 import {esc, modes, progress, iconButton, saveButton, badge} from './ui.mjs';
 import {icon} from './icons.mjs';
 
@@ -80,9 +80,9 @@ export class Practice {
     const w=this.word;
     return `${this.flashFace()}
     ${this.flipped?`<div class="judge"><p>Bu kelimeyi ne kadar iyi hatırladın?</p>
-      <div class="ratings">${preview(this.stats,w.id).map(({label,grade,wait})=>
-        `<button data-a="grade" data-id="${grade}" class="grade-${grade}">${label}<small>${wait}</small></button>`).join('')}</div>
-      <small>Puanına göre bir sonraki tekrar planlanır.</small></div>`
+      <div class="ratings">${grades.map((label,i)=>
+        `<button data-a="grade" data-id="${i+1}" class="grade-${i+1}">${label}</button>`).join('')}</div>
+      <small>Serbest tur, tekrar tarihlerin değişmez.</small></div>`
     :`<button class="primary reveal" data-a="flip">Cevabı göster ${icon('repeat',17)}</button>`}`;
   }
 
@@ -149,7 +149,7 @@ export class Practice {
   }
 
   score(id,grade) {
-    record(this.stats,id,grade,this.mode);
+    recordPractice(this.stats,id,grade,this.mode);
     if (grade===Rating.Again) this.missed.push(id);
     else this.good++;
     this.save();

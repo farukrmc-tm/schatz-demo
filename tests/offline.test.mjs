@@ -56,6 +56,6 @@ test('Offline start under a GitHub Pages subdirectory with no outside requests',
 test('Study screens never play or synthesize sound',()=>{
   const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
   assert.match(source('index.html'), /content="media-src 'none'"/);
-  const app=['index.html','sw.js','schatz.mjs','ui.mjs','practice.mjs','classic.mjs','model.mjs','vendor/studydeck.mjs'].map(source).join('\n');
+  const app=['vocab.mjs','personal.mjs','learning.mjs','session.mjs','store.mjs','index.html','sw.js','schatz.mjs','ui.mjs','practice.mjs','classic.mjs','model.mjs','vendor/studydeck.mjs'].map(source).join('\n');
   assert.doesNotMatch(app,/<(?:audio|video)\b|\b(?:Audio|(?:webkit)?AudioContext|speechSynthesis|SpeechSynthesisUtterance|AudioWorklet)\b|\.(?:mp3|wav|ogg|m4a)\b/i);
 });

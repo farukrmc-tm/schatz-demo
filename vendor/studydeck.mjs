@@ -41,8 +41,10 @@ const key = text => text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').tri
 export function buildQuestion(type, target, all, reversed = false, choiceCount = 4) {
   const [front, back] = reversed ? ['definition', 'term'] : ['term', 'definition'];
   const seen = new Set([key(target[back])]);
+  const prompt=key(target[front]);
+  for(const c of all) if(c[back] && key(c[front])===prompt) seen.add(key(c[back]));
   const distractors = all.filter(c => {
-    if (c.id === target.id || key(c[front]) === key(target[front]) || seen.has(key(c[back]))) return false;
+    if (!c[front] || !c[back] || c.id === target.id || seen.has(key(c[back]))) return false;
     seen.add(key(c[back]));
     return true;
   });

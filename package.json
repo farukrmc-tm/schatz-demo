@@ -1,0 +1,13 @@
+{
+  "name": "schatz-demo",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node qa/build.mjs",
+    "check": "node qa/build.mjs --check",
+    "test:browser": "node qa/browse.mjs"
+  }
+}
