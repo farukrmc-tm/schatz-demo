@@ -52,6 +52,7 @@ const count=()=>page.evaluate(async()=>{
 try {
   console.log(browser.version());
   await layout(browser,url);
+  await layout(browser,'https://farukrmc-tm.github.io/schatz-demo/onizleme/',true,'before-');
   await oneTap(browser,url,true);
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   await open(ctx);

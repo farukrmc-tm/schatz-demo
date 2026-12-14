@@ -47,7 +47,7 @@ export function plan(ctx,mode,prefs) {
   else if(mode==='race' && !sufficient(choices,reverse,3)) reason='Yarış için 3 farklı karşılık gerekiyor.';
   const kind=mode==='race'?'3 can':match&&classic?'Süresiz':formats[mode][classic?0:1];
   const description=[kind,match?'':reverse?'TR → DE':'DE → TR',mix?'Karışık':'',
-    timed?'En çok '+Math.min(count,6)+' çift':count+' kelime'].filter(Boolean).join(' · ');
+    timed?'En çok '+Math.min(count,6)+' çift':count<choices.length?count+' kelime':''].filter(Boolean).join(' · ');
   return {name,scope,originalMode:mode,choices,classic,reverse,mix,count,size,reason,description,
     canReverse:mode==='test' && sufficient(choices,!reverse,4)};
 }

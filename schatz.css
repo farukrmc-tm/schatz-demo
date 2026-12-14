@@ -134,7 +134,8 @@ small{font-size:13px;color:var(--muted)}
 .detail-title p,.upcoming p{margin-top:6px}
 .detail-title .secondary{margin-left:auto}
 /* Compact units. Let the cards reflow when the default text size grows. */
-.main[data-view="topic"]{--gutter:clamp(16px,4vw,20px);padding-top:14px}
+body:has(.main[data-view="topic"]) .wrap{--gutter:clamp(16px,4vw,20px)}
+.main[data-view="topic"]{padding-top:14px}
 .unit-nav,.unit-count,.set-row>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .unit-title{margin:14px 0 24px;overflow-wrap:anywhere}
 .unit-title h1{font-size:clamp(1.45rem,3vw,1.9rem)}
@@ -410,13 +411,18 @@ kbd{font:700 13px DM,system-ui;width:30px;height:30px;flex:none;display:grid;pla
 }
 @media(max-width:560px){
   :root{--gutter:16px}
-  .hero{padding:25px 0 25px 20px}
+  .main[data-view="study"]{padding-top:16px}
+  .course-line{gap:10px;margin-bottom:14px}
+  .dashboard{gap:12px}
+  #topics .section{margin-top:14px}
+  #topics .title-row{margin-bottom:7px}
+  .hero{padding:17px 0 17px 18px;min-height:190px}
   .hero .eyebrow{font-size:10px;letter-spacing:.08em;gap:5px}
   .hero-copy{width:60%}
-  .hero h2{font-size:clamp(24px,6.8vw,31px);letter-spacing:-.04em}
+  .hero h2{font-size:clamp(24px,6.8vw,31px);letter-spacing:-.04em;margin:7px 0 5px}
   .hero-art{width:42%;right:1.5%;top:48%}
   .hero p{font-size:13px}
-  .hero .primary{padding:11px 14px;gap:6px;font-size:13px;margin-top:17px}
+  .hero .primary{padding:11px 14px;gap:6px;font-size:13px;margin-top:13px}
   .hero .primary svg{width:16px}
   .goal{gap:8px 10px;padding:14px 15px 16px;grid-template-columns:auto 1fr}
   .goal-count small{display:none}
@@ -481,7 +487,7 @@ kbd{font:700 13px DM,system-ui;width:30px;height:30px;flex:none;display:grid;pla
   .summary{padding:26px 18px}
 }
 @media(max-width:380px){
-  :root{--gutter:13px}
+  :root{--gutter:16px}
   .tools .icon-btn{width:36px}
   .hero-art{width:40%;right:0}
   .hero{padding-left:16px}
@@ -492,7 +498,7 @@ kbd{font:700 13px DM,system-ui;width:30px;height:30px;flex:none;display:grid;pla
   .ring{display:none}
   .week b{width:21px;height:21px}
   .mode{padding:14px 11px}
-  .mode small{font-size:11px}
+  .mode small{font-size:12px}
   .ratings button{font-size:13px}
   .tiles{gap:6px}
   .tile{padding:9px 7px}
