@@ -1,44 +1,63 @@
 # Schatz
 
-Schatz, Almanca kelimeleri Türkçe karşılıklarıyla çalışmak için mobil uyumlu bir web uygulamasıdır. İlk açılışta TestDaF seçilir. Uygulama son seçilen seviyeyi bu tarayıcıda hatırlar.
+Türkçe arayüzlü, sessiz Almanca kelime uygulaması. Mevcut GitHub Pages uygulaması ve klasik tasarım korunur. İlk açılış TestDaF ile başlar. Sonraki ziyaretlerde son seçilen seviye açılır.
 
-## Kelime listeleri
+## Çalıştırma
 
-- TestDaF'ın 1.696 kelimesi ve örnek cümleleri özgün `data.json` dosyasındadır. 26 konudaki 159 set aynı sırayı izler. Örneğin `#set/egitim/1.1/1` bağlantısı ilk seti açar.
-- A1 için `a1.mjs` dosyasında Netzwerk Neu A1 listesindeki 1.241 kelime ve ifade, 12 ünite halinde PDF sırasıyla yer alır. Alt konu ve PDF sayfası kelime ayrıntılarında görünür.
-- A2 için `a2.mjs` dosyasındaki 1.160 kelime ve ifade, Netzwerk Neu A2 listesindeki sırayla 12 üniteye ve 109 sete ayrılmıştır. Kelime ayrıntılarında kaynak PDF sayfası görünür.
-- A1, A2, B1 ve B2 listeleri `levels.mjs` dosyasında ayrı tutulur. Listesi henüz eklenmeyen seviyede boş durum ekranı görünür.
-- Her seviyenin listesi `{ id, title, words }` biçimindeki konulardan oluşur. Konu kimliklerini bağlantılarda kullanılabilecek kısa ve benzersiz metinler olarak seçin. Her kelimede `id`, `de` ve `tr` zorunludur. `exampleDe`, `exampleTr`, `grammar`, `register`, `topic` ve `hint` alanları isteğe bağlıdır. İlerlemeyi korumak için kelime kimliğini o seviyede benzersiz ve kalıcı tutun.
+Node.js 22 veya üzeri, npm ve yerelde sunmak için Python 3 yeterli. Çalışma zamanında npm paketi, hesap veya sunucu API’si gerekmez.
+
+```sh
+npm ci --ignore-scripts
+npm run preview
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+[Yerel uygulama](http://127.0.0.1:8000/#study/a1) açılınca kelimeler yüklenir. Çevrimdışı kurulum için ilk ziyarette service worker ve önbellek kurulumu tamamlanmalıdır. Kurulum HTTPS veya localhost ister. Dağıtılacak klasör `dist/`. Sadece bu klasör için `npm run build` yeterli. Dosya listesi ve önbellek sürümü `sw.js` içinde.
+
+Alternatif olarak `npm run preview` komutu `preview/Schatz.html` dosyasını üretir. Güncel masaüstü Chrome’da indirip doğrudan açılabilir. Bu dosya sunucusuz önizleme içindir. GitHub Pages, localhost ve tek dosyada yapılan çalışmalar birbirine aktarılmaz. Dosya konumu, tarayıcı profili veya site adresi değiştiğinde önceki kayıtlar görünmeyebilir.
+
+## İçerik
+
+| Seviye | Kayıt | Konu | Set | Özgün dosya |
+| --- | ---: | ---: | ---: | --- |
+| A1 | 1.241 | 12 | 120 | [a1.mjs](a1.mjs) |
+| A2 | 1.160 | 12 | 109 | [a2.mjs](a2.mjs) |
+| TestDaF | 1.696 | 26 | 159 | [data.json](data.json) |
+| B1 ve B2 | 0 | 0 | 0 | Kişisel girişe açık |
+
+4.097 kaydın sırası, kimlikleri ve metinleri aynıdır. A1 ve A2’de Netzwerk Neu sayfa bilgileri, TestDaF’ta örnekler ve eski set bağlantıları korunur. Yeni kullanıcı dosyaları depoya gönderilmez.
+
+## Kelime ekleme ve güncelleme
+
+1. Seviye seçip **Kelimeler** bölümünü açın. Boş seviyede **Kelimelerimi ekle** ile başlayın.
+2. **Kelime ekle** ile tek kayıt girin veya **İçe aktar** ile UTF-8 CSV, TSV ya da metin seçin. Yapıştırma ve [boş CSV şablonu](kelimeler.csv) da desteklenir. Başlıksız metinde ilk iki sütun Almanca ve Türkçedir. Tek sütunlu ifadede ayırıcı varsa Dosya biçimi altında satır başına tek kelime seçin.
+3. **Önizle** ile sütunları, sayıları ve satırları inceleyin. Algılama hatalıysa Sütunlar bölümünde eşleştirmeyi değiştirin. Ek sütunlar ayrıntıda korunur. Hataları satırdan düzelterek veya atlayarak çözün. Listeye aktar düğmesine kadar kayıt yazılmaz.
+4. Aynı seviye içindeki `id` sabit olmalıdır. Farklı dosyalarda farklı kimlikler kullanın. Aynı kimlikte boş sütunlar eski bilgiyi silmez. Kimliksiz birebir tekrarlar atlanır. Aynı yazılışta farklı anlam için ayrı kayıt oluşturun veya ilgili kaydı seçin. Eski kaydı koruyup yeni puanlama başlatmak için düzenlemede yeni anlam seçeneğini işaretleyin.
+5. **Filtreler** altında koleksiyon oluşturun, seçip adını değiştirin. Kelime satırını açıp **Düzenle** ile üyelikleri yönetin. Kaydet simgesi favorileri değiştirir. Arşivlenen kayıtlar **Filtreler → Arşiv** içinden geri yüklenir.
+6. Tek zorunlu alan Almanca. Karşılığı eksik sözcükler aranabilir ve düzenlenebilir. Bunlar anlam sorularına girmez. Kategori ve seviye etiketleri verilen değerlerle sınırlıdır.
 
 ## Çalışma
 
-- **Kartlar** modunda Tekrar et, Kararsızım veya Biliyorum seçenekleriyle ilerleyin. Önceki karta dönebilir, tur sonunda kalanları çalışabilirsiniz. Akıllı tekrar seçeneğinde dört puan ve sonraki tekrar aralıkları görünür.
-- **Test** siz bitirene kadar dört seçenekli sorularla devam eder. Yönü test sırasında değiştirebilirsiniz. Doğru yanıtta sonraki soru otomatik gelir. Yanlış yanıtta doğru karşılığı inceleyip Sonraki soru düğmesine dokunun. Karma test seçeneği doğru–yanlış sorularını da içerir.
-- **İkili eşleştirme** modunda solda Almanca, sağda Türkçe kelimeler yer alır. İki taraftan da başlayabilirsiniz. Her doğru eşleşmeden sonra yeni bir çift gelir ve iki sütun karışır. Ara ver ve çık düğmesiyle aynı seviyede son oyuna dönebilir, Bitir düğmesiyle sonucu görebilirsiniz. Süreli oyun seçeneğinde altı çifti zamana karşı eşleştirin.
-- **Kelime yarışı** oyununda düşen ifadenin karşılığını üç seçenek arasından seçin. Üç canınız var.
-- Günlük çalışmada önce süresi gelen tekrarlar, ardından yeni kelimeler sunulur. Varsayılan hedef günde 10 farklı kelimedir. Aynı gün bir kelimeyi tekrar çalışmak hedef sayacını yeniden artırmaz.
-- ts-fsrs her kartın bir sonraki tekrar tarihini hesaplar. Test ve oyunlarda yanlış cevaplar erken tekrara alınır. Henüz süresi gelmeyen bir kelimeyi doğru yanıtlamak mevcut tekrar tarihini korur.
+- Akıllı tekrar tek dokunuşla başlar. Cevabı gösterdikten sonra Tekrar, Zor, İyi veya Kolay seçin. Gösterilen süreler önizlemedir. Son puanı geri almak önceki kartı ve sayacı birlikte geri getirir.
+- Ayarlar menüsünde seviye bazında hedef, yeni kelime sınırı, soru yönü ve destekleniyorsa titreşim bulunur. Tema tüm seviyelerde ortaktır. Ses ve seslendirme yoktur.
+- Planlı çalışma vadesi gelenleri öne alır. Aynı başsözcük hedefte günde bir kez sayılır. Anlam, ters yön, artikel ve çoğul ayrı izlenir. İlk deneme oranı sadece o gün ilk kez yanıtlanan, vadesi gelmiş tekrar aşamasındaki kartları sayar.
+- Kartlar, test, ikili eşleştirme ve kelime yarışı serbest çalışmadır. Hatalar, Diğer alıştırmalar içinden tekrar çalışılabilir. Oyun puanları planlı vadeleri değiştirmez.
+- Diğer alıştırmalarda yazma, boşluk doldurma, artikel ve çoğul vardır. Yalnızca verilen biçim sorulur. Kaynakta yalnız ek varsa çoğul sorusunda o ek beklenir. Cümledeki biçim farklıysa düzenleme ekranında hedefi açıkça girin. Tek ve tam eşleşmeyen hedefler atlanır. Yazımda NFC ve boşluk normalizasyonu yapılır, harf büyüklüğü korunur. Ek yazımlar `|` ile ayrılabilir. Arama için kullanılan klavye kolaylıkları otomatik doğru sayılmaz.
 
-İlerleme, kaydedilen kelimeler, günlük hedef ve oyun rekorları her seviye için ayrı bir `schatz:v2:` anahtarıyla tarayıcıda saklanır. Yeni uygulama önceki sürümün kayıtlarını değiştirmez. Eski puanlar bu takvime aktarılmaz.
+## Veri ve test
 
-## Yerel kullanım
-
-Derleme veya paket kurulumu gerekmez. Proje dizininde aşağıdaki komutu çalıştırın ve [yerel sayfayı](http://localhost:8000/) açın.
+Kişisel içerik, puanlar ve olaylar tarayıcının IndexedDB alanında saklanır. Eski `schatz:v2:` kayıtları ilk açılışta taşınır, özgün kayıtlar silinmez. Önceki oyunlarla birleşik günlük toplamlar İlerleme’de ayrıca gösterilir. Tarayıcı verilerini temizlemek yerel geçmişi ve kişisel ekleri silebilir. Eşitleme ve otomatik yedekleme yoktur.
 
 ```sh
-python3 -m http.server 8000
+npm run check
+npm test
+npm run preview
+npm install --no-save --no-package-lock playwright@1.56.1 typescript@5.9.3
+npx playwright install chromium
+npm run test:browser
+npx tsc --allowJs --checkJs --noEmit --skipLibCheck --target es2022 --module nodenext store.mjs vocab.mjs
 ```
 
-İlk başarılı çevrimiçi kurulumdan sonra uygulama, kelimeler ve yazı tipleri çevrimdışı kullanılabilir. Service worker için HTTPS veya localhost gerekir. Yayına çıkarken `sw.js` içindeki önbellek sürümünü artırın ve yeni çalışma dosyalarını varlık listesine ekleyin.
+Test araçları ayrı kurulur. Kurulu Chrome’u kullanmak için `CHROME_CHANNEL=chrome npm run test:browser` çalıştırın. [GitHub Actions](.github/workflows/check.yml) geliştirme dalında doğrulama yapar. Canlı siteye dağıtım yapmaz.
 
-Otomatik testleri Node.js 22 veya üzeriyle çalıştırabilirsiniz.
-
-```sh
-node --test
-```
-
-## Kaynaklar
-
-- [StudyDeck](https://github.com/bendawg2010/StudyDeck/tree/f0f02f82ed47264ca8e028fd9a66519b92683bae) kart, test, eşleştirme ve Blocks mantığı Türkçe dokunmatik arayüz için `vendor/studydeck.mjs` içinde uyarlandı. [MIT lisansı](vendor/studydeck.LICENSE.txt)
-- [ts-fsrs 5.4.2](https://github.com/open-spaced-repetition/ts-fsrs/tree/bb71e35a2f5af5a5ac6cce9ef7c41ad24855721d) zamanlayıcısı `vendor/ts-fsrs.mjs` içinde yerel ES modülü olarak sunulur. Kullanımdan kaldırılmış Date uzantıları dahil edilmedi. [MIT lisansı](vendor/ts-fsrs.LICENSE.txt)
-- [DM Sans](https://github.com/google/fonts/tree/main/ofl/dmsans) yazı tipinin Latin ve genişletilmiş Latin dosyaları [Fontsource](https://github.com/fontsource/font-files/tree/fa8c73271b90ac671cdbeb4524a934487d6a3efa) üzerinden alınmıştır. [SIL Open Font License](assets/OFL.txt)
+[Doğrulama](QA.md) · [Tasarım](DESIGN.md) · [Teknik araştırma](RESEARCH.md) · [Lisanslar](THIRD_PARTY_NOTICES.md)
