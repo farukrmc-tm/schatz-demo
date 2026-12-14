@@ -38,9 +38,9 @@ test('All sets support five distinct pairs, independent movement and four choice
   }
 });
 
-test('Small saved lists can use course distractors and avoid ambiguous pairs',()=>{
+test('Small saved lists stay scoped and avoid ambiguous pairs',()=>{
   const course=courses[0], [w]=course.words;
-  assert.equal(fourChoices(w,[w],course,true).options.length,4);
+  assert.equal(fourChoices(w,[w],course,true).options.length,1);
   const words=[w,{...w,id:'2',tr:'X'},{...w,id:'3',term:'Y'}];
   assert.equal(canPair(words.slice(0,2)),false);
   assert.equal(canPair(words),true);

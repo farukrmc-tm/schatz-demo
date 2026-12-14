@@ -1,3 +1,4 @@
+import {oneTap} from './one-tap.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
@@ -49,6 +50,7 @@ const count=()=>page.evaluate(async()=>{
 });
 try {
   console.log(browser.version());
+  await oneTap(browser,url,true);
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   await open(ctx);
   const cold=[];
@@ -246,12 +248,10 @@ try {
   assert.match(await page.locator('.word-row').innerText(),/T4/);
   await path('#study/a1');
   await act('setup','cards');
-  await act('start');
   await act('flip');
   await act('grade','3');
   await act('exit');
   await act('setup','match');
-  await act('start');
   await act('pair','left-0');
   assert.match(await page.locator('.instruction').innerText(),/Sağdan/);
   await shot('17-match');
@@ -261,12 +261,10 @@ try {
   await act('resume');
   await act('exit');
   await act('setup','race');
-  await act('start');
   await act('pause');
   await page.locator('.pause-cover [data-a="pause"]').click();
   await act('exit');
   await act('setup','test');
-  await act('start');
   assert.equal(await page.locator('.options button').count(),4);
   await act('answer','0');
   await act('exit');
@@ -301,8 +299,9 @@ try {
   await act('import-ok');
   await btn('daily').waitFor();
   await act('settings');
+  await page.selectOption('#mode-setting','general');
   await page.selectOption('#direction','plural');
-  await act('preferences');
+  await act('close');
   await page.waitForSelector('dialog',{state:'hidden'});
   await act('daily');
   await btn('flip').waitFor();
@@ -313,8 +312,9 @@ try {
   await page.locator('.finished').waitFor();
   await act('exit');
   await act('settings');
+  await page.selectOption('#mode-setting','general');
   await page.selectOption('#direction','article');
-  await act('preferences');
+  await act('close');
   await page.waitForSelector('dialog',{state:'hidden'});
   await act('daily');
   await btn('flip').waitFor();

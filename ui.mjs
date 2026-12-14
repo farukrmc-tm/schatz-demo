@@ -22,9 +22,12 @@ export function saveButton(id, stats) {
     `data-id="${esc(id)}" aria-pressed="${active}"`);
 }
 
-export function modeButtons() {
-  return `<div class="modes">${Object.entries(modes).map(([id,[title,desc]],i) =>
-    `<button class="mode" data-a="setup" data-id="${id}">${badge(id,i)}<span><strong>${title}</strong><small>${desc}</small></span>${icon('next',17)}</button>`).join('')}</div>`;
+export function modeButtons(plans) {
+  return `<div class="title-row mode-title"><h2>Çalışma modları</h2><button class="link" data-a="settings">Ayarlar</button></div>
+    <div class="modes">${Object.entries(modes).map(([id,[title]],i) =>{
+      const {reason,description}=plans[id];
+      return `<button class="mode" data-a="setup" data-id="${id}" ${reason?'disabled':''}>${badge(id,i)}<span><strong>${title}</strong><small>${reason||description}</small></span>${icon('next',17)}</button>`;
+    }).join('')}</div>`;
 }
 
 function nav(active,id) {
@@ -130,9 +133,9 @@ export function home(ctx) {
     ${badge('match',2)}<span><strong>Eşleştirmeye devam et</strong>
     <small>${esc(ctx.resume.name)} · ${ctx.resume.good} doğru · ${ctx.resume.wrong} hata</small></span>
     ${icon('right',18)}</button>`:''}
-  <section class="section"><div class="title-row"><h2>Çalışma modları</h2></div>${modeButtons()}</section>
+  <section class="section">${modeButtons(ctx.plans)}</section>
   <div class="utility"><button class="link" data-a="exercises">Diğer alıştırmalar ${icon('right',16)}</button>
-    <button class="link" data-a="settings">Ayarlar</button></div>
+    </div>
   <div id="topics">${topicList(ctx,ctx.allTopics)}</div>`;
 }
 
@@ -144,11 +147,11 @@ export function formatDue(card) {
   return (day(when)===day()?'bugün':when.toLocaleDateString('tr-TR',{day:'numeric',month:'short'}))+' · '+time;
 }
 
-export function topicPage({course,stats,topic}) {
+export function topicPage({course,stats,topic,plans}) {
   return `${back('#study/'+course.id,course.label)}<div class="detail-title">${topicBadge(topic)}
     <div><h1>${esc(topic.title)}</h1><p>${topic.words.length} kelime · ${topic.sets.length} set</p></div>
     <a class="secondary" href="#words/${course.id}/all/${topic.id}">Kelimeleri gör ${icon('right',17)}</a></div>
-    ${modeButtons()}
+    ${modeButtons(plans)}
     <section class="section"><div class="title-row"><h2>Kelime setleri</h2></div><div class="sets">
     ${topic.sets.map((words,i)=>{
       const n=words.filter(w=>wasSeen(w,stats)).length;
@@ -164,11 +167,11 @@ export function rows(words,stats) {
     ${saveButton(w.id,stats)}</div>`).join('');
 }
 
-export function setPage({course,stats,topic,setIndex}) {
+export function setPage({course,stats,topic,setIndex,plans}) {
   const words=topic.sets[setIndex];
   return `${back(`#topic/${course.id}/${topic.id}`, topic.title)}
-    <div class="detail-title"><div><h1>${esc(topic.title)} · Set ${setIndex+1}</h1>
-    <p>${words.length} kelime · ${course.label}</p></div></div>${modeButtons()}
+    <div class="detail-title"><div><h1>Set ${setIndex+1}</h1>
+    <p>${words.length} kelime · ${course.label}</p></div></div>${modeButtons(plans)}
     <section class="section"><div class="title-row"><h2>Setteki kelimeler</h2></div><div class="panel words">${rows(words,stats)}</div></section>
     <div class="set-nav">${setIndex?back(`#set/${course.id}/${topic.id}/${setIndex}`,'Önceki set'):'<span></span>'}
     ${setIndex+1<topic.sets.length?`<a class="link" href="#set/${course.id}/${topic.id}/${setIndex+2}">Sonraki set ${icon('right',17)}</a>`:''}</div>`;

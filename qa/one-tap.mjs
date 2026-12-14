@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import {mkdirSync,writeFileSync} from 'node:fs';
+
+export async function oneTap(browser,url,record=false) {
+  const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'tr-TR',isMobile:true,hasTouch:true});
+  const page=await ctx.newPage();
+  page.setDefaultTimeout(7000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const at=(mode)=>page.locator('.mode[data-id="'+mode+'"]');
+  const quit=async()=>{
+    await page.locator('[data-a="exit"]').first().tap();
+    await at('cards').waitFor();
+  };
+  const go=async path=>{
+    await page.goto(url+'#'+path);
+    await at('cards').waitFor();
+    await page.evaluate(()=>document.fonts.ready);
+  };
+  const stats=()=>page.evaluate(async()=>{
+    const {openStore}=await import('./store.mjs');
+    const db=await openStore();
+    const {stats}=await db.load('a1');
+    db.close();
+    return stats;
+  });
+  const words=()=>page.locator('.word-row>button:first-child').evaluateAll(rows=>rows.map(r=>[r.querySelector('strong').textContent,r.querySelector('span').textContent]));
+  const checkTest=async (rows,reverse=false)=>{
+    const answers=await page.locator('.options button span').allTextContents();
+    assert.equal(new Set(answers).size,4);
+    assert.ok(answers.every(a=>rows.some(r=>r[reverse?0:1]===a)));
+    const prompt=await page.locator('.prompt strong').textContent();
+    assert.ok(rows.some(r=>r[reverse?1:0]===prompt));
+  };
+  try {
+    await go('set/a1/u1/1');
+    const before=await stats(),first=await words();
+    let cdp;
+    if(record) {
+      mkdirSync('qa-results/frames',{recursive:true});
+      cdp=await ctx.newCDPSession(page);
+      cdp.on('Page.screencastFrame',async({data,metadata,sessionId})=>{
+        writeFileSync('qa-results/frames/'+Math.round(metadata.timestamp*1000)+'.jpg',Buffer.from(data,'base64'));
+        await cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
+      });
+      await cdp.send('Page.startScreencast',{format:'jpeg',quality:96});
+      await page.waitForTimeout(900);
+    }
+    for(const [id,target] of Object.entries({cards:'.flash-card',test:'.options',match:'.pair-board',race:'.field'})) {
+      await at(id).tap();
+      await page.locator(target).waitFor();
+      assert.equal(await page.locator('dialog[open]').count(),0);
+      assert.equal(await page.evaluate(()=>scrollY),0);
+      if(id==='cards') assert.equal(await page.locator('.flash-card strong').textContent(),first[0][0]);
+      if(id==='test') await checkTest(first);
+      if(id==='match') {
+        assert.equal(await page.locator('.pair-column').count(),2);
+        for(const t of await page.locator('.tile').allTextContents()) assert.ok(first.flat().includes(t));
+      }
+      if(id==='race') for(const t of await page.locator('.options button span').allTextContents()) assert.ok(first.flat().includes(t));
+      if(record) await page.waitForTimeout(id==='race'?2500:1550);
+      await quit();
+      assert.deepEqual(await words(),first);
+      if(record) await page.waitForTimeout(850);
+    }
+    if(record) await cdp.send('Page.stopScreencast');
+    assert.deepEqual(await stats(),before);
+    await page.setViewportSize({width:320,height:568});
+    for(const [id,target] of Object.entries({cards:'.flash-card',test:'.options',match:'.pair-board',race:'.options'})) {
+      const box=await at(id).boundingBox();
+      assert.ok(box.y+box.height<=510,id+' not visible '+JSON.stringify(box));
+      const tap=()=>page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+      await tap();await tap();
+      await page.locator(target).waitFor();
+      const rect=await page.locator(target).boundingBox();
+      assert.ok(rect.y+rect.height<=568,id+' clipped '+JSON.stringify(rect));
+      await page.goBack();
+      await at('test').waitFor();
+    }
+    assert.deepEqual(await stats(),before);
+    await page.evaluate(()=>scrollTo(0,90));
+    await at('test').tap();
+    await quit();
+    assert.equal(await page.evaluate(()=>scrollY),90);
+    await page.locator('[data-a="settings"]').tap();
+    await page.selectOption('#mode-setting','test');
+    await page.selectOption('#pref-reverse','true');
+    await page.locator('[data-a="close"]').tap();
+    await page.reload();
+    await go('set/a1/u1/2');
+    const second=await words();
+    assert.notDeepEqual(second,first);
+    await at('test').tap();
+    await checkTest(second,true);
+    await quit();
+    await go('topic/a1/u1');
+    await at('cards').tap();
+    await page.locator('[data-a="next"]').tap();
+    assert.ok(!first.flat().includes(await page.locator('.flash-card strong').textContent()) || (await page.locator('.play-top strong').innerText()).includes('10'));
+    await quit();
+    assert.deepEqual(await stats(),before);
+    assert.deepEqual(errors,[]);
+    console.log('PASS one tap, local choices, scroll, browser back, double tap, reload, unchanged stats',browser.version());
+  } catch(e) {
+    if(record) await page.screenshot({path:'qa-results/one-tap-failure.png'});
+    console.log(errors);
+    throw e;
+  } finally {await ctx.close();}
+}
