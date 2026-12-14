@@ -1,0 +1,20 @@
+name: Schatz önizleme bağlantısı
+on:
+  push:
+    branches: [codex/kisisel-kutuphane]
+    paths:
+      - qa/preview-webkit.mjs
+      - .github/workflows/preview-webkit.yml
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.56.1
+      - run: node qa/preview-webkit.mjs
