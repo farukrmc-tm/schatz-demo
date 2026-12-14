@@ -31,7 +31,7 @@ test('One side of the list can be covered, including filtered dictionary results
   const html=library({...ctx,stats:saved,filter:'saved',query:'Element',hiddenSide:'tr'});
   assert.equal(count(html,/class="word-row"/g),1);
   assert.equal(count(html,/class="reveal-cell"/g),1);
-  assert.match(html,/aria-label="İkili eşleştirme" disabled/);
+  assert.match(html,/aria-label="Eşleştirme" disabled/);
   for(const key of ['saved','new','seen','due']) assert.ok(progressPage(ctx).includes('#words/testdaf/'+key));
 });
 test('Every topic has a local illustration available offline and links to its own sets',()=>{
@@ -45,4 +45,16 @@ test('Every topic has a local illustration available offline and links to its ow
       assert.ok(html.includes('#set/'+id+'/'+topic.id+'/1'));
     }
   }
+});
+
+test('The four modes stay one tap away, even when optional variants are on',()=>{
+  const html=studyPage({...ctx,alternate:{test:true,match:true,cards:true},options:true});
+  assert.deepEqual([...html.matchAll(/data-a="play" data-id="(\w+)"/g)].map(m=>m[1]),
+    ['cards','test','match','race']);
+  for (const name of ['Kartlar','Test','Eşleştirme','Zamana karşı']) {
+    assert.ok(html.includes('aria-label="'+name+'"'));
+  }
+  assert.equal(count(html,/data-mode="\w+" checked/g),3);
+  assert.doesNotMatch(html,/data-a="alternate"/);
+  assert.ok(html.includes('data-a="topics" aria-haspopup="dialog"'));
 });

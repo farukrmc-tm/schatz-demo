@@ -5,8 +5,8 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', 
 export const modes = {
   cards:['Kartlar','Çevir ve hatırla'],
   test:['Test','4 seçenek · Sınırsız'],
-  match:['İkili eşleştirme','İki sütunda eşleştir'],
-  race:['Kelime yarışı','Zamana karşı oyna']
+  match:['Eşleştirme','İki sütunda eşleştir'],
+  race:['Zamana karşı','Süre dolmadan yanıtla']
 };
 export const progress = (n,d) => `<span class="track" role="progressbar" aria-label="İlerleme" aria-valuenow="${percent(n,d)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent(n,d)}%"></i></span>`;
 export const iconButton = (a,name,label,other='') =>
@@ -20,22 +20,28 @@ export function saveButton(id, stats) {
     `data-id="${esc(id)}" aria-pressed="${active}"`);
 }
 
-const shortName={cards:'Kartlar',test:'Test',match:'Eşleştir',race:'Yarış'};
-const alternatives={cards:'Akıllı kartlar',test:'Karma test',match:'Süreli eşleştir'};
+const variants={cards:'Akıllı kartlar',test:'Karma test',match:'Süreli eşleştirme'};
+export const modeArt=id=>`<img class="mode-art" src="assets/mode-${id}.svg" width="132" height="122" alt="" draggable="false">`;
 export function modeButtons(ctx,count) {
-  const {reverse,shuffle,limit,options}=ctx;
+  const {reverse,shuffle,limit,options,alternate={}}=ctx;
   const limits=[10,20,40].filter(n=>n<count);
-  const active=reverse || shuffle || limit!=='all';
-  const modeButton=(id,alt=false)=>`<button class="mode mode-${id}" data-a="${alt?'alternate':'play'}" data-id="${id}"
-    title="${alt?alternatives[id]:modes[id][0]}" aria-label="${alt?alternatives[id]:modes[id][0]}" ${id==='match'&&count<2?'disabled':''}>
-      ${icon(id,20)}<span>${alt?alternatives[id]:shortName[id]}</span></button>`;
+  const active=reverse || shuffle || limit!=='all' || Object.values(alternate).some(Boolean);
   return `<div class="mode-area">
     <div class="modes" role="group" aria-label="Listeden çalış">
-      ${Object.keys(modes).map(id=>modeButton(id)).join('')}
-      ${iconButton('options','filter','Çalışma ayarları',`aria-expanded="${!!options}" aria-controls="options" ${active?'data-custom="true"':''}`)}
+      ${Object.entries(modes).map(([id,[name,desc]])=>`<button class="mode mode-${id}" data-a="play" data-id="${id}"
+        title="${alternate[id]?variants[id]:desc}" aria-label="${name}" ${id==='match'&&count<2?'disabled':''}>
+        <span class="mode-name">${name}</span>
+        <span class="mode-go">${icon('right',18)}</span>
+        <span class="mode-shape" aria-hidden="true">${icon('star',15)}${modeArt(id)}${icon('star',10)}</span>
+      </button>`).join('')}
+    </div>
+    <div class="list-bar">
+      <h2>Kelime listesi <small role="status">${number(count)}</small></h2>
+      <button class="preferences" data-a="options" aria-expanded="${!!options}" aria-controls="options" ${active?'data-custom':''}>
+        ${icon('filter',17)} Ayarlar
+      </button>
     </div>
     <div class="panel settings" id="options" ${options?'':'hidden'}>
-      <div class="title-row"><strong>Çalışma ayarları</strong>${iconButton('options','close','Ayarları kapat')}</div>
       <div class="settings-row">
         <label>Yön<select id="direction">
           <option value="de" ${!reverse?'selected':''}>Almanca → Türkçe</option>
@@ -47,7 +53,8 @@ export function modeButtons(ctx,count) {
         </select></label>`:''}
         <label class="check-row"><input type="checkbox" id="shuffle" ${shuffle?'checked':''}>Karıştır</label>
       </div>
-      <div class="extras">${Object.keys(alternatives).map(id=>modeButton(id,true)).join('')}</div>
+      <div class="extras">${Object.entries(variants).map(([id,label])=>`<label class="check-row">
+        <input type="checkbox" id="variant-${id}" data-mode="${id}" ${alternate[id]?'checked':''}>${label}</label>`).join('')}</div>
     </div>
   </div>`;
 }
@@ -146,14 +153,13 @@ export function topicList({course,topic,stats},query='') {
     </a>`;
   }).join('') || `<p class="no-topics">${topicLabel(course)} bulunamadı.</p>`;
 }
-export function topicPicker(ctx,mobile=false) {
-  const {course}=ctx;
+export function topicPicker(ctx) {
+  const label=topicLabel(ctx.course)+' ara';
   return `<div class="picker">
-    ${mobile?'':`<div class="rail-label"><h2>${topicsLabel(course)}</h2><small>${course.topics.length}</small></div>`}
     <label class="search">${icon('search',18)}
-      <input type="search" id="${mobile?'find-topic':'topic-search'}" aria-label="${topicLabel(course)} ara" placeholder="${topicLabel(course)} ara">
+      <input type="search" id="find-topic" aria-label="${label}" placeholder="${label}">
     </label>
-    <nav class="topic-list" aria-label="${topicsLabel(course)}">${topicList(ctx)}</nav>
+    <nav class="topic-list" aria-label="${topicsLabel(ctx.course)}">${topicList(ctx)}</nav>
   </div>`;
 }
 function setStrip({course,topic,setIndex}) {
@@ -169,31 +175,24 @@ function chapter({course,topic,stats}) {
   const pic=artId(course,topic);
   return `<div class="chapter">
     <div class="chapter-copy">
-      <div class="eyebrow">${course.label} <i></i> ${topicLabel(course)} ${padded(topic.index+1)}</div>
-      <h1>${esc(topicName(topic))}</h1>
-      <div class="chapter-meta">${topic.words.length} kelime <i></i> ${topic.sets.length} set
+      <h1><button data-a="topics" aria-haspopup="dialog" title="${topicsLabel(course)}">
+        <img src="${pic?'assets/topics/'+pic+'.webp':'assets/cards.svg'}" width="72" height="60" alt="">
+        <span>${esc(topicName(topic))}</span>${icon('down',22)}
+      </button></h1>
+      <div class="chapter-meta">${topicLabel(course)} ${padded(topic.index+1)} <i></i> ${topic.words.length} kelime <i></i> ${topic.sets.length} set
         ${count?`<span>${icon('check',14)} ${count} çalışıldı</span>`:''}
       </div>
     </div>
-    <div class="chapter-art" aria-hidden="true">
-      <div class="orbit"></div>${icon('star',20)}${icon('star',12)}
-      <img src="${pic?'assets/topics/'+pic+'.webp':'assets/cards.svg'}" alt="" width="180" height="135">
-    </div>
+    ${switcher(course,'study')}
   </div>`;
 }
 
 export function studyPage(ctx) {
-  const {course,topic,setIndex,stats,resume}=ctx;
+  const {course,topic,setIndex,resume}=ctx;
   const words=setIndex<0?topic.words:topic.sets[setIndex];
   const next=setIndex+1<topic.sets.length && setIndex>=0?setPath(course,topic,setIndex+2):
     course.topics[topic.index+1]?setPath(course,course.topics[topic.index+1],1):'';
-  return `<div class="workspace">
-    <aside class="rail">
-      ${switcher(course,'study')}
-      <button class="pick-topic" data-a="topics">${icon('library',18)}${topicsLabel(course)}${icon('down',15)}</button>
-      ${topicPicker(ctx)}
-    </aside>
-    <section class="lesson">
+  return `<section class="lesson">
       ${chapter(ctx)}
       ${setStrip(ctx)}
       ${resume?`<button class="resume-match" data-a="resume">
@@ -204,8 +203,7 @@ export function studyPage(ctx) {
         ${setIndex>0?back(setPath(course,topic,setIndex),'Önceki set'):'<span></span>'}
         ${next?`<a class="link" href="${next}">${next.startsWith('#set/'+course.id+'/'+topic.id+'/')?'Sonraki set':'Sonraki '+topicLabel(course).toLocaleLowerCase('tr')} ${icon('right',16)}</a>`:''}
       </div>
-    </section>
-  </div>`;
+    </section>`;
 }
 
 function languageTitle(language,label,hiddenSide) {
@@ -213,13 +211,13 @@ function languageTitle(language,label,hiddenSide) {
     <span class="flag ${language}" aria-hidden="true"></span>${label}${icon(hiddenSide===language?'eyeOff':'eye',16)}
   </button>`;
 }
-export function wordList({stats,hiddenSide},words,total=words.length) {
+export function wordList({stats,hiddenSide},words) {
   return `<div class="panel words">
     <div class="word-head">
       <span class="row-no">#</span>
       ${languageTitle('de','Almanca',hiddenSide)}
       ${languageTitle('tr','Türkçe',hiddenSide)}
-      <small role="status" data-count="${number(total)}">${number(total)} kelime</small>
+      <span class="saved-head">${icon('save',16)}</span>
     </div>
     ${words.map((w,i)=>{
       const seen=stats.cards[w.id];
@@ -254,7 +252,7 @@ export function library(ctx) {
 export function results(ctx) {
   const words=filtered(ctx);
   return words.length?`${modeButtons(ctx,words.length)}
-    ${wordList(ctx,words.slice(0,ctx.visible),words.length)}
+    ${wordList(ctx,words.slice(0,ctx.visible))}
     ${words.length>ctx.visible?`<button class="secondary more" data-a="more">Daha fazla göster ${icon('down',17)}</button>`:''}`:
     `<div class="empty panel">${badge(ctx.filter==='saved'?'save':'search')}<h2>${ctx.filter==='saved'?'Kaydedilen kelime bulunamadı':ctx.filter==='due'?'Bekleyen tekrar yok':'Kelime bulunamadı'}</h2>
     <button class="secondary" data-a="clear">Tüm kelimeleri göster</button></div>`;
