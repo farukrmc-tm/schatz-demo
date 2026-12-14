@@ -1,12 +1,32 @@
+import {createEmptyCard} from '../vendor/ts-fsrs.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {
   buildCourse, labels, readStats, storageKey, initialStats, day, shift, streak,
-  Rating, State, preview, record, queue, filterWords, searchKey
+  Rating, State, preview, engine, isDue, queue, filterWords, searchKey
 } from '../model.mjs';
 import {buildTest, buildDeck, makeBoard, selectTile, fallDuration} from '../vendor/studydeck.mjs';
+
+// Reproduce historical v2 mixed practice records for migration tests only.
+function legacyGrade(stats, id, grade, mode, now = new Date()) {
+  if (!Number.isInteger(grade) || grade < 1 || grade > 4) throw Error('Geçersiz puan');
+  const previous = stats.cards[id];
+  const today = day(now);
+  const h = stats.history[today] ??= {total:0, correct:0, unique:0};
+  // A correct game guess on a card reviewed early should not push its due date forward.
+  const reschedule = !previous || mode === 'cards' || isDue(previous, now) || grade === Rating.Again;
+  if (reschedule) {
+    const {card} = engine.next(previous || createEmptyCard(now), now, grade);
+    stats.cards[id] = {...card,due:card.due.toISOString(),last_review:card.last_review.toISOString()};
+  }
+  if (previous?.lastSeen !== today) h.unique++;
+  stats.cards[id].lastSeen = today;
+  h.total++;
+  if (grade !== Rating.Again) h.correct++;
+  return stats.cards[id];
+}
 
 const raw = readFileSync(new URL('../data.json',import.meta.url));
 const catalog = JSON.parse(raw);
@@ -40,7 +60,7 @@ test('Levels never borrow TestDaF words or share progress, even with the same wo
     assert.equal(tiny.topics[0].sets[0].length,1);
     const stats=readStats(tiny,key=>store.get(key));
     assert.deepEqual(stats,initialStats());
-    record(stats,first.id,Rating.Good,'cards',now);
+    legacyGrade(stats,first.id,Rating.Good,'cards',now);
     store.set(storageKey(id),JSON.stringify(stats));
   }
   assert.deepEqual(readStats(exam,key=>store.get(key)),initialStats());
@@ -50,25 +70,25 @@ test('FSRS previews match the four first-review intervals and survive reload', (
   const stats=initialStats();
   assert.deepEqual(preview(stats,first.id,now).map(p=>p.wait),['1 dk','6 dk','10 dk','8 gün']);
   assert.deepEqual(stats,initialStats());
-  const cards=exam.words.slice(0,4).map((w,i)=>record(stats,w.id,i+1,'cards',now));
+  const cards=exam.words.slice(0,4).map((w,i)=>legacyGrade(stats,w.id,i+1,'cards',now));
   assert.deepEqual(cards.map(c=>Date.parse(c.due)-now),[1,6,10,8*1440].map(m=>m*60000));
   stats.saved.push(first.id);
   const restored=readStats(exam,()=>JSON.stringify(stats));
   assert.deepEqual(restored,stats);
-  const later=record(restored,exam.words[2].id,Rating.Good,'cards',afterMinutes(10));
+  const later=legacyGrade(restored,exam.words[2].id,Rating.Good,'cards',afterMinutes(10));
   assert.equal(later.reps,2);
   assert.equal(later.state,State.Review);
   assert.ok(Date.parse(later.due)>+afterMinutes(1440));
-  assert.throws(()=>record(restored,first.id,5,'cards',now));
+  assert.throws(()=>legacyGrade(restored,first.id,5,'cards',now));
 });
 
-test('Scheduled reviews come first, early correct guesses keep due dates, errors shorten them', () => {
+test('Legacy v2 records retain their due dates and remain in scheduling order', () => {
   const stats=initialStats();
   assert.equal(queue(exam,stats,now).daily.length,10);
-  const original=record(stats,first.id,Rating.Easy,'cards',now).due;
+  const original=legacyGrade(stats,first.id,Rating.Easy,'cards',now).due;
   assert.equal(queue(exam,stats,now).daily.length,9);
-  assert.equal(record(stats,first.id,Rating.Good,'test',afterMinutes(1)).due,original);
-  const again=record(stats,first.id,Rating.Again,'race',afterMinutes(2));
+  assert.equal(legacyGrade(stats,first.id,Rating.Good,'test',afterMinutes(1)).due,original);
+  const again=legacyGrade(stats,first.id,Rating.Again,'race',afterMinutes(2));
   assert.ok(again.due<original);
   assert.equal(stats.history[day(now)].unique,1);
   const atDue=new Date(again.due);
@@ -77,7 +97,7 @@ test('Scheduled reviews come first, early correct guesses keep due dates, errors
   assert.equal(q.daily[0].id,first.id);
   assert.equal(q.daily[1].id,second.id);
   assert.equal(filterWords(exam.words,stats,'due','','',atDue).length,1);
-  record(stats,first.id,Rating.Good,'cards',shift(now,1));
+  legacyGrade(stats,first.id,Rating.Good,'cards',shift(now,1));
   assert.equal(streak(stats,shift(now,1)),2);
   assert.equal(streak(stats,shift(now,2)),2);
   assert.equal(streak(stats,shift(now,3)),0);

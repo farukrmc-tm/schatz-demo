@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fsrs,createEmptyCard} from '../vendor/ts-fsrs.mjs';
 import {buildQuestion} from '../vendor/studydeck.mjs';
@@ -131,4 +132,47 @@ test('Aynı sorunun başka karşılığı çeldirici olmaz',()=>{
   const words=[['A','X'],['A','Y'],['B','Y'],['C','Z']].map(([term,definition],id)=>({id,term,definition}));
   const q=buildQuestion('mc',words[0],words);
   assert.deepEqual(q.options.map(o=>o.text).sort(),['X','Z']);
+});
+
+test('A1, A2 ve TestDaF dosyaları özgün Git nesneleriyle birebir aynı',()=>{
+  const original={'a1.mjs':'54eb1c52a7e76cc1fb61e4e64d4b7f9954ff1ad5',
+    'a2.mjs':'7e0a03589ee79411f2f792a2d4f0780451b5e858',
+    'data.json':'bdcd93ca4751648ce23b90920ff575d962b82328'};
+  for(const [path,hash] of Object.entries(original)) {
+    const bytes=readFileSync(new URL('../'+path,import.meta.url));
+    assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),hash);
+  }
+});
+test('Kişisel düzenleme, arşiv ve yeni anlam özgün kartı silmez',()=>{
+  const s=grade(one,begin(one,initialStats(),now),4).next;
+  const old=structuredClone(s.cards);
+  const w=sample[0];
+  assert.equal(queue(courseFor([{...w,archived:true}]),s,now).daily.length,0);
+  assert.equal(queue(courseFor([{...w,tr:'1a'}]),s,now).upcoming.length,1);
+  assert.equal(queue(courseFor([{...w,sense:'2'}]),s,now).daily.length,1);
+  assert.deepEqual(s.cards,old);
+  assert.equal(parse('AX, -n')[0].value.de,'AX, -n');
+});
+test('Gece yarısı ve yaz saati geçişinde yerel gün ile UTC vadesi bağımsız',()=>{
+  const zone=process.env.TZ;
+  try {
+    process.env.TZ='Europe/Berlin';
+    for(const month of [2,9]) {
+      const date=new Date(2026,month,month===2?28:24,23,59,45);
+      const {next,event}=grade(one,begin(one,initialStats(),date),1,date);
+      const due=new Date(+date+60000);
+      assert.notEqual(day(date),day(due));
+      assert.equal(queue(one,next,due).today,0);
+      assert.equal(queue(one,next,due).due.length,1);
+      assert.equal(+new Date(event.card.due),+due);
+      assert.equal(day(shift(date,1)),day(due));
+      process.env.TZ='Europe/Istanbul';
+      assert.equal(queue(one,next,due).due.length,1);
+      assert.equal(next.history[event.date].total,1);
+      process.env.TZ='Europe/Berlin';
+    }
+  } finally {
+    if(zone===undefined) delete process.env.TZ;
+    else process.env.TZ=zone;
+  }
 });

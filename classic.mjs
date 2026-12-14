@@ -175,7 +175,7 @@ export class Classic extends Practice {
           data-a="pair" data-id="${key}-${i}" aria-pressed="false">${esc(text)}</button>`;
       }).join('')}
     </section>`;
-    return `<p class="instruction">Bir kelimeye ve diğer sütundaki karşılığına dokun.</p>
+    return `<p class="instruction" role="status">Bir kelimeye ve diğer sütundaki karşılığına dokun.</p>
       <div class="pair-board" style="--pairs:${this.board.left.length}">${col('left','de','Almanca')}${col('right','tr','Türkçe')}</div>
       <p class="pair-feedback" role="status"></p>
       <button class="secondary save-round" data-a="exit">${icon('pause',16)} Ara ver ve çık</button>`;
@@ -188,12 +188,15 @@ export class Classic extends Practice {
     const prev=this.selected;
     const feedback=this.host.querySelector('.pair-feedback');
     feedback.textContent='';
+    const tip=this.host.querySelector('.instruction');
+    tip.textContent='Bir kelimeye ve diğer sütundaki karşılığına dokun.';
     if (prev) prev.button.setAttribute('aria-pressed','false');
     this.selected=null;
     if (!prev || prev.side===side) {
       if (prev?.id!==id) {
         button.setAttribute('aria-pressed','true');
         this.selected={side,id,button};
+        tip.textContent=side==='left'?'Sağdan Türkçe karşılığını seç.':'Soldan Almanca karşılığını seç.';
       }
       return;
     }
@@ -210,7 +213,8 @@ export class Classic extends Practice {
     this.host.querySelector('.hits').textContent=this.good+' doğru';
     this.host.querySelector('.errors').textContent=this.wrong+' hata';
     feedback.className='pair-feedback '+(correct?'hits':'errors');
-    feedback.textContent=correct?'Doğru eşleşme!':'Bu ikisi eşleşmiyor. Tekrar dene.';
+    const left=this.course.byId.get(side==='left'?id:prev.id);
+    feedback.textContent=correct?'Doğru eşleşme!':'Doğrusu · '+left.term+' — '+left.tr;
     this.delay=setTimeout(()=>{
       this.locked=false;
       if (correct) {

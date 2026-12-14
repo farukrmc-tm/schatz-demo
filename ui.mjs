@@ -105,7 +105,7 @@ function goalPanel(stats,today,now) {
 export function home(ctx) {
   const {course,stats}=ctx, now=new Date();
   const {today, daily, due, upcoming, fresh}=queue(course,stats,now);
-  const review=Math.min(due.length,daily.length);
+  const review=daily.filter(i=>stats.cards[i.key]).length;
   const pending=resume(course,stats,now);
   const incomplete=!course.words.some(w=>w.tr);
   const edit=!pending && !daily.length && (!upcoming.length && !fresh.length || incomplete);
@@ -236,7 +236,7 @@ export function detail(ctx,w) {
     <p>${esc(w.tr||'Anlam eklenmedi')}</p>
     ${details.filter(([,v])=>v).map(([k,v])=>`<p><b>${esc(k)}</b> · ${esc(v)}</p>`).join('')}
     <div class="tags">${[w.grammar,w.register].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
-    ${w.exampleDe?`<div class="examples"><strong lang="de">${esc(w.exampleDe)}</strong><p>${esc(w.exampleTr)}</p></div>`:''}
+    ${w.exampleDe||w.exampleTr?`<div class="examples">${w.exampleDe?`<strong lang="de">${esc(w.exampleDe)}</strong>`:''}${w.exampleTr?`<p>${esc(w.exampleTr)}</p>`:''}</div>`:''}
     ${w.pdfPage && ['a1','a2'].includes(ctx.course.id)?`<p class="hint">${w.topic?esc(w.topic)+'<br>':''}Netzwerk Neu ${ctx.course.label} · PDF s. ${w.pdfPage}</p>`:''}
     ${w.hint?`<p class="hint">${esc(w.hint)}</p>`:''}
     <div class="detail-bottom"><b>Sonraki tekrar</b>
@@ -267,7 +267,7 @@ export function progressPage({course, stats}) {
   const max=Math.max(stats.goal,...days.map(d=>d.amount));
   const cards=[
     [viewed,'Çalışılan kelime','book'],[reviews,'Öğrenilen','repeat'],
-    [due.length,'Tekrar zamanı','time'],[stats.saved.length,'Kaydedilenler','save']
+    [new Set(due.map(i=>i.id)).size,'Tekrar zamanı','time'],[stats.saved.length,'Kaydedilenler','save']
   ];
   return `<div class="metrics">${cards.map(([n,label,ico],i)=>`<article class="panel">${badge(ico,i)}<strong>${number(n)}</strong><small>${label}</small></article>`).join('')}</div>
     <section class="panel history report">
@@ -290,7 +290,7 @@ export function progressPage({course, stats}) {
     </div>${goalPanel(stats,today,now)}</section>
     <section class="panel upcoming section">
       ${badge('time',2)}
-      <div><h2>${due.length?due.length+' kelime hazır':'Akıllı tekrar'}</h2>
+      <div><h2>${due.length?due.length+' kart hazır':'Akıllı tekrar'}</h2>
         <p>${due.length?'Süresi gelen kelimeler günlük çalışmanda ilk sırada.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'İlk kartını değerlendirince tekrar takvimin oluşacak.'}</p>
       </div>
       <button data-a="${daily.length||stats.session?'daily':'exercises'}" data-id="cards" class="primary">Çalış ${icon('right',18)}</button>

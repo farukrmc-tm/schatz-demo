@@ -50,7 +50,7 @@ export class Daily {
       <section class="panel recall">
         <span class="eyebrow">${{de:'Türkçesi ne?',tr:'Almancası ne?',article:'Artikeli ne?',plural:'Çoğulu ne?'}[skill]}</span>
         <h2 lang="${lang}" tabindex="-1">${esc(front)}</h2>
-        ${w.grammar && ['de','tr'].includes(skill)?`<small>${esc(w.grammar)}</small>`:''}
+        ${w.grammar && skill==='de'?`<small>${esc(w.grammar)}</small>`:''}
         ${this.flipped?answer:''}
       </section>
       <div class="daily-actions">
@@ -167,9 +167,11 @@ export class Drill {
     const diff=!correct && text && this.kind!=='article' ?
       `<p>${at}. karakterde “${esc(received)}” yerine “${esc(expected)}” bekleniyor.</p>`:'';
     this.host.querySelector('#task').innerHTML=`<section class="feedback" role="status">
-      <strong>${correct?this.assisted?'İpucuyla doğru':'Doğru!':'Doğru cevap'} · ${esc(q.answer)}</strong>${diff}
-      <p>${esc(q.w.tr)} ${esc(q.w.exampleDe)}</p></section>
-      <button class="primary wide" data-a="next">${this.index+1===this.items.length?'Bitir':'Sonraki soru'}</button>`;
+      ${!correct && text?`<p class="attempt">Yanıtın · <b lang="de">${esc(text)}</b></p>`:''}
+      <strong>${correct?this.assisted?'İpucuyla doğru':'Doğru!':'Doğru cevap'} · <span lang="de">${esc(q.answer)}</span></strong>${diff}
+      ${q.w.exampleDe?`<p lang="de" class="context">${esc(q.w.exampleDe)}</p>`:''}
+      ${q.w.tr?`<p>${esc(q.w.tr)}</p>`:''}</section>
+      <button class="primary wide" data-a="next">${this.index+1===this.items.length?'Bitir':this.items[this.index+1].retry?'Tekrar dene':'Sonraki soru'}</button>`;
     this.host.querySelector('[data-a="next"]').focus();
   }
 }

@@ -169,6 +169,7 @@ try {
   await act('drill','gap');
   await page.fill('#typed','X');
   await act('check');
+  assert.match(await page.locator('.feedback').innerText(),/Yanıtın/);
   await shot('11-correction');
   await act('exit');
   await path('#words/b1');
@@ -251,6 +252,7 @@ try {
   await act('setup','match');
   await act('start');
   await act('pair','left-0');
+  assert.match(await page.locator('.instruction').innerText(),/Sağdan/);
   await shot('17-match');
   await act('pair','right-0');
   await page.waitForFunction(()=>!document.querySelector('.tile.wrong,.tile.matched'));
@@ -289,6 +291,36 @@ try {
     return [both.filter(x=>x.status==='fulfilled').length,aborted,r.words.length,r.stats.goal,r.stats.revision===v+1];
   });
   assert.deepEqual(tx,[1,true,0,10,true]);
+  await ctx.setOffline(false);
+  await page.reload();
+  await path('#study/b2');
+  await act('upload');
+  await page.fill('#paste','de;tr;artikel;cogul\nZX;Z;das;ZZ');
+  await act('preview');
+  await act('import-ok');
+  await btn('daily').waitFor();
+  await act('settings');
+  await page.selectOption('#direction','plural');
+  await act('preferences');
+  await page.waitForSelector('dialog',{state:'hidden'});
+  await act('daily');
+  await btn('flip').waitFor();
+  assert.doesNotMatch(await page.locator('.planned').innerText(),/ZZ/);
+  await act('flip');
+  assert.match(await page.locator('.solution').innerText(),/ZZ/);
+  await act('grade','4');
+  await page.locator('.finished').waitFor();
+  await act('exit');
+  await act('settings');
+  await page.selectOption('#direction','article');
+  await act('preferences');
+  await page.waitForSelector('dialog',{state:'hidden'});
+  await act('daily');
+  await btn('flip').waitFor();
+  assert.doesNotMatch(await page.locator('.planned').innerText(),/das/);
+  await act('flip');
+  await act('grade','1');
+  await page.locator('.finished').waitFor();
   const profile=mkdtempSync(join(tmpdir(),'schatz-'));
   const launch=()=>chromium.launchPersistentContext(profile,{
     channel:process.env.CHROME_CHANNEL||undefined,viewport:{width:390,height:844}

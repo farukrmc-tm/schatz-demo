@@ -238,7 +238,7 @@ export class Practice {
          race?this.index+' soru · En iyi puanın '+this.best:
          this.mode==='cards'?(this.missed.length?this.missed.length+' kartı tekrar çalışabilirsin.':'Tüm kartları hatırladın!'):
          '%'+percent(this.good,this.index)+' doğru'}</p>
-      <p class="explain">Tekrar planın güncellendi.</p>
+      <p class="explain">Bu serbest tur tekrar tarihlerini değiştirmez.</p>
       ${this.missed.length?`<button class="primary" data-a="missed">Zorlandıklarımı çalış (${this.missed.length}) ${icon('right',18)}</button>`:''}
       <button class="${this.missed.length?'secondary':'primary'}" data-a="restart">${icon('repeat',18)} Yeniden başla</button>
       <button class="link" data-a="exit">Çalışmayı bitir</button>

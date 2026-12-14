@@ -55,7 +55,10 @@ export function readTable(raw,separator='auto',withHeader='auto') {
     const first=rows[0]?.cells||[];
     return {sep,rows,score:first.filter(header).length*100+Math.min(first.length,50)};
   }).sort((a,b)=>b.score-a.score)[0];
-  const sep=separator==='auto'?best.sep:separator;
+  // A German source line can already contain a comma and a plural suffix.
+  const notation=best.sep===',' && best.rows.some(r=>r.cells[1]?.match(/^[-–¨]/u)) &&
+    !best.rows[0]?.cells.some(c=>header(c)==='de');
+  const sep=separator==='auto'?(notation?'':best.sep):separator;
   const rows=best.sep===sep?best.rows:parse(text,sep);
   const first=rows[0]?.cells||[];
   const titled=withHeader==='yes' || (withHeader==='auto' && first.some(v=>header(v)==='de'));
@@ -176,8 +179,8 @@ export function exercises(words,kind) {
 export function checkText(input,variants) {
   const actual=normalize(input);
   const correct=variants.some(s=>normalize(s)===actual);
-  const expected=[...normalize(variants[0])];
+  const expected=[...normalize(variants[0])], letters=[...actual];
   let i=0;
-  while (i<expected.length && expected[i]===[...actual][i]) i++;
-  return {correct,at:i+1,expected:expected[i]||'son',received:[...actual][i]||'son'};
+  while (i<expected.length && expected[i]===letters[i]) i++;
+  return {correct,at:i+1,expected:expected[i]||'son',received:letters[i]||'son'};
 }

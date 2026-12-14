@@ -599,3 +599,25 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;paddin
   #task .utility{margin:0}
   dialog{max-height:calc(100dvh - 14px);padding:16px}
 }
+
+.pair-board .tile[aria-pressed=true]{position:relative;padding-block:15px}
+.tile[aria-pressed=true]::after{content:"";display:block;width:22px;height:3px;margin:6px auto 0;background:currentColor;border-radius:4px}
+.pair-feedback,.instruction{overflow-wrap:anywhere}
+.feedback{text-align:left}
+.feedback strong{display:block;color:var(--accent)}
+.feedback .attempt{margin:0 0 5px}
+.feedback .context{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.feedback p{font-size:15px}
+.planned:not(.finished){display:flex;flex-direction:column;min-height:min(100dvh,940px)}
+.planned>.track{flex-shrink:0}
+.planned .recall{flex:1}
+.daily-actions{min-height:140px}
+@media(max-width:560px){
+  .daily-actions{min-height:196px}
+  .daily-actions .ratings{margin:0}
+  .daily-actions .primary{margin-top:min(5dvh,42px)}
+}
+@media(max-height:680px){
+  .planned .recall{min-height:175px;padding-top:24px}
+  .daily-actions .primary{margin-top:0}
+}

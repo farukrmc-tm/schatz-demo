@@ -103,24 +103,6 @@ export function preview(stats, id, now = new Date()) {
   });
 }
 
-export function record(stats, id, grade, mode, now = new Date()) {
-  if (!Number.isInteger(grade) || grade < 1 || grade > 4) throw Error('Geçersiz puan');
-  const previous = stats.cards[id];
-  const today = day(now);
-  const h = stats.history[today] ??= {total:0, correct:0, unique:0};
-  // A correct game guess on a card reviewed early should not push its due date forward.
-  const reschedule = !previous || mode === 'cards' || isDue(previous, now) || grade === Rating.Again;
-  if (reschedule) {
-    const {card} = engine.next(previous || createEmptyCard(now), now, grade);
-    stats.cards[id] = {...card,due:card.due.toISOString(),last_review:card.last_review.toISOString()};
-  }
-  if (previous?.lastSeen !== today) h.unique++;
-  stats.cards[id].lastSeen = today;
-  h.total++;
-  if (grade !== Rating.Again) h.correct++;
-  return stats.cards[id];
-}
-
 export const skillLabels={de:'Anlam',tr:'Almanca',article:'Artikel',plural:'Çoğul'};
 export const keyFor=(w,skill)=>w.sense||skill!=='de' ? [w.id,w.sense||0,skill].join(':') : w.id;
 export const wasSeen=(w,stats)=>Object.keys(skillLabels).some(s=>stats.cards[keyFor(w,s)]);
