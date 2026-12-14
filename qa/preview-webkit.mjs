@@ -1,10 +1,12 @@
 import {strict as assert} from 'node:assert';
+import {oneTap} from './one-tap.mjs';
 import {webkit} from 'playwright';
 
 // Only test the public preview, in a fresh, anonymous browser context.
 const base='https://farukrmc-tm.github.io/schatz-demo/onizleme/';
 const browser=await webkit.launch();
 try {
+  await oneTap(browser,base);
   for(const [width,height] of [[820,1048],[390,844]]) {
     const context=await browser.newContext({
       viewport:{width,height},locale:'tr-TR',hasTouch:true,isMobile:true
@@ -30,6 +32,26 @@ try {
     await page.locator('[data-a="undo"]').waitFor();
     assert.equal(await page.locator('.play-top strong').innerText(),'2 / 10');
     await tap('exit');
+    await page.goto(base+'#set/a1/u2/1');
+    await page.locator('.mode-title').waitFor();
+    const first=await page.locator('.word-row strong').first().textContent();
+    await tap('settings');
+    await page.selectOption('#pref-classic','false');
+    await page.selectOption('#mode-setting','test');
+    await page.selectOption('#pref-classic','false');
+    await page.selectOption('#mode-setting','match');
+    await page.selectOption('#pref-classic','false');
+    await tap('close');
+    assert.match(await page.locator('.mode[data-id="test"]').innerText(),/Karma test/);
+    for(const [mode,target] of Object.entries({cards:'.flash-card',test:'.options',match:'.tiles',race:'.field'})) {
+      await page.locator('.mode[data-id="'+mode+'"]').tap();
+      await page.locator(target).waitFor();
+      assert.equal(await page.locator('.practice.classic,dialog[open]').count(),0);
+      if(mode==='cards') assert.equal(await page.locator('.flash-card strong').textContent(),first);
+      await tap('exit');
+      await page.locator('.mode-title').waitFor();
+    }
+    console.log('PASS WebKit four-point cards, mixed test, timed pairs, race',width,height);
     await page.locator('a[href="#words/a1"]').first().tap();
     await page.locator('#search').waitFor();
     await page.locator('[data-a="upload"]').first().tap();
