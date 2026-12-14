@@ -48,8 +48,25 @@ test('Offline start under a GitHub Pages subdirectory with no outside requests',
     if (!/\.(mjs|html|css)$/.test(source)) continue;
     for (const [,path] of bytes.toString().matchAll(/(?:from |src=|href=|url\(|fetch\()['"]([^'"]+)['"]/g)) {
       if (!/\.(mjs|css|svg|woff2|json|webmanifest)$/.test(path)) continue;
+      if (path==='assets/mode-${id}.svg') {
+        for (const mode of ['cards','test','match','race']) {
+          assert.ok(files.get(url('assets/mode-'+mode+'.svg'))?.length,'Missing art for '+mode);
+        }
+        continue;
+      }
       const href=new URL(path,source).href;
       assert.ok(files.get(href)?.length,'Missing '+href);
     }
+  }
+});
+
+test('Study screens never play or synthesize sound, and effects respect reduced motion',()=>{
+  const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  assert.match(source('index.html'), /content="media-src 'none'"/);
+  const app=['index.html','sw.js','schatz.mjs','ui.mjs','practice.mjs','classic.mjs','model.mjs','vendor/studydeck.mjs'].map(source).join('\n');
+  assert.doesNotMatch(app,/<(?:audio|video)\b|\b(?:Audio|(?:webkit)?AudioContext|speechSynthesis|SpeechSynthesisUtterance|AudioWorklet)\b|\.(?:mp3|wav|ogg|m4a)\b/i);
+  assert.match(source('schatz.css'),/prefers-reduced-motion:\s*reduce/);
+  for (const path of ['practice.mjs','classic.mjs','vendor/studydeck.mjs']) {
+    assert.match(source(path),/prefers-reduced-motion: reduce/);
   }
 });

@@ -12,20 +12,24 @@ Schatz, Almanca kelimeleri Türkçe karşılıklarıyla çalışmak için mobil 
 
 ## Çalışma
 
-Çalış ekranı doğrudan kelimelerle açılır. Uygulama en son baktığınız konu ve seti her seviye için ayrı hatırlar. Geniş ekranlarda soldaki listeden, dar ekranlarda Konular veya Üniteler düğmesinden arama yapabilirsiniz. Setlerin yanındaki Tümü seçeneği konunun bütün kelimelerini gösterir.
+Çalış ekranı doğrudan kelimelerle açılır. Uygulama en son baktığınız konu ve seti her seviye için ayrı hatırlar. Konu veya ünite adına dokunarak listede arama yapabilirsiniz. Setlerin yanındaki Tümü seçeneği konunun bütün kelimelerini gösterir.
 
 Almanca veya Türkçe başlığına dokunarak bir sütunu gizleyin. Göster düğmesi tek bir cevabı açar. Kelimeye dokunarak ayrıntıları inceleyebilir, yer imiyle kaydedebilirsiniz.
 
-Çalışma düğmeleri seçtiğiniz seti veya arama sonuçlarını hemen açar. Yön, kelime sayısı, karıştırma ve diğer çalışma modları için düğmelerin sağındaki ayarlar simgesini kullanın. Günlük tekrarı üst çubuktan başlatabilir, hedefi İlerleme ekranında değiştirebilirsiniz.
+Çalışma düğmeleri seçtiğiniz seti veya arama sonuçlarını hemen açar. Yön, kelime sayısı, karıştırma ve mod seçenekleri için Kelime listesi başlığının yanındaki Ayarlar düğmesini kullanın. Günlük tekrarı üst çubuktan başlatabilir, hedefi İlerleme ekranında değiştirebilirsiniz.
 
 - **Kartlar** modunda Tekrar et, Kararsızım veya Biliyorum seçenekleriyle ilerleyin. Önceki karta dönebilir, tur sonunda kalanları çalışabilirsiniz. Akıllı tekrar seçeneğinde dört puan ve sonraki tekrar aralıkları görünür.
 - **Test** siz bitirene kadar dört seçenekli sorularla devam eder. Yönü test sırasında değiştirebilirsiniz. Doğru yanıtta sonraki soru otomatik gelir. Yanlış yanıtta doğru karşılığı inceleyip Sonraki soru düğmesine dokunun. Karma test seçeneği doğru–yanlış sorularını da içerir.
-- **İkili eşleştirme** modunda solda Almanca, sağda Türkçe kelimeler yer alır. İki taraftan da başlayabilirsiniz. Her doğru eşleşmeden sonra yeni bir çift gelir ve iki sütun karışır. Ara ver ve çık düğmesiyle aynı seviyede son oyuna dönebilir, Bitir düğmesiyle sonucu görebilirsiniz. Süreli oyun seçeneğinde altı çifti zamana karşı eşleştirin.
-- **Kelime yarışı** oyununda düşen ifadenin karşılığını üç seçenek arasından seçin. Üç canınız var.
+- **Eşleştirme** modunda solda Almanca, sağda Türkçe kelimeler yer alır. İki taraftan da başlayabilirsiniz. Her doğru eşleşmeden sonra yeni bir çift gelir ve iki sütun karışır. Ara ver ve çık düğmesiyle aynı seviyede son oyuna dönebilir, Bitir düğmesiyle sonucu görebilirsiniz. Süreli eşleştirme seçeneğinde altı çifti zamana karşı eşleştirin.
+- **Zamana karşı** modunda her kelime için üç seçenek ve bir geri sayım bulunur. Doğru yanıttan sonra yeni soru otomatik açılır. Yanlış yanıtta veya süre dolduğunda bir can gider. Üç canınız var.
 - Günlük çalışmada önce süresi gelen tekrarlar, ardından yeni kelimeler sunulur. Varsayılan hedef günde 10 farklı kelimedir. Aynı gün bir kelimeyi tekrar çalışmak hedef sayacını yeniden artırmaz.
 - ts-fsrs her kartın bir sonraki tekrar tarihini hesaplar. Test ve oyunlarda yanlış cevaplar erken tekrara alınır. Henüz süresi gelmeyen bir kelimeyi doğru yanıtlamak mevcut tekrar tarihini korur.
 
 İlerleme, kaydedilen kelimeler, günlük hedef ve oyun rekorları her seviye için ayrı bir `schatz:v2:` anahtarıyla tarayıcıda saklanır. Yeni uygulama önceki sürümün kayıtlarını değiştirmez. Eski puanlar bu takvime aktarılmaz.
+
+## Görsel geri bildirim
+
+Uygulama tamamen sessizdir. Kart çevirme, eşleştirme çizgisi, yanıt simgeleri ve son üç saniyede renk değiştiren sayaç görsel geri bildirim sağlar. İşletim sisteminin hareketi azaltma tercihi desteklenir. İlk açılışta koyu tema kullanılır. Kayıtlı açık tema tercihi korunur.
 
 ## Yerel kullanım
 

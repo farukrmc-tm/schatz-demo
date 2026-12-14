@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 122" fill="none">
+ <defs>
+  <linearGradient id="edge" x2=".3" y2="1"><stop stop-color="#fff495"/><stop offset=".5" stop-color="#ffdc49"/><stop offset="1" stop-color="#fc881c"/></linearGradient>
+  <linearGradient id="watch" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#fff5d8"/><stop offset="1" stop-color="#ffd386"/></linearGradient>
+  <linearGradient id="metal" x2=".3" y2="1"><stop stop-color="#ffaf79"/><stop offset=".5" stop-color="#ff5636"/><stop offset="1" stop-color="#c72332"/></linearGradient>
+  <linearGradient id="bolt" x2=".3" y2="1"><stop stop-color="#ffb322"/><stop offset="1" stop-color="#ff4a18"/></linearGradient>
+ </defs>
+ <path d="M38 47H14m17 18H5m32 17H19" stroke="#fff699" stroke-width="5" stroke-linecap="round"/>
+ <g transform="rotate(13 73 67)">
+  <rect x="65" y="9" width="16" height="23" rx="4" fill="#a52b23"/>
+  <rect x="58" y="3" width="30" height="14" rx="5" fill="url(#metal)" stroke="#ffcf8e" stroke-width="1.5"/>
+  <rect x="98" y="19" width="16" height="19" rx="5" fill="url(#metal)" transform="rotate(40 106 28)"/>
+  <circle cx="69" cy="72" r="45" fill="#b52c21"/>
+  <circle cx="71" cy="70" r="45" fill="#f47114"/>
+  <circle cx="74" cy="66" r="45" fill="url(#edge)" stroke="#fff398" stroke-width="2"/>
+  <circle cx="74" cy="66" r="37.5" fill="#d94c17"/>
+  <circle cx="74" cy="68" r="35.5" fill="url(#watch)"/>
+  <path d="M74 37v4m0 53v4M44 67h4m52 0h4M53 46l2 2m38 38 2 2M53 88l2-2m38-38 2-2" stroke="#f28f39" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M78 42 58 71h14l-3 21 22-29H76Z" fill="#db361d" stroke="#db361d" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M78 40 58 69h14l-3 21 22-29H76Z" fill="url(#bolt)" stroke="#ff9521" stroke-width="2" stroke-linejoin="round"/>
+ </g>
+</svg>

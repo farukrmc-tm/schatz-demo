@@ -1,7 +1,7 @@
 import {labels, buildCourse, queue, storageKey, readStats, number} from './model.mjs';
 import {icon} from './icons.mjs';
 import {
-  modes, shell, studyPage, emptyLevel, topicList, topicPicker, wordCell, library,
+  modes, modeButtons, shell, studyPage, emptyLevel, topicList, topicPicker, wordCell, library,
   results, filters, filtered, detail, saveButton, progressPage, dialogShell
 } from './ui.mjs';
 import {Practice} from './practice.mjs';
@@ -12,7 +12,7 @@ const app = document.querySelector('#app');
 const modal = document.querySelector('#dialog');
 const toast = document.querySelector('#toast');
 const courses = new Map(), cache = new Map();
-const ctx = {};
+const ctx = {alternate:{cards:false,test:false,match:false}};
 let practice, notifyTimer, savedTop = 0;
 let stored = true;
 let nextRefresh = 0;
@@ -59,11 +59,11 @@ function render() {
   app.innerHTML=shell(ctx,content);
   document.title=`${ctx.course.label} · Schatz`;
   document.querySelector('meta[name="theme-color"]').content=
-    document.documentElement.dataset.theme==='dark'?'#131e1c':'#faf9f5';
+    document.documentElement.dataset.theme==='dark'?'#0d0f1c':'#f6f7fc';
   alignSelection();
 }
 function alignSelection() {
-  const list=app.querySelector('.topic-list');
+  const list=modal.querySelector('.topic-list');
   const strip=app.querySelector('.set-strip');
   const item=list?.querySelector('[aria-current]');
   const active=strip?.querySelector('[aria-current]');
@@ -105,12 +105,12 @@ function currentPool() {
   return ctx.course.words;
 }
 
-function play(mode,alternate=false) {
+function play(mode) {
   if (!Object.hasOwn(modes,mode)) return;
   const {course,view,topic,setIndex,reverse,shuffle,limit}=ctx;
   const words=currentPool();
   if (!words.length) return;
-  const classic=!alternate && Object.hasOwn(formats,mode);
+  const classic=!ctx.alternate[mode] && Object.hasOwn(formats,mode);
   const scope=view==='study'?topic.id+'/'+setIndex:view==='words'?ctx.filter+'/'+ctx.category:'all';
   const name=view==='study'?topic.title+(setIndex<0?'':' · Set '+(setIndex+1)):
     course.label+' · '+(view==='words'?(ctx.query?'Arama sonuçları':filters[ctx.filter]):'Tüm kelimeler');
@@ -178,7 +178,8 @@ function click(event) {
     }
     case 'close':closeDialog();break;
     case 'topics':
-      showDialog(dialogShell(course.id==='testdaf'?'Konular':'Üniteler',topicPicker(ctx,true)));
+      showDialog(dialogShell(course.id==='testdaf'?'Konular':'Üniteler',topicPicker(ctx)));
+      alignSelection();
       break;
     case 'hide-language':
       ctx.hiddenSide=ctx.hiddenSide===id?'':id;
@@ -189,7 +190,6 @@ function click(event) {
       if (course.byId.has(id)) el.outerHTML=wordCell(course.byId.get(id),ctx.hiddenSide);
       break;
     case 'play':play(id);break;
-    case 'alternate':play(id,true);break;
     case 'options':
       ctx.options=!ctx.options;
       document.querySelector('#options').hidden=!ctx.options;
@@ -225,9 +225,16 @@ function change({target}) {
     case 'direction':ctx.reverse=target.value==='tr';put('schatz:reverse',String(ctx.reverse));break;
     case 'limit':ctx.limit=target.value;break;
     case 'shuffle':ctx.shuffle=target.checked;put('schatz:shuffle',String(ctx.shuffle));break;
-    default:return;
+    default:{
+      const key=target.dataset.mode;
+      if (!Object.hasOwn(ctx.alternate,key)) return;
+      ctx.alternate[key]=target.checked;
+      app.querySelector('.mode-area').outerHTML=modeButtons(ctx,currentPool().length);
+      document.getElementById(target.id)?.focus({preventScroll:true});
+      return;
+    }
   }
-  document.querySelector('[aria-controls="options"]')?.toggleAttribute('data-custom',ctx.reverse||ctx.shuffle||ctx.limit!=='all');
+  document.querySelector('[aria-controls="options"]')?.toggleAttribute('data-custom',ctx.reverse||ctx.shuffle||ctx.limit!=='all'||Object.values(ctx.alternate).some(Boolean));
 }
 function keydown(e) {
   if (!practice || modal.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -242,12 +249,24 @@ function keydown(e) {
   }
 }
 
+// Draw the highlight at the contact point. CSS also handles touch and keyboard focus.
+const effects=matchMedia('(prefers-reduced-motion: no-preference)');
+function highlight({target,clientX,clientY}) {
+  if (!effects.matches) return;
+  const mode=target.closest('.mode');
+  if (!mode) return;
+  const box=mode.getBoundingClientRect();
+  mode.style.setProperty('--x',(clientX-box.left)+'px');
+  mode.style.setProperty('--y',(clientY-box.top)+'px');
+}
+app.addEventListener('pointermove',highlight,{passive:true});
+app.addEventListener('pointerdown',highlight,{passive:true});
 document.addEventListener('click',click);
 document.addEventListener('change',change);
 document.addEventListener('keydown',keydown);
 document.addEventListener('input',e=>{
   if (e.target.id==='search') {ctx.query=e.target.value;ctx.limit='all';ctx.visible=40;refreshWords();}
-  if (['topic-search','find-topic'].includes(e.target.id)) {
+  if (e.target.id==='find-topic') {
     const list=e.target.closest('.picker').querySelector('.topic-list');
     list.innerHTML=topicList(ctx,e.target.value);
     list.scrollTop=0;
