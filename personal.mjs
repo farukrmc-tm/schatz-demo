@@ -87,7 +87,7 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
       ${button('close','İptal','','secondary wide')}`);
   }
   function settings(mode='cards') {
-    const tabs=select('mode-setting','Bölüm',{cards:'Kartlar',test:'Test',match:'İkili eşleştirme',race:'Kelime yarışı',general:'Genel ve akıllı tekrar'},mode);
+    const tabs=ctx.view!=='set'?'':select('mode-setting','Bölüm',{cards:'Kartlar',test:'Test',match:'İkili eşleştirme',race:'Kelime yarışı',general:'Genel ve akıllı tekrar'},mode);
     if(mode!=='general') {
       const p=ctx.plans[mode],n=p.choices.length;
       const field=(key,label,values,current)=>Object.keys(values).length<2?'':select('pref-'+key,label,values,String(current)).replace('<select ',`<select data-pref="${key}" `);

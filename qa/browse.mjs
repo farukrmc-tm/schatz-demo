@@ -161,6 +161,8 @@ try {
   await shot('10-done');
   assert.equal(await count(),2);
   await act('exit');
+  await page.locator('.topic').first().click();
+  await page.locator('.set-row').first().click();
   await act('exercises');
   await act('drill','article');
   assert.equal(await page.locator('.recall').innerText().then(t=>t.includes('die')),false);
@@ -170,7 +172,6 @@ try {
   await act('next');
   await act('exit');
   assert.equal(await count(),2);
-  await act('exercises');
   await act('drill','gap');
   await page.fill('#typed','X');
   await act('check');
@@ -203,7 +204,7 @@ try {
   await act('preview');
   await shot('14-error');
   await act('close');
-  await path('#study/a2');
+  await path('#set/a2/u1/1');
   await act('exercises');
   await act('drill','write');
   await page.setViewportSize({width:320,height:410});
@@ -248,7 +249,7 @@ try {
   await act('store-word');
   await page.waitForSelector('dialog',{state:'hidden'});
   assert.match(await page.locator('.word-row').innerText(),/T4/);
-  await path('#study/a1');
+  await path('#set/a1/u1/1');
   await act('setup','cards');
   await act('flip');
   await act('grade','3');
@@ -270,6 +271,8 @@ try {
   assert.equal(await page.locator('.options button').count(),4);
   await act('answer','0');
   await act('exit');
+  await btn('setup','cards').waitFor();
+  await path('#study/a1');
   await act('daily');
   await btn('flip').waitFor();
   await shot('18-resumed');
@@ -300,8 +303,8 @@ try {
   await act('preview');
   await act('import-ok');
   await btn('daily').waitFor();
-  await act('settings');
-  await page.selectOption('#mode-setting','general');
+  await act('goal');
+  await act('general');
   await page.selectOption('#direction','plural');
   await act('close');
   await page.waitForSelector('dialog',{state:'hidden'});
@@ -313,8 +316,8 @@ try {
   await act('grade','4');
   await page.locator('.finished').waitFor();
   await act('exit');
-  await act('settings');
-  await page.selectOption('#mode-setting','general');
+  await act('goal');
+  await act('general');
   await page.selectOption('#direction','article');
   await act('close');
   await page.waitForSelector('dialog',{state:'hidden'});

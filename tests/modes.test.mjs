@@ -24,12 +24,12 @@ test('Sets are resolved from current IDs. Only preferences survive a switch.',()
     assert.deepEqual(round(plan(page,'cards',defaults)).source,words);
   }
   assert.equal(prefs.test.limit,20);
-  assert.equal(round(plan({...ctx,view:'topic'},'test',prefs)).source.length,20);
-  assert.deepEqual(plan({...ctx,view:'topic'},'test',prefs).choices,topic.sets.flat());
-  assert.deepEqual(plan({...ctx,view:'study'},'test',prefs).choices,course.words);
+  for(const view of ['study','topic','words','progress']) {
+    assert.equal(round(plan({...ctx,view},'test',prefs)),null);
+  }
 });
 test('Insufficient, ambiguous, missing and untranslated entries stay scoped',()=>{
-  const list=(mode,words)=>plan({...ctx,view:'words'},mode,defaults,words);
+  const list=(mode,words)=>plan({...ctx,course:{...course,byTopic:new Map([[topic.id,{...topic,sets:[words]}]])}},mode,defaults);
   const w=topic.words[0];
   for(const mode of Object.keys(defaults)) {
     assert.equal(round(list(mode,[])),null);
@@ -46,7 +46,7 @@ test('All is dynamic and preferences contain no past page identifiers',()=>{
   const prefs=readPreferences('{"test":{"limit":"all","setIndex":5,"classic":false}}');
   assert.ok(!('setIndex' in prefs.test));
   assert.match(plan(ctx,'test',prefs).description,/Karma test/);
-  assert.equal(plan({...ctx,view:'topic'},'test',prefs).count,topic.words.length);
+  assert.equal(plan(ctx,'test',prefs).count,topic.sets[0].length);
   assert.equal(plan({...ctx,setIndex:topic.sets.length-1},'test',prefs).count,topic.sets.at(-1).length);
   assert.deepEqual(readPreferences('not JSON'),defaults);
 });

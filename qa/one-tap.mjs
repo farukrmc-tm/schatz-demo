@@ -93,12 +93,9 @@ export async function oneTap(browser,url,record=false) {
     await at('test').tap();
     await checkTest(second,true);
     await quit();
-    await go('topic/a1/u1');
-    await at('cards').tap();
-    await page.locator('[data-a="next"]').tap();
-    await page.locator('[data-a="next"]').tap();
-    assert.ok(!first.flat().includes(await page.locator('.flash-card strong').textContent()));
-    await quit();
+    await page.locator('.back').first().tap();
+    await page.locator('.sets').waitFor();
+    assert.equal(await at('cards').count(),0);
     assert.deepEqual(await stats(),before);
     assert.deepEqual(errors,[]);
     console.log('PASS one tap, local choices, scroll, browser back, double tap, reload, unchanged stats',browser.version());
