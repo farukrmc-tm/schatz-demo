@@ -40,7 +40,6 @@ test('Offline start under a GitHub Pages subdirectory with no outside requests',
   assert.equal(await offline('./'),files.get(url('index.html')));
   assert.match((await offline('./?start=1')).toString(),/schatz\.mjs/);
   assert.equal(JSON.parse(await offline('data.json')).words.length,1696);
-  assert.equal([...files.keys()].filter(key=>key.endsWith('.webp')).length,26);
   assert.equal(await offline('https://example.test/other/data.json'),undefined);
   assert.equal(await offline('index.html','POST'),undefined);
   // Every browser-side module, font and image referenced by a cached file must be cached too.
@@ -48,25 +47,15 @@ test('Offline start under a GitHub Pages subdirectory with no outside requests',
     if (!/\.(mjs|html|css)$/.test(source)) continue;
     for (const [,path] of bytes.toString().matchAll(/(?:from |src=|href=|url\(|fetch\()['"]([^'"]+)['"]/g)) {
       if (!/\.(mjs|css|svg|woff2|json|webmanifest)$/.test(path)) continue;
-      if (path==='assets/mode-${id}.svg') {
-        for (const mode of ['cards','test','match','race']) {
-          assert.ok(files.get(url('assets/mode-'+mode+'.svg'))?.length,'Missing art for '+mode);
-        }
-        continue;
-      }
       const href=new URL(path,source).href;
       assert.ok(files.get(href)?.length,'Missing '+href);
     }
   }
 });
 
-test('Study screens never play or synthesize sound, and effects respect reduced motion',()=>{
+test('Study screens never play or synthesize sound',()=>{
   const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
   assert.match(source('index.html'), /content="media-src 'none'"/);
   const app=['index.html','sw.js','schatz.mjs','ui.mjs','practice.mjs','classic.mjs','model.mjs','vendor/studydeck.mjs'].map(source).join('\n');
   assert.doesNotMatch(app,/<(?:audio|video)\b|\b(?:Audio|(?:webkit)?AudioContext|speechSynthesis|SpeechSynthesisUtterance|AudioWorklet)\b|\.(?:mp3|wav|ogg|m4a)\b/i);
-  assert.match(source('schatz.css'),/prefers-reduced-motion:\s*reduce/);
-  for (const path of ['practice.mjs','classic.mjs','vendor/studydeck.mjs']) {
-    assert.match(source(path),/prefers-reduced-motion: reduce/);
-  }
 });

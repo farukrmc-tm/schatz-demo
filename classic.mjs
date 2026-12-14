@@ -1,7 +1,7 @@
-import {Practice, playTitle, markAnswer} from './practice.mjs';
+import {Practice} from './practice.mjs';
 import {buildQuestion, shuffle} from './vendor/studydeck.mjs';
 import {record, Rating, percent} from './model.mjs';
-import {esc, iconButton, badge, progress} from './ui.mjs';
+import {esc, modes, iconButton, badge, progress} from './ui.mjs';
 import {icon} from './icons.mjs';
 
 export const formats = {
@@ -152,11 +152,11 @@ export class Classic extends Practice {
     const cards=this.mode==='cards', match=this.mode==='match';
     const content=this.done?this.summary():cards?this.cards():match?this.pairs():this.quiz();
     const status=cards?`${this.index+1} / ${this.total}`:
-      match?`${this.total} kelime`:`Soru ${this.good+this.wrong+(this.answered?0:1)}`;
+      match?`${this.total} kelime · Sınırsız tekrar`:`Soru ${this.good+this.wrong+(this.answered?0:1)} · Sınırsız`;
     this.host.innerHTML=`<main class="practice classic ${this.mode} ${this.done?'finished':''}">
       <header class="play-top">
         ${iconButton('exit','close','Çalışmadan çık')}
-        ${playTitle(this.mode,this.name)}
+        <div><h1>${match?'İkili eşleştirme':modes[this.mode][0]}</h1><small>${esc(this.name)}</small></div>
         ${this.done?'':cards?`<strong>${status}</strong>`:'<button class="link" data-a="finish">Bitir</button>'}
       </header>
       ${this.done?'':cards?progress(this.index+1,this.total):`<div class="classic-score">
@@ -167,47 +167,18 @@ export class Classic extends Practice {
   }
   pairs() {
     const col=(key,lang,label)=>`<section class="pair-column" aria-label="${label}">
-      <h2><span class="flag ${lang}"></span>${label}</h2>
+      <h2>${label}</h2>
       ${this.board[key].map((id,i)=>{
         const w=this.course.byId.get(id);
         const text=lang==='de'?w.term:w.tr;
         return `<button class="tile ${text.length>60?'very-long':text.length>30?'long':''}" lang="${lang}"
-          data-word="${esc(id)}" data-a="pair" data-id="${key}-${i}" aria-pressed="false">${esc(text)}</button>`;
+          data-a="pair" data-id="${key}-${i}" aria-pressed="false">${esc(text)}</button>`;
       }).join('')}
     </section>`;
-    return `<p class="instruction">İki sütundan birer kelime seç.</p>
+    return `<p class="instruction">Bir kelimeye ve diğer sütundaki karşılığına dokun.</p>
       <div class="pair-board" style="--pairs:${this.board.left.length}">${col('left','de','Almanca')}${col('right','tr','Türkçe')}</div>
       <p class="pair-feedback" role="status"></p>
       <button class="secondary save-round" data-a="exit">${icon('pause',16)} Ara ver ve çık</button>`;
-  }
-  // Trace the chosen pair across the gap without obscuring either label.
-  trace(a,b,correct) {
-    if (!a.getBoundingClientRect) return;
-    const board=this.host.querySelector('.pair-board');
-    const box=board.getBoundingClientRect();
-    const [left,right]=[a,b].map(el=>el.getBoundingClientRect()).sort((a,b)=>a.left-b.left);
-    const x=left.right-box.left, y=left.top-box.top+left.height/2;
-    const end=right.left-box.left, z=right.top-box.top+right.height/2;
-    const mid=(x+end)/2;
-    board.insertAdjacentHTML('beforeend',`<svg class="trace ${correct?'hits':'errors'}" aria-hidden="true">
-      <path d="M${x} ${y} C${mid} ${y} ${mid} ${z} ${end} ${z}" pathLength="1"/>
-      <circle cx="${x}" cy="${y}" r="4"/><circle cx="${end}" cy="${z}" r="4"/></svg>`);
-  }
-  shuffleBoard() {
-    const tiles=()=>[...this.host.querySelectorAll('[data-word]')];
-    const key=b=>b.lang+':'+b.dataset.word;
-    const old=new Map();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const b of tiles()) if (b.animate) old.set(key(b),b.getBoundingClientRect().top);
-    }
-    this.render();
-    if (!old.size) return;
-    for (const b of tiles()) {
-      const y=old.get(key(b));
-      const start=y==null?{opacity:0,transform:'scale(.8)'}:
-        {transform:`translateY(${y-b.getBoundingClientRect().top}px)`};
-      b.animate([start,{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
-    }
   }
   pair(slot) {
     const [side,i]=slot.split('-');
@@ -229,7 +200,6 @@ export class Classic extends Practice {
     this.locked=true;
     const correct=prev.id===id;
     const keyboard=document.activeElement===button && button.matches(':focus-visible');
-    this.trace(prev.button,button,correct);
     for (const b of [prev.button,button]) b.classList.add(correct?'matched':'wrong');
     if (correct) {
       const counts=this.stats.matchCounts;
@@ -244,10 +214,9 @@ export class Classic extends Practice {
     this.delay=setTimeout(()=>{
       this.locked=false;
       if (correct) {
-        this.shuffleBoard();
+        this.render();
         if (keyboard) this.host.querySelector(`[data-id="${slot}"]`)?.focus({preventScroll:true});
       } else {
-        this.host.querySelector('.trace')?.remove();
         for (const b of [prev.button,button]) b.classList.remove('wrong');
       }
     },correct?380:570);
@@ -281,7 +250,8 @@ export class Classic extends Practice {
     this.score(q.id,correct);
     this.host.querySelectorAll('[data-a="answer"]').forEach((b,i)=>{
       b.disabled=true;
-      if (q.options[i].correct || i===index) markAnswer(b,q.options[i].correct,correct);
+      if (q.options[i].correct) b.classList.add('correct');
+      else if (i===index) b.classList.add('wrong');
     });
     this.host.querySelector('.hits').textContent=this.good+' doğru';
     this.host.querySelector('.errors').textContent=this.wrong+' hata';
@@ -297,11 +267,11 @@ export class Classic extends Practice {
       feedback.scrollIntoView?.({block:'nearest'});
     }
   }
-  cards() {
+cards() {
     const rating=this.stats.ratings[this.word.id];
     return `${this.flashFace()}
       <div class="judge"><div class="ratings classic-ratings">
-        ${ratings.map((label,i)=>`<button data-a="grade" data-id="${i+1}" class="grade-${i+1}" aria-pressed="${rating===i+1}">${icon(['repeat','unsure','check'][i],19)}${label}</button>`).join('')}
+        ${ratings.map((label,i)=>`<button data-a="grade" data-id="${i+1}" class="grade-${i+1}" aria-pressed="${rating===i+1}">${label}</button>`).join('')}
       </div></div>
       <div class="card-nav">
         <button class="link" data-a="prev" ${this.index===0?'disabled':''}>${icon('left',17)} Önceki</button>
@@ -309,7 +279,7 @@ export class Classic extends Practice {
       </div>`;
   }
   cardAction(action,id) {
-    if (action==='flip') return this.flip();
+    if (action==='flip') {this.flipped=!this.flipped;this.render();return;}
     if (action==='prev' && this.index) this.index--;
     else if (action==='next' || (action==='grade' && ratings[Number(id)-1])) {
       if (action==='grade') {
