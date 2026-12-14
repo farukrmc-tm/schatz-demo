@@ -30,7 +30,7 @@ const shot=async name=>{
   await page.screenshot({path:dir+name+'.png',animations:'disabled'});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name+' overflow');
 };
-const btn=(name,id)=>page.locator('[data-a="'+name+'"]'+(id?'[data-id="'+id+'"]':'')).first();
+const btn=(name,id)=>page.locator('[data-a="'+name+'"]'+(id?'[data-id="'+id+'"]':'')).filter({visible:true}).first();
 const act=async(name,id)=>btn(name,id).click();
 const path=async hash=>{await page.goto(url+hash);await page.waitForSelector('#main');};
 const open=async context=>{
