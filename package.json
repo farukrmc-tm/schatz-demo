@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test",
     "build": "node qa/build.mjs",
+    "preview": "npm run build && node qa/portable.mjs",
     "check": "node qa/build.mjs --check",
     "test:browser": "node qa/browse.mjs"
   }

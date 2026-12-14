@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {extname,join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
 import {mkdtempSync,rmSync} from 'node:fs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript',
@@ -347,6 +348,23 @@ try {
   rmSync(profile,{recursive:true,force:true});
   console.log('PASS Chrome process restart offline, 4 classic modes, collections');
   assert.deepEqual(errors,[]);
+  const offline=await browser.newContext({offline:true,viewport:{width:390,height:844}});
+  page=await offline.newPage();
+  page.setDefaultTimeout(5000);
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('external');});
+  await page.goto(pathToFileURL('preview/Schatz.html').href+'#study/a1');
+  await page.waitForSelector('.hero');
+  await act('daily');
+  await act('flip');
+  await act('grade','3');
+  await btn('undo').waitFor();
+  await page.reload();
+  await act('daily');
+  await btn('undo').waitFor();
+  await shot('21-portable');
+  assert.deepEqual(errors,[]);
+  console.log('PASS offline HTML preview, grade and resume');
   console.log('PASS IndexedDB migration, concurrency, abort, offline cold tab, UI');
 } catch(e) {
   console.error(errors);
