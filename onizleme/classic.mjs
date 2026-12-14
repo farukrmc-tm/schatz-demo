@@ -91,8 +91,7 @@ export function reviewQueue(words,ratings,previous) {
 }
 
 export function fourChoices(word,choices,course,reversed) {
-  const q=buildQuestion('mc',word,choices,reversed);
-  return q.options.length===4?q:buildQuestion('mc',word,course.words,reversed);
+  return buildQuestion('mc',word,choices,reversed);
 }
 
 export function savedMatch(course,stats) {
@@ -235,7 +234,7 @@ export class Classic extends Practice {
   }
   quiz() {
     const q=this.current;
-    return `<div class="direction"><button class="link" data-a="direction" aria-label="Soru yönünü değiştir">
+    return `<div class="direction"><button class="link" data-a="direction" ${this.canReverse===false?'disabled':''} aria-label="Soru yönünü değiştir">
         ${this.reverse?'Türkçe → Almanca':'Almanca → Türkçe'} ${icon('repeat',17)}
       </button></div>
       <section class="panel prompt">
@@ -348,8 +347,9 @@ cards() {
       if (action==='pair') this.pair(id);
     } else if (action==='answer') this.answer(Number(id));
     else if (action==='next' && this.answered) this.nextQuestion();
-    else if (action==='direction') {
+    else if (action==='direction' && this.canReverse!==false) {
       this.reverse=!this.reverse;
+      this.onDirection?.(this.reverse);
       this.nextQuestion();
     }
   }

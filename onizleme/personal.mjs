@@ -1,4 +1,6 @@
 import {fields,uid,readTable,planImport,importChanges} from './vocab.mjs';
+import {lengths} from './modes.mjs';
+import {formats} from './classic.mjs';
 import {esc,dialogShell} from './ui.mjs';
 
 const option=(key,name,selected)=>`<option value="${esc(key)}" ${key===selected?'selected':''}>${esc(name)}</option>`;
@@ -84,16 +86,29 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
       ${rows}<div class="title-row">${page?button('prev-page','Önceki','','link'):''}${page+30<plan.length?button('next-page','Sonraki','','link'):''}</div>
       ${button('close','İptal','','secondary wide')}`);
   }
-  function settings() {
+  function settings(mode='cards') {
+    const tabs=select('mode-setting','Bölüm',{cards:'Kartlar',test:'Test',match:'İkili eşleştirme',race:'Kelime yarışı',general:'Genel ve akıllı tekrar'},mode);
+    if(mode!=='general') {
+      const p=ctx.plans[mode],n=p.choices.length;
+      const field=(key,label,values,current)=>Object.keys(values).length<2?'':select('pref-'+key,label,values,String(current)).replace('<select ',`<select data-pref="${key}" `);
+      const sizes=Object.fromEntries(lengths.filter(k=>k<n || k===p.size || k==='all')
+        .map(k=>[k,k==='all'?'Tümü ('+n+')':k>n?k+' (bu tur '+n+')':k]));
+      return show('Ayarlar',tabs+
+        (formats[mode]?field('classic',mode==='match'?'Süre':'Çalışma biçimi',{true:mode==='match'?'Süresiz':formats[mode][0],false:formats[mode][1]},p.classic):'')+
+        (mode==='match'?'':field('reverse','Yön',{false:'Almanca → Türkçe',true:'Türkçe → Almanca'},p.reverse))+
+        (mode==='cards' && n>1?field('shuffle','Kart sırası',{false:'Sırayla',true:'Karıştır'},p.mix):'')+
+        (n>5 && (mode!=='match'||p.classic)?field('limit','Tur uzunluğu',sizes,p.size):'')+
+        `<p class="hint">${p.reason||p.description}</p><p class="hint">Değişiklikler otomatik kaydedilir.</p>`);
+    }
     const s=ctx.stats;
-    show('Ayarlar',`<p class="dialog-desc">${ctx.course.label} · Akıllı tekrar</p>
+    show('Ayarlar',tabs+`<div id="general-settings"><p class="dialog-desc">${ctx.course.label} · Akıllı tekrar</p>
       ${text('goal-setting','Günlük hedef · 1–40 kelime',s.goal,'number')}
       ${text('new-setting','Günlük yeni kelime sınırı · 0–40',s.limit,'number')}
       ${select('direction','Yeni kartlar', {de:'Almanca → Türkçe',tr:'Türkçe → Almanca',article:'Artikel',plural:'Çoğul'},s.direction)}
       <p class="hint">Önce süresi gelen kartlar gösterilir. Bu seçim yeni kartlara uygulanır.</p>
       ${select('style','Tema',{light:'Açık',dark:'Koyu',system:'Sistem'},get('schatz:preview:theme')||'light')}
       ${'vibrate' in navigator?check('haptic','Puan verirken hafif titreşim',s.vibrate):''}
-      ${button('preferences','Kaydet')}
+      </div>
       <details class="fold"><summary>Yazılım ve tasarım</summary>
         <p>Schatz · Özgün arayüz ve çizimler</p>
         <a class="link" href="vendor/ts-fsrs.LICENSE.txt" target="_blank" rel="noopener">ts-fsrs 5.4.2 · MIT</a><br>
@@ -112,18 +127,7 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
     const {course,stats}=ctx, w=course.all.find(w=>w.id===id);
     const next=structuredClone(stats);
     switch(a) {
-      case 'settings':return settings();
-      case 'preferences': {
-        const goal=Number(value('goal-setting')), limit=Number(value('new-setting'));
-        if(!Number.isInteger(goal)||goal<1||goal>40||!value('new-setting')||!Number.isInteger(limit)||limit<0||limit>40)
-          throw Error('Hedef ve sınır için belirtilen aralıkta tam sayı gir.');
-        const direction=value('direction'),style=value('style');
-        Object.assign(next,{goal,limit,direction,vibrate:!!checked('haptic')});
-        if(direction!==stats.direction||limit!==stats.limit) next.session=null;
-        await update(next,[],'Ayarların kaydedildi');
-        theme(style);
-        return;
-      }
+      case 'settings':return settings(id);
       case 'add':return edit();
       case 'edit':return edit(w);
       case 'store-word': {

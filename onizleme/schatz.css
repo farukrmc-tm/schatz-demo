@@ -621,3 +621,27 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;paddin
   .planned .recall{min-height:175px;padding-top:24px}
   .daily-actions .primary{margin-top:0}
 }
+
+.mode-title{margin-bottom:12px}
+.mode:disabled{opacity:1;color:var(--muted);cursor:default}
+.mode:disabled small{color:var(--red)}
+.mode small{line-height:1.4}
+@media(max-width:560px){
+  .detail-title:has(+.mode-title){margin:6px 0}
+  .mode-title{margin-bottom:6px}
+  .mode-title h2{font-size:18px}
+  .modes .mode{padding:12px;gap:7px;align-content:start}
+}
+@media(max-height:700px) and (max-width:560px){
+  .modes .mode{display:flex;align-items:center;min-height:78px;padding:9px}
+  .modes .mode .badge,.modes .mode>.ico{display:none}
+  .modes .mode strong{font-size:14px}
+  .practice .play-top,.practice .quiz-top,.classic .instruction,.classic .direction{margin:5px 0}
+  .practice .play-top small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .practice .play-top>div{min-width:0}
+  .classic.test .prompt,.practice .prompt{min-height:85px;padding:12px}
+  .practice .options{gap:6px;margin:8px 0}
+  .practice .options button,.practice .tile{padding:6px;min-height:46px;font-size:14px}
+  .practice .field{height:29dvh}
+  .practice .flash-card{min-height:38dvh;padding:30px 12px}
+}

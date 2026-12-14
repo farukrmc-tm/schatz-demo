@@ -1,4 +1,4 @@
-import {labels, buildCourse, queue, readStats, number} from './model.mjs';
+import {labels, buildCourse, readStats} from './model.mjs';
 import {openStore,writer} from './store.mjs';
 import {begin} from './learning.mjs';
 import {Daily,Drill,drills} from './session.mjs';
@@ -6,12 +6,12 @@ import {personal} from './personal.mjs';
 import {exercises} from './vocab.mjs';
 import {icon} from './icons.mjs';
 import {
-  esc, modes, shell, home, emptyLevel, topicList, topicPage, setPage, library,
+  modes, shell, home, emptyLevel, topicList, topicPage, setPage, library,
   results, filters, filtered, detail, saveButton, progressPage, dialogShell
 } from './ui.mjs';
 import {Practice} from './practice.mjs';
-import {Classic, formats, savedMatch, canPair} from './classic.mjs';
-import {buildDeck} from './vendor/studydeck.mjs';
+import {Classic, savedMatch} from './classic.mjs';
+import {plan,round,readPreferences} from './modes.mjs';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#dialog');
@@ -20,7 +20,7 @@ const courses = new Map(), cache = new Map();
 const ctx = {};
 const overlays=new Map(),writers=new Map();
 let data,store,locking=false;
-let practice, setup, notifyTimer, savedTop = 0;
+let practice, launchTap, notifyTimer, savedTop = 0;
 let stored = true;
 let nextRefresh = 0;
 
@@ -85,7 +85,6 @@ const manage=personal({ctx,modal,showDialog,closeDialog,update,theme,get});
 function closeDialog() {
   if (modal.open) modal.close();
   modal.innerHTML='';
-  setup=null;
 }
 function hideNotice() {
   clearTimeout(notifyTimer);
@@ -106,10 +105,21 @@ function scheduleRefresh() {
     if (due > now && due < nextRefresh) nextRefresh = due;
   }
 }
+const prefKey='schatz:preview:course:modes:v1';
+const prefs=readPreferences(get(prefKey));
+function setPreference(mode,field,value) {
+  prefs[mode][field]=value;
+  put(prefKey,JSON.stringify(prefs));
+}
+function plans() {
+  const list=ctx.view==='words'?currentPool():null;
+  return Object.fromEntries(Object.keys(modes).map(id=>[id,plan(ctx,id,prefs,list)]));
+}
 function render() {
+  ctx.plans=plans();
   scheduleRefresh();
   ctx.resume=savedMatch(ctx.course,ctx.stats);
-  const pages={study:home,topic:topicPage,set:setPage,words:library,progress:progressPage};
+  const pages={missing:()=>`<p>Bu içerik bulunamadı.</p><a class="link" href="#study/${ctx.course.id}">Çalışmaya dön</a>`,study:home,topic:topicPage,set:setPage,words:library,progress:progressPage};
   const content=ctx.course.words.length || (ctx.view==='words' && ctx.course.all.length)?pages[ctx.view](ctx):emptyLevel(ctx.view,ctx.course);
   app.innerHTML=shell(ctx,(store?'':'<p role="alert" class="warn">Cihazda kayıt açılamadı. Değişiklikler kaydedilemez.</p>')+content+
     (!ctx.course.words.length && ctx.course.all.length && ctx.view==='study'?`<a class="link" href="#words/${ctx.course.id}/archived">Arşivdekileri gör</a>`:''));
@@ -134,8 +144,7 @@ function route() {
   const setIndex=Number(position)-1;
   if (page==='path' && topic) view='topic';
   if (page==='category') view='words';
-  if ((view==='set'||view==='topic') && !topic) view='study';
-  if (view==='set' && !topic.sets[setIndex]) view='topic';
+  if ((view==='set' && !topic?.sets[setIndex]) || (view==='topic' && !topic)) view='missing';
   const filter=page==='saved'?'saved':Object.hasOwn(filters,param)?param:'all';
   const category=page==='category'?level:position;
   const allTopics=ctx.allTopics && ctx.course?.id===id;
@@ -153,113 +162,45 @@ function currentPool() {
   if (ctx.view==='words') return filtered(ctx);
   return ctx.course.words;
 }
-function scopes() {
-  const {course,stats}=ctx;
-  const items=[{id:'all',name:course.label+' · Tüm kelimeler',words:course.words}];
-  if (ctx.view==='words') items.unshift({id:'selection',name:'Ekrandaki liste',words:currentPool()});
-  const saved=stats.saved.map(id=>course.byId.get(id)).filter(Boolean);
-  if (saved.length) items.push({id:'saved',name:'Kaydedilenler',words:saved});
-  const due=[...new Set(queue(course,stats).due.map(i=>course.byId.get(i.id)))];
-  if (due.length) items.push({id:'due',name:'Tekrar zamanı',words:due});
-  for (const topic of course.topics) items.push({id:topic.id,name:topic.title,words:topic.words,topic});
-  return items;
+function choose(mode,event) {
+  if (practice || !Object.hasOwn(modes,mode)) return;
+  const selected=plan(ctx,mode,prefs,currentPool());
+  if (selected.reason) return notify(selected.reason);
+  const options=round(selected);
+  launchTap={timeStamp:event.timeStamp,clientX:event.clientX,clientY:event.clientY};
+  launch({...options,onDirection:value=>setPreference(mode,'reverse',value)});
 }
-function choose(mode) {
-  if (!Object.hasOwn(modes,mode)) return;
-  setup={mode,classic:Object.hasOwn(formats,mode),items:scopes(),set:ctx.view==='set'?ctx.setIndex:-1,
-    scope:ctx.view==='words'?'selection':ctx.view==='set'||ctx.view==='topic'?ctx.topic.id:'all',
-    shuffle:false,reverse:ctx.stats.direction==='tr',limit:ctx.view==='set'?'all':'10'};
-  configure();
+
+let returning=false;
+function restorePage() {
+  practice?.stop();
+  practice=null;
+  returning=false;
+  render();
+  window.scrollTo(0,savedTop);
 }
-function selection() {
-  const scope=setup.items.find(o=>o.id===setup.scope);
-  const words=setup.set<0?scope.words:scope.topic.sets[setup.set];
-  const name=scope.name+(setup.set<0?'':' · Set '+(setup.set+1));
-  return {scope,name,words:words.filter(w=>w.tr)};
-}
-function configure() {
-  const {mode,classic,items,set,reverse,shuffle}=setup;
-  const {scope,words}=selection();
-  const match=mode==='match';
-  const multichoice=mode==='test'||mode==='race';
-  const limits=(classic?[10,20]:mode==='cards'?[5,10,20,40]:[5,10,20]).filter(n=>n<words.length).map(String);
-  if (classic || words.length <= (multichoice?20:40)) limits.push('all');
-  if (!limits.includes(setup.limit)) setup.limit=limits.at(-1);
-  const pairCount=Math.min(6,words.length);
-  const noPairs=match && !canPair(classic && setup.limit!=='all'?words.slice(0,Number(setup.limit)):words);
-  const info=classic?{
-    cards:'Kartı çevirip ne kadar iyi bildiğini seç. Tur sonunda kalan kartlara dönebilirsin.',
-    test:'Dört seçenekten doğru karşılığı bul. Test sen bitirene kadar sürer. Yönü istediğin zaman değiştirebilirsin.',
-    match:'Almanca ve Türkçe karşılıkları iki sütunda eşleştir. Her doğru cevapta yeni bir çift gelir ve kartlar karışır. Süre sınırı yok.'
-  }:{
-    cards:'Kartı çevir ve kendini değerlendir. Bu tur tekrar tarihlerini değiştirmez.',
-    test:'Çoktan seçmeli ve doğru–yanlış sorularını yanıtla. Tur sonunda hatalarını tekrar çalışabilirsin.',
-    match:`${pairCount} Almanca ve Türkçe çifti en kısa sürede bul. Kartlara istediğin sırayla dokun.`,
-    race:'Düşen kelimenin karşılığını süre dolmadan bul. Her doğru cevapla hız artar. Üç canın var.'
-  };
-  showDialog(dialogShell(modes[mode][0],`
-    ${formats[mode]?`<div class="segmented format-choice" role="group" aria-label="Çalışma biçimi">${formats[mode].map((label,i)=>
-      `<button data-a="format" data-id="${i}" aria-pressed="${classic===(i===0)}">${label}</button>`).join('')}</div>`:''}
-    <p class="dialog-desc">${info[mode]}</p>
-    ${match && classic && ctx.resume?`<button class="link" data-a="resume">Yarım kalan eşleştirmeye dön ${icon('right',16)}</button>`:''}
-    <label class="form-field">Kelime grubu<select id="scope">${items.map(o=>
-      `<option value="${esc(o.id)}" ${o===scope?'selected':''}>${esc(o.name)} (${number(o.words.length)})</option>`).join('')}</select></label>
-    ${scope.topic?`<label class="form-field">Set<select id="set"><option value="-1">Tüm setler</option>
-    ${scope.topic.sets.map((list,i)=>`<option value="${i}" ${i===set?'selected':''}>Set ${i+1} · ${list.length} kelime</option>`).join('')}</select></label>`:''}
-    ${match&&!classic?'':`<fieldset><legend>Kelime sayısı</legend><div class="segmented">
-      ${limits.map(n=>`<button data-a="limit" data-id="${n}" aria-pressed="${setup.limit===n}">${n==='all'?'Tümü ('+words.length+')':n}</button>`).join('')}
-    </div></fieldset>`}
-    ${match?'':`<fieldset><legend>Yön</legend><div class="segmented">
-      ${['Almanca → Türkçe','Türkçe → Almanca'].map((d,i)=>`<button data-a="reverse" data-id="${i}" aria-pressed="${Boolean(i)===reverse}">${d}</button>`).join('')}
-    </div></fieldset>`}
-    ${mode==='cards'?`<label class="check-row"><input type="checkbox" id="shuffle" ${shuffle?'checked':''}> Kartları karıştır</label>`:''}
-    ${!words.length?'<p class="warn">Önce Türkçe karşılık ekle.</p>':''}
-    ${noPairs?'<p class="warn">Eşleştirme için karşılıkları farklı en az iki kelime seç.</p>':''}
-    <button class="primary wide" data-a="start" ${!words.length||noPairs?'disabled':''}>Başla ${icon('right',18)}</button>`));
-}
+window.addEventListener('popstate',()=>{
+  if (practice?.scope && !history.state?.schatzRound) restorePage();
+});
 function launch(options) {
+  if(practice) return;
   hideNotice();
-  closeDialog();
   savedTop=window.scrollY;
+  closeDialog();
+  if(options.scope) {
+    history.scrollRestoration='manual';
+    if(!history.state?.schatzRound) history.pushState({schatzRound:true},'');
+  }
   window.scrollTo(0,0);
   const Session=options.Session || (options.classic?Classic:Practice);
   practice=new Session({
     host:app, course:ctx.course, stats:ctx.stats, save, commit:writers.get(ctx.course.id), shuffle:false, reverse:false, ...options,
     exit:()=>{
-      practice=null;
-      render();
-      window.scrollTo(0,savedTop);
+      if(options.scope && history.state?.schatzRound) {
+        returning=true;
+        history.back();
+      } else restorePage();
     }
-  });
-}
-function start() {
-  if (!setup) return;
-  const {mode,classic,set,reverse,shuffle,limit}=setup;
-  const {words,name,scope}=selection();
-  if (!words.length || (mode==='match' && words.length<2)) return;
-  const count=limit==='all'?words.length:Number(limit);
-  const source=classic?buildDeck(words,null,mode==='cards' && shuffle).slice(0,count):
-    mode==='match'?words:buildDeck(words,null,shuffle||mode!=='cards').slice(0,count);
-  const choices=ctx.course.words.filter(w=>w.tr);
-  if ((mode==='test'||mode==='race') && !enoughChoices(source,choices,mode)) {
-    notify('Yeterli farklı seçenek yok. Kartlarla çalışabilirsin.');
-    return choose('cards');
-  }
-  launch({name,scope:scope.id+'/'+set,originalMode:mode,classic,source,choices,reverse});
-}
-
-function enoughChoices(source,choices,mode) {
-  const count=mode==='race'?3:4;
-  return [['term','definition'],['definition','term']].every(([front,back])=>{
-    const norm=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
-    const valid=new Map(),answers=new Set();
-    for(const w of choices) {
-      const key=norm(w[front]);
-      if(!valid.has(key)) valid.set(key,new Set());
-      valid.get(key).add(norm(w[back]));
-      answers.add(norm(w[back]));
-    }
-    return source.every(w=>answers.size-valid.get(norm(w[front])).size>=count-1);
   });
 }
 async function daily() {
@@ -277,12 +218,13 @@ async function daily() {
 
 function exerciseMenu() {
   const pool=currentPool(), hasMeaning=pool.some(w=>w.tr);
+  const available=ctx.view==='words'?plans():null;
   const errors=(ctx.stats.corrections||[]).map(id=>ctx.course.byId.get(id)).filter(w=>w?.tr);
   showDialog(dialogShell('Serbest alıştırma',`
     <p class="dialog-desc">${pool.length} kelime · Tekrar tarihlerin değişmez.</p>
     ${errors.length?`<button class="link" data-a="corrections">Hatalarımı çalış (${errors.length})</button>`:''}
     ${ctx.view==='words' && hasMeaning?`<div class="goal-options">${Object.entries(modes).map(([id,[name]])=>
-      `<button data-a="setup" data-id="${id}">${name}</button>`).join('')}</div>`:''}
+      `<button data-a="setup" data-id="${id}" ${available[id].reason?'disabled':''}>${name}<small>${available[id].reason}</small></button>`).join('')}</div>`:''}
     <div class="goal-options">${Object.entries(drills).map(([id,name])=>{
       const count=exercises(pool,id).length;
       return `<button data-a="drill" data-id="${id}" ${count?'':'disabled'}>${name}<small>${count?count+' uygun':'Bilgi eksik'}</small></button>`;
@@ -315,6 +257,9 @@ function updateFilter() {
 }
 function click(event) {
   const el=event.target.closest('[data-a]');
+  if (returning) return;
+  if (launchTap && event.detail && event.timeStamp-launchTap.timeStamp<350 &&
+      Math.hypot(event.clientX-launchTap.clientX,event.clientY-launchTap.clientY)<32) return;
   if (!el || el.disabled || locking || practice?.busy) return;
   const {a,id}=el.dataset;
   if (a==='save') return bookmark(id);
@@ -335,6 +280,7 @@ function click(event) {
       showDialog(dialogShell('Günlük hedef',`<p class="dialog-desc">Her gün kaç farklı kelime çalışmak istersin?</p>
         <div class="goal-options">${[5,10,15,20,30,40].map(n=>`<button data-a="set-goal" data-id="${n}" aria-pressed="${n===stats.goal}">${n} kelime</button>`).join('')}</div>`));break;
     case 'set-goal':stats.goal=Number(id);save();closeDialog();render();break;
+    case 'progress':location.hash='#progress/'+course.id;break;
     case 'daily':return daily();
     case 'manage':
       closeDialog();
@@ -344,18 +290,14 @@ function click(event) {
     case 'exercises':return exerciseMenu();
     case 'corrections':return launch({originalMode:'cards',name:'Hatalarım',source:stats.corrections.map(k=>course.byId.get(k)).filter(w=>w?.tr)});
     case 'drill':return launch({Session:Drill,source:currentPool(),kind:id});
-    case 'setup':choose(id);break;
-    case 'format':setup.classic=id==='0';configure();break;
+    case 'setup':choose(id,event);break;
     case 'resume': {
       const resume=savedMatch(course,stats);
       if (resume) launch({classic:true,originalMode:'match',name:resume.name,scope:resume.scope,
         source:resume.ids.map(id=>course.byId.get(id)),resume});
       break;
     }
-    case 'practice-list':choose('cards');break;
-    case 'limit':setup.limit=id;configure();break;
-    case 'reverse':setup.reverse=!!Number(id);configure();break;
-    case 'start':start();break;
+    case 'practice-list':choose('cards',event);break;
     case 'toggle-filters':
       ctx.filterOpen=!ctx.filterOpen;
       document.getElementById('filter-panel').hidden=!ctx.filterOpen;
@@ -370,12 +312,33 @@ function click(event) {
   }
 }
 function change({target}) {
+  if(target.id==='mode-setting') return manage('settings',target.value);
+  if(target.dataset.pref) {
+    const mode=document.getElementById('mode-setting').value;
+    const field=target.dataset.pref;
+    const value=field==='limit'?(target.value==='all'?'all':Number(target.value)):target.value==='true';
+    setPreference(mode,field,value);
+    render();
+    return manage('settings',mode);
+  }
+  if(target.closest('#general-settings')) {
+    const byId=id=>document.getElementById(id);
+    const goal=byId('goal-setting').valueAsNumber,limit=byId('new-setting').valueAsNumber;
+    if(!Number.isInteger(goal)||goal<1||goal>40||!Number.isInteger(limit)||limit<0||limit>40) {
+      byId('warning').textContent='Hedef 1–40, yeni kelime sınırı 0–40 arasında olmalı.';
+      return;
+    }
+    byId('warning').textContent='';
+    const direction=byId('direction').value;
+    if(direction!==ctx.stats.direction||limit!==ctx.stats.limit) ctx.stats.session=null;
+    Object.assign(ctx.stats,{goal,limit,direction,vibrate:byId('haptic')?.checked??ctx.stats.vibrate});
+    save();
+    theme(byId('style').value);
+    return;
+  }
   switch (target.id) {
     case 'levelTag':case 'groupTag':case 'collection':ctx[target.id]=target.value;updateFilter();break;
     case 'category':ctx.category=target.value;updateFilter();break;
-    case 'scope':setup.scope=target.value;setup.set=-1;configure();break;
-    case 'set':setup.set=Number(target.value);setup.limit=setup.set<0?'10':'all';configure();break;
-    case 'shuffle':setup.shuffle=target.checked;break;
   }
 }
 function keydown(e) {
@@ -407,7 +370,7 @@ modal.addEventListener('click',e=>{
   const r=modal.getBoundingClientRect();
   if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) closeDialog();
 });
-modal.addEventListener('cancel',()=>{setup=null;});
+
 try {
   const res=await fetch('./data.json');
   if (!res.ok) throw Error('Kelime dosyası alınamadı');

@@ -75,6 +75,13 @@ export function makeBoard(allCards, limit = 6) {
     picked.push(c);
     if (picked.length === limit) break;
   }
+  // A single ambiguous entry can block two compatible pairs on a small board.
+  if (picked.length===1 && limit>1) {
+    const [first]=picked;
+    const a=allCards.find(c=>key(c.term)!==key(first.term));
+    const b=allCards.find(c=>key(c.definition)!==key(first.definition));
+    if (a && b) picked.splice(0,1,a,b);
+  }
   const tiles = [];
   picked.forEach((c, i) => {
     tiles.push({pairId: i, role: 'term', text: c.term});

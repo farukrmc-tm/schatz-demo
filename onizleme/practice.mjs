@@ -113,7 +113,7 @@ export class Practice {
   }
 
   runTimer() {
-    const start=performance.now()-this.elapsed;
+    let start;
     const clock=this.host.querySelector('.clock strong');
     const field=this.host.querySelector('.field');
     const falling=field?.querySelector('.falling');
@@ -121,6 +121,7 @@ export class Practice {
     const duration=field ? fallDuration(this.good,this.question) : Infinity;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tick=now=>{
+      start??=now-this.elapsed;
       this.elapsed=Math.max(0,now-start);
       if (clock) clock.textContent=fmtDuration(this.elapsed);
       if (field) {
