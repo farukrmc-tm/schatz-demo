@@ -1,3 +1,4 @@
+import {layout} from './layout.mjs';
 import {oneTap} from './one-tap.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -50,6 +51,7 @@ const count=()=>page.evaluate(async()=>{
 });
 try {
   console.log(browser.version());
+  await layout(browser,url);
   await oneTap(browser,url,true);
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   await open(ctx);
