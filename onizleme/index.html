@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="media-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9fd">
+  <meta name="description" content="Schatz ile Almanca kelimeleri kartlar, eşleştirme ve akıllı tekrarlarla öğren.">
+  <title>Schatz · Almanca</title>
+  <script>try{const theme=localStorage.getItem('schatz:preview:theme')||'light';document.documentElement.dataset.theme=theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme}catch{}</script>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/dm-sans-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="schatz.css">
+  <script type="module" src="schatz.mjs"></script>
+</head>
+<body>
+  <div id="app"><div class="loading"><img src="assets/mark.svg" width="52" height="52" alt="Schatz">Kelimeler hazırlanıyor…</div></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div role="status" aria-live="polite" id="toast"></div>
+</body>
+</html>

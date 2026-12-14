@@ -1,0 +1,6 @@
+{
+  "id":"./", "name":"Schatz · Almanca kelimeler", "short_name":"Schatz", "lang":"tr",
+  "start_url":"./", "scope":"./", "display":"standalone",
+  "background_color":"#f8f9fd", "theme_color":"#5544ed",
+  "icons":[{"src":"assets/mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
