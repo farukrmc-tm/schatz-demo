@@ -160,12 +160,14 @@ export function queue(course,stats,now=new Date()) {
     daily.push(item);
   };
   due.forEach(add);
-  const cap=Math.max(daily.length,stats.goal-today);
+  const cap=Math.max(daily.length,today>=stats.goal?stats.goal:stats.goal-today);
   for(const item of fresh) {
     if(daily.length>=cap) break;
-    if(!wasSeen(course.byId.get(item.id),stats) && !seen.has(lemma(course.byId.get(item.id)))) {
+    const word=course.byId.get(item.id);
+    if(planned.has(lemma(word))) continue;
+    if(!wasSeen(word,stats) && !seen.has(lemma(word))) {
       if (seen.size>=(stats.limit??10)) continue;
-      seen.add(lemma(course.byId.get(item.id)));
+      seen.add(lemma(word));
     }
     add(item);
   }

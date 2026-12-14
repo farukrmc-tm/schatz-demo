@@ -1,10 +1,9 @@
-import {grades,preview,skillLabels,sides,queue} from './model.mjs';
+import {grades,preview,skillLabels,sides,queue,recordPractice} from './model.mjs';
 import {assess,undo} from './learning.mjs';
 import {exercises,checkText} from './vocab.mjs';
 import {shuffle} from './vendor/studydeck.mjs';
 import {icon} from './icons.mjs';
 import {esc,progress,saveButton,iconButton,formatDue} from './ui.mjs';
-import {recordPractice} from './model.mjs';
 
 const header=(title,done,total)=>`<header class="play-top">
   ${iconButton('exit','close','Çalışmadan çık')}<h1>${title}</h1><strong>${Math.min(total,done+1)} / ${total}</strong>
@@ -103,6 +102,7 @@ export class Drill {
   stop(){}
   render() {
     this.answered=false;
+    this.assisted=false;
     const q=this.items[this.index];
     if (!q) {
       this.done=true;
@@ -119,10 +119,11 @@ export class Drill {
       </section>
       <div id="task">${article?`<div class="segmented">${['der','die','das'].map(a=>
         `<button data-a="check" data-id="${a}">${a}</button>`).join('')}</div>`:
-        `<label class="form-field">Yanıtın<input lang="de" id="typed" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-        <div class="letters">${[...'äöüßÄÖÜẞ'].map(c=>`<button data-a="letter" data-id="${c}">${c}</button>`).join('')}</div>
+        `<label class="form-field">Yanıtın<input lang="de" id="typed" enterkeyhint="done" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <div class="letters">${[...'äöüß'].map(c=>`<button data-a="letter" data-id="${c}">${c}</button>`).join('')}<button data-a="caps" aria-label="Büyük harf" aria-pressed="false">Aa</button></div>
         <button class="primary wide" data-a="check">Kontrol et</button>`}
-        <button class="link" data-a="unknown">Bilmiyorum</button>
+        <div class="utility"><button class="link" data-a="unknown">Bilmiyorum</button>
+        ${!article && q.answer.length>2?'<button data-a="clue" class="link">İpucu</button>':''}</div>
       </div></main>`;
   }
   act(a,id) {
@@ -130,6 +131,23 @@ export class Drill {
     if (this.done) return;
     if (a==='next' && this.answered) {this.index++;this.render();window.scrollTo(0,0);return;}
     const input=this.host.querySelector('#typed');
+    if(a==='caps' && input) {
+      const toggle=this.host.querySelector('[data-a="caps"]');
+      this.upper=toggle.getAttribute('aria-pressed')!=='true';
+      toggle.setAttribute('aria-pressed',String(this.upper));
+      this.host.querySelectorAll('[data-a="letter"]').forEach((b,i)=>{
+        b.dataset.id=b.textContent=(this.upper?'ÄÖÜẞ':'äöüß')[i];
+      });
+      input.focus();
+      return;
+    }
+    if(a==='clue' && input) {
+      const clue=this.host.querySelector('[data-a="clue"]');
+      clue.textContent='İlk harf · '+[...this.items[this.index].answer][0];
+      clue.disabled=this.assisted=true;
+      input.focus();
+      return;
+    }
     if (a==='letter' && input) {
       input.setRangeText(id,input.selectionStart,input.selectionEnd,'end');
       input.focus();
@@ -141,15 +159,15 @@ export class Drill {
     const q=this.items[this.index];
     const {correct,at,expected,received}=checkText(text,q.variants);
     if(!q.retry) {
-      if(correct) this.correct++;
+      if(correct && !this.assisted) this.correct++;
       else this.items.splice(this.index+3,0,{...q,retry:true});
-      recordPractice(this.stats,q.w.id,correct?3:1,this.kind);
+      recordPractice(this.stats,q.w.id,correct && !this.assisted?3:1,this.kind);
       this.save();
     }
     const diff=!correct && text && this.kind!=='article' ?
       `<p>${at}. karakterde “${esc(received)}” yerine “${esc(expected)}” bekleniyor.</p>`:'';
     this.host.querySelector('#task').innerHTML=`<section class="feedback" role="status">
-      <strong>${correct?'Doğru!':'Doğru cevap'} · ${esc(q.answer)}</strong>${diff}
+      <strong>${correct?this.assisted?'İpucuyla doğru':'Doğru!':'Doğru cevap'} · ${esc(q.answer)}</strong>${diff}
       <p>${esc(q.w.tr)} ${esc(q.w.exampleDe)}</p></section>
       <button class="primary wide" data-a="next">${this.index+1===this.items.length?'Bitir':'Sonraki soru'}</button>`;
     this.host.querySelector('[data-a="next"]').focus();

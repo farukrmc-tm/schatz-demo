@@ -584,3 +584,18 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;paddin
   .letters{grid-template-columns:repeat(4,1fr)}
   .add-bar .link:nth-child(2) svg{display:none}
 }
+.form-field+.hint{font-size:14px;margin-top:8px;color:var(--muted)}
+.form-field input,.form-field textarea{scroll-margin-block:18px}
+.import-row .warn{display:block}
+.letters{grid-template-columns:repeat(5,minmax(44px,1fr))}
+.letters [aria-pressed=true]{background:var(--tint);color:var(--accent)}
+@media(max-height:540px){
+  .drill{padding-top:6px}
+  .drill .play-top,.drill .card-tools{margin:4px 0}
+  .drill .recall{min-height:0;padding:10px}
+  .drill .recall h2{margin:5px 0 0;font-size:22px}
+  .drill .recall .eyebrow{font-size:10px}
+  #task,#task .form-field,#task .wide,.letters{margin-top:7px}
+  #task .utility{margin:0}
+  dialog{max-height:calc(100dvh - 14px);padding:16px}
+}

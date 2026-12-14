@@ -1,6 +1,5 @@
 import {fields,uid,readTable,planImport,importChanges} from './vocab.mjs';
 import {esc,dialogShell} from './ui.mjs';
-import {skillLabels} from './model.mjs';
 
 const option=(key,name,selected)=>`<option value="${esc(key)}" ${key===selected?'selected':''}>${esc(name)}</option>`;
 const options=(obj,v)=>Object.entries(obj).map(([key,title])=>option(key,title,v)).join('');
@@ -14,12 +13,16 @@ const checked=id=>document.getElementById(id)?.checked;
 const fieldKeys=Object.keys(fields).filter(k=>k!=='external');
 
 export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
-  let table, plan, decisions, raw, editing, busy=false, page=0;
+  let table, plan, decisions, raw, editing, busy=false, page=0, checkedCollections, sense;
   function show(title,body) {
     showDialog(dialogShell(title,body+'<p role="alert" class="warn" id="warning"></p>'));
     modal.scrollTop=0;
   }
-  function edit(w={}) {
+  function edit(w={},back=false) {
+    if (!back) {
+      checkedCollections=ctx.stats.collections.filter(c=>c.ids.includes(w.id)).map(c=>c.id);
+      sense=false;
+    }
     editing=w;
     const row=k=>['note','exampleDe','exampleTr'].includes(k)?
       `<label class="form-field">${fields[k]}<textarea id="v-${k}">${esc(w[k])}</textarea></label>`:
@@ -27,8 +30,8 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
     show(w.id?'Kelimeyi düzenle':'Kelime ekle',`
       ${row('de')}${row('tr')}
       <details class="fold"><summary>Ayrıntılar ve not</summary>${fieldKeys.slice(2).map(row).join('')}</details>
-      ${w.id?check('new-sense','Anlam değişti, yeni kartla başla',false):''}
-      ${ctx.stats.collections.length?'<h3>Koleksiyonlar</h3>'+ctx.stats.collections.map(c=>check('c-'+c.id,c.name,c.ids.includes(w.id))).join(''):''}
+      ${w.id?check('new-sense','Anlam değişti, yeni kartla başla',sense):''}
+      ${ctx.stats.collections.length?'<h3>Koleksiyonlar</h3>'+ctx.stats.collections.map(c=>check('c-'+c.id,c.name,checkedCollections.includes(c.id))).join(''):''}
       ${button('store-word','Kaydet')}${button('collection','Yeni koleksiyon oluştur','','link')}`);
     document.querySelector('#v-de').focus();
   }
@@ -51,7 +54,7 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
     plan=planImport(table,ctx.course.all,decisions);
     const counts={};
     for(const row of plan) counts[row.status]=(counts[row.status]||0)+1;
-    const summary=Object.entries(status).map(([k,label])=>label+' '+(counts[k]||0)).join(' · ');
+    const summary=Object.entries(status).filter(([k])=>counts[k] || k==='add').map(([k,label])=>label+' '+(counts[k]||0)).join(' · ');
     const blocked=counts.error||counts.ambiguous;
     const rows=plan.slice(page,page+30).map(r=>{
       const issue=r.status==='ambiguous'||r.status==='error';
@@ -138,7 +141,11 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
       case 'archive':return update(next,[{...w,archived:!w.archived}],w.archived?'Kelime geri alındı':'Arşive taşındı');
       case 'collection': {
         const back=!!document.querySelector('#v-de');
-        if(back) editing=formWord();
+        if(back) {
+          editing=formWord();
+          checkedCollections=stats.collections.filter(c=>checked('c-'+c.id)).map(c=>c.id);
+          sense=checked('new-sense');
+        }
         return collection(id,'',back);
       }
       case 'member':return collection('',id,false);
@@ -149,7 +156,7 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
         if(id) next.collections.find(c=>c.id===id).name=name;
         else next.collections.push({name,id:uid(),ids:word?[word]:[]});
         await update(next,[],'Koleksiyon kaydedildi');
-        if(back) {edit(editing);document.getElementById('c-'+next.collections.at(-1).id).checked=true;}
+        if(back) {checkedCollections.push(next.collections.at(-1).id);edit(editing,true);}
         return;
       }
       case 'upload':raw='';return upload();

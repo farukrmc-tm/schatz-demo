@@ -11,7 +11,7 @@ import {
 } from './ui.mjs';
 import {Practice} from './practice.mjs';
 import {Classic, formats, savedMatch, canPair} from './classic.mjs';
-import {buildDeck,buildQuestion} from './vendor/studydeck.mjs';
+import {buildDeck} from './vendor/studydeck.mjs';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#dialog');
@@ -87,7 +87,13 @@ function closeDialog() {
   modal.innerHTML='';
   setup=null;
 }
+function hideNotice() {
+  clearTimeout(notifyTimer);
+  toast.classList.remove('visible');
+  toast.textContent='';
+}
 function showDialog(content) {
+  hideNotice();
   modal.innerHTML=content;
   if (!modal.open) modal.showModal();
 }
@@ -112,6 +118,7 @@ function render() {
     document.documentElement.dataset.theme==='dark'?'#121524':'#f8f9fd';
 }
 function route() {
+  hideNotice();
   practice?.stop();
   practice=null;
   closeDialog();
@@ -211,6 +218,7 @@ function configure() {
     <button class="primary wide" data-a="start" ${!words.length||noPairs?'disabled':''}>Başla ${icon('right',18)}</button>`));
 }
 function launch(options) {
+  hideNotice();
   closeDialog();
   savedTop=window.scrollY;
   window.scrollTo(0,0);
@@ -242,9 +250,17 @@ function start() {
 
 function enoughChoices(source,choices,mode) {
   const count=mode==='race'?3:4;
-  // Check the smallest unambiguous pool before offering multiple choice.
-  return source.every(word=>[false,true].every(reversed=>
-    buildQuestion('mc',word,choices,reversed,count).options.length===count));
+  return [['term','definition'],['definition','term']].every(([front,back])=>{
+    const norm=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
+    const valid=new Map(),answers=new Set();
+    for(const w of choices) {
+      const key=norm(w[front]);
+      if(!valid.has(key)) valid.set(key,new Set());
+      valid.get(key).add(norm(w[back]));
+      answers.add(norm(w[back]));
+    }
+    return source.every(w=>answers.size-valid.get(norm(w[front])).size>=count-1);
+  });
 }
 async function daily() {
   if(locking) return;
@@ -364,6 +380,7 @@ function change({target}) {
 }
 function keydown(e) {
   if (!practice || modal.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (locking || practice.busy) return;
   if (e.key==='Escape') {practice.act('exit');return;}
   if (practice.done || practice.paused) return;
   if (practice.mode==='drill') {
@@ -406,19 +423,30 @@ try {
       // Keep those totals separately instead of treating them as planned recall.
       stats.legacyHistory=stats.history;
       stats.history={};
-      stats.revision=await store.commit(id,0,stats,words);
+      try {stats.revision=await store.commit(id,0,stats,words);}
+      catch(e) {
+        const synced=await store.load(id);
+        if(!synced.stats) throw e;
+        Object.assign(stats,synced.stats);
+        words.splice(0,words.length,...synced.words);
+      }
     }
     writers.set(id,writer(store,id,stats));
     overlays.set(id,words);
-    courses.set(id,course);
+    courses.set(id,words.length?buildCourse(id,data,undefined,words):course);
     cache.set(id,stats);
   }
   route();
   window.addEventListener('hashchange',route);
   function refreshDue() {
-    if (document.hidden || practice || modal.open || Date.now()<nextRefresh) return;
+    if (document.hidden || modal.open || Date.now()<nextRefresh) return;
+    if (practice) {
+      if(practice instanceof Daily && practice.done) practice.render();
+      scheduleRefresh();
+      return;
+    }
     if (ctx.view==='words' && ctx.filter==='due') {scheduleRefresh();refreshWords();}
-    else if (['study','progress'].includes(ctx.view) && !app.contains(document.activeElement)) render();
+    else if (['study','progress'].includes(ctx.view) && !locking) render();
   }
   document.addEventListener('visibilitychange',()=>{
     if (document.hidden && practice?.timed && !practice.paused) practice.pause();
