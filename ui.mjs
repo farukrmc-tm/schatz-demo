@@ -113,7 +113,7 @@ export function home(ctx) {
   const incomplete=!course.words.some(w=>w.tr);
   const edit=!pending && !daily.length && (!upcoming.length && !fresh.length || incomplete);
   const title=pending?'Kaldığın yerden':daily.length?review?'Tekrar zamanı':'Bugünün kelimeleri':edit?'Listeni tamamla':'Bugünlük tamam';
-  const action=pending?'Devam et':daily.length?review?'Tekrarları çalış':'Çalışmaya başla':edit?'Listemi düzenle':'Ayarlar';
+  const action=pending?'Devam et':daily.length?review?'Tekrarları çalış':'Çalışmaya başla':edit?'Listemi düzenle':'İlerlemeyi gör';
   const subtitle = [
     review && review+' tekrar',
     daily.length>review && (daily.length-review)+' yeni kelime'
@@ -124,7 +124,7 @@ export function home(ctx) {
         <span class="eyebrow">${icon('star',16)} Akıllı tekrar</span>
         <h2>${title}</h2>
         <p>${pending?pending.items.length+' kart kaldı':daily.length?subtitle:edit?'Bu çalışma için eksik alanları ekle.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'Bugünkü sınıra ulaştın.'}</p>
-        <button class="primary" data-a="${pending||daily.length?'daily':edit?'manage':'settings'}">${action} ${icon('right',19)}</button>
+        <button class="primary" data-a="${pending||daily.length?'daily':edit?'manage':'progress'}">${action} ${icon('right',19)}</button>
       </div>
       <img class="hero-art" src="assets/cards.svg" width="344" height="242" alt="">
     </section>${goalPanel(stats,today,now)}

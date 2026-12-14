@@ -85,7 +85,6 @@ const manage=personal({ctx,modal,showDialog,closeDialog,update,theme,get});
 function closeDialog() {
   if (modal.open) modal.close();
   modal.innerHTML='';
-
 }
 function hideNotice() {
   clearTimeout(notifyTimer);
@@ -165,9 +164,10 @@ function currentPool() {
 }
 function choose(mode,event) {
   if (practice || !Object.hasOwn(modes,mode)) return;
-  const options=round(plan(ctx,mode,prefs,currentPool()));
-  if (!options) return notify(plan(ctx,mode,prefs,currentPool()).reason);
-  launchTap=event;
+  const selected=plan(ctx,mode,prefs,currentPool());
+  if (selected.reason) return notify(selected.reason);
+  const options=round(selected);
+  launchTap={timeStamp:event.timeStamp,clientX:event.clientX,clientY:event.clientY};
   launch({...options,onDirection:value=>setPreference(mode,'reverse',value)});
 }
 
@@ -218,12 +218,13 @@ async function daily() {
 
 function exerciseMenu() {
   const pool=currentPool(), hasMeaning=pool.some(w=>w.tr);
+  const available=ctx.view==='words'?plans():null;
   const errors=(ctx.stats.corrections||[]).map(id=>ctx.course.byId.get(id)).filter(w=>w?.tr);
   showDialog(dialogShell('Serbest alıştırma',`
     <p class="dialog-desc">${pool.length} kelime · Tekrar tarihlerin değişmez.</p>
     ${errors.length?`<button class="link" data-a="corrections">Hatalarımı çalış (${errors.length})</button>`:''}
     ${ctx.view==='words' && hasMeaning?`<div class="goal-options">${Object.entries(modes).map(([id,[name]])=>
-      `<button data-a="setup" data-id="${id}">${name}</button>`).join('')}</div>`:''}
+      `<button data-a="setup" data-id="${id}" ${available[id].reason?'disabled':''}>${name}<small>${available[id].reason}</small></button>`).join('')}</div>`:''}
     <div class="goal-options">${Object.entries(drills).map(([id,name])=>{
       const count=exercises(pool,id).length;
       return `<button data-a="drill" data-id="${id}" ${count?'':'disabled'}>${name}<small>${count?count+' uygun':'Bilgi eksik'}</small></button>`;
@@ -279,6 +280,7 @@ function click(event) {
       showDialog(dialogShell('Günlük hedef',`<p class="dialog-desc">Her gün kaç farklı kelime çalışmak istersin?</p>
         <div class="goal-options">${[5,10,15,20,30,40].map(n=>`<button data-a="set-goal" data-id="${n}" aria-pressed="${n===stats.goal}">${n} kelime</button>`).join('')}</div>`));break;
     case 'set-goal':stats.goal=Number(id);save();closeDialog();render();break;
+    case 'progress':location.hash='#progress/'+course.id;break;
     case 'daily':return daily();
     case 'manage':
       closeDialog();

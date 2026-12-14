@@ -97,7 +97,7 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
         (formats[mode]?field('classic',mode==='match'?'Süre':'Çalışma biçimi',{true:mode==='match'?'Süresiz':formats[mode][0],false:formats[mode][1]},p.classic):'')+
         (mode==='match'?'':field('reverse','Yön',{false:'Almanca → Türkçe',true:'Türkçe → Almanca'},p.reverse))+
         (mode==='cards' && n>1?field('shuffle','Kart sırası',{false:'Sırayla',true:'Karıştır'},p.mix):'')+
-        (n>1 && (mode!=='match'||p.classic)?field('limit','Tur uzunluğu',sizes,p.size):'')+
+        (n>5 && (mode!=='match'||p.classic)?field('limit','Tur uzunluğu',sizes,p.size):'')+
         `<p class="hint">${p.reason||p.description}</p><p class="hint">Değişiklikler otomatik kaydedilir.</p>`);
     }
     const s=ctx.stats;

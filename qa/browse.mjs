@@ -368,6 +368,6 @@ try {
   console.log('PASS IndexedDB migration, concurrency, abort, offline cold tab, UI');
 } catch(e) {
   console.error(errors);
-  await page.screenshot({path:dir+'failure.png'}).catch(()=>{});
+  await page?.screenshot({path:dir+'failure.png'}).catch(()=>{});
   throw e;
 } finally {await browser.close();server.close();}
