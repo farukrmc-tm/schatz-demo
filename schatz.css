@@ -522,7 +522,14 @@ kbd{font:700 13px DM,system-ui;width:30px;height:30px;flex:none;display:grid;pla
 /* Personal library and practice share the classic surfaces and type scale. */
 .utility,.extra-filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;justify-content:space-between}
 .utility{margin-top:8px}
-.add-bar{margin:0 0 12px;justify-content:flex-start}
+.add-bar{margin:6px 0;justify-content:flex-start}
+.add-bar .link:first-child{margin-right:auto}
+.active-filters{display:flex;background:var(--tint);color:var(--accent);padding-left:12px;align-items:center;justify-content:space-between;border-radius:14px;font-size:14px;overflow-wrap:anywhere;margin:6px 0 16px}
+#filter-panel{margin-bottom:18px}
+#filter-panel .chips{margin:10px 0 0}
+.library .list-title{margin-top:8px}
+.solution{font-size:15px;color:var(--muted)}
+.solution strong{line-height:1.4}
 .extra-filters:not(:empty){margin-top:10px;gap:10px}
 .extra-filters select{flex:1 1 165px;min-width:0}
 .link,.back,.chips button,.primary.small,.segmented button,.switcher a,summary,.check-row{min-height:44px}
@@ -540,7 +547,7 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;paddin
 .import-row select{margin-top:6px}
 .import-row small,.report small,.solution small{display:block}
 .warn:not(:empty){margin:12px 0}
-.detail p,.solution,.import-row div{white-space:pre-wrap}
+.detail p,.solution p,.solution small,.import-row div{white-space:pre-wrap}
 .report{margin-top:18px}
 .report h3{margin-top:20px}
 .report p,.history>p{margin-top:10px}
@@ -563,7 +570,7 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;paddin
 .feedback p{margin-top:6px}
 #task .link{margin-top:8px}
 @media(max-width:560px){
-  .daily-actions .ratings,.judge .ratings{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .daily-actions .ratings,.judge .ratings:not(.classic-ratings){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .daily-actions .ratings button{padding:10px}
   .add-bar{gap:0 12px}
   .add-bar .link{font-size:13px;gap:5px}
@@ -575,5 +582,5 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:700;paddin
 }
 @media(max-width:380px){
   .letters{grid-template-columns:repeat(4,1fr)}
-  .add-bar .link:last-child{width:100%;justify-content:flex-start}
+  .add-bar .link:nth-child(2) svg{display:none}
 }

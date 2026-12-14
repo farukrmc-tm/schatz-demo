@@ -132,7 +132,7 @@ function route() {
   const filter=page==='saved'?'saved':Object.hasOwn(filters,param)?param:'all';
   const category=page==='category'?level:position;
   const allTopics=ctx.allTopics && ctx.course?.id===id;
-  Object.assign(ctx,{view,course,stats,allTopics,topic,setIndex,filter,visible:40,query:'',collection:'',levelTag:'',groupTag:'',
+  Object.assign(ctx,{view,course,stats,allTopics,topic,setIndex,filter,visible:40,query:'',filterOpen:false,collection:'',levelTag:'',groupTag:'',
     category:course.byTopic.has(category)?category:''});
   put('schatz:course',id);
   if (!location.hash) history.replaceState(null,'',`#study/${id}`);
@@ -340,8 +340,13 @@ function click(event) {
     case 'limit':setup.limit=id;configure();break;
     case 'reverse':setup.reverse=!!Number(id);configure();break;
     case 'start':start();break;
-    case 'filter':ctx.filter=id;updateFilter();break;
-    case 'clear':ctx.levelTag=ctx.groupTag=ctx.collection='';ctx.filter='all';ctx.category='';ctx.query='';updateFilter();break;
+    case 'toggle-filters':
+      ctx.filterOpen=!ctx.filterOpen;
+      document.getElementById('filter-panel').hidden=!ctx.filterOpen;
+      el.setAttribute('aria-expanded',String(ctx.filterOpen));
+      break;
+    case 'filter':ctx.filterOpen=false;ctx.filter=id;updateFilter();break;
+    case 'clear':ctx.filterOpen=false;ctx.levelTag=ctx.groupTag=ctx.collection='';ctx.filter='all';ctx.category='';ctx.query='';updateFilter();break;
     case 'more':ctx.visible+=40;refreshWords();break;
     case 'word':showDialog(detail(ctx,course.all.find(w=>w.id===id)));break;
     case 'reload':location.reload();break;

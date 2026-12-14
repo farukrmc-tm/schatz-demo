@@ -80,6 +80,9 @@ try {
   await path('#words/a1');
   await page.waitForSelector('#search');
   await shot('05-library');
+  await act('toggle-filters');
+  await shot('05-filters');
+  await act('toggle-filters');
   assert.equal(await btn('save','a1-01-001').getAttribute('aria-pressed'),'true');
   const timings=await page.evaluate(async()=>{
     const times=[],frames=[],search=document.querySelector('#search');
@@ -181,6 +184,7 @@ try {
   await act('word');
   await shot('13-long');
   await act('archive');
+  await act('toggle-filters');
   await act('filter','archived');
   await act('word');
   await act('archive');
@@ -190,6 +194,19 @@ try {
   await page.fill('#paste','de;tr\n;X');
   await act('preview');
   await shot('14-error');
+  await act('close');
+  await path('#study/a2');
+  await act('exercises');
+  await act('drill','write');
+  await page.setViewportSize({width:320,height:410});
+  await page.locator('#typed').focus();
+  await act('letter','ä');
+  assert.equal(await page.inputValue('#typed'),'ä');
+  await shot('15-input');
+  await act('exit');
+  await act('settings');
+  await page.setViewportSize({width:390,height:844});
+  await shot('16-settings');
   await act('close');
   const tx=await page.evaluate(async()=>{
     const {openStore}=await import('./store.mjs');

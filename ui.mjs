@@ -188,17 +188,19 @@ function tagFilter(course,key,title,selected) {
 }
 export function library(ctx) {
   const {course,filter,category,query}=ctx;
+  const active=[filter!=='all'&&filters[filter],course.byTopic.get(category)?.title,ctx.levelTag,ctx.groupTag,
+    ctx.stats.collections.find(c=>c.id===ctx.collection)?.name].filter(Boolean);
   return `<section class="library">
+    <label class="search">${icon('search')}<input type="search" aria-label="Kelime ara" placeholder="Almanca veya Türkçe ara" autocomplete="off" id="search" value="${esc(query)}"></label>
     <div class="utility add-bar">
+      <button class="link" data-a="toggle-filters" aria-controls="filter-panel" aria-expanded="${!!ctx.filterOpen}">Filtreler${active.length?' ('+active.length+')':''} ${icon('down',16)}</button>
       <button class="link" data-a="add">${icon('pencil',16)} Kelime ekle</button>
       <button class="link" data-a="upload">İçe aktar</button>
-      <button class="link" data-a="collection">Koleksiyon oluştur</button>
     </div>
-    <div class="controls">
-      <label class="search">${icon('search')}<input type="search" aria-label="Kelime ara" placeholder="Almanca veya Türkçe ara" autocomplete="off" id="search" value="${esc(query)}"></label>
-      <select aria-label="Konu seç" id="category"><option value="">Tüm konular</option>${course.topics.map(t=>`<option value="${esc(t.id)}" ${category===t.id?'selected':''}>${esc(t.title)}</option>`).join('')}</select>
-    </div>
+    ${active.length?`<div class="active-filters"><span>${active.map(esc).join(' · ')}</span>${iconButton('clear','close','Filtreleri temizle')}</div>`:''}
+    <div id="filter-panel" ${ctx.filterOpen?'':'hidden'}>
     <div class="extra-filters">
+      <select aria-label="Konu seç" id="category"><option value="">Tüm konular</option>${course.topics.map(t=>`<option value="${esc(t.id)}" ${category===t.id?'selected':''}>${esc(t.title)}</option>`).join('')}</select>
       ${ctx.stats.collections.length?`<select aria-label="Koleksiyon" id="collection"><option value="">Tüm koleksiyonlar</option>
       ${ctx.stats.collections.map(c=>`<option value="${c.id}" ${ctx.collection===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}
       ${ctx.collection?`<button data-a="collection" data-id="${esc(ctx.collection)}" class="link">Adını değiştir</button>`:''}
@@ -207,6 +209,8 @@ export function library(ctx) {
     <div class="chips" role="group" aria-label="Kelime filtresi">${Object.entries(filters)
       .filter(([id])=>id===filter || (id==='archived'?course.all.length>course.words.length:id!=='missing'||course.words.some(w=>!w.tr))).map(([id,text])=>
       `<button data-a="filter" data-id="${id}" aria-pressed="${filter===id}">${text}</button>`).join('')}
+    </div>
+    <button class="link" data-a="collection">Koleksiyon oluştur</button>
     </div><div id="results">${results(ctx)}</div></section>`;
 }
 export function results(ctx) {
@@ -274,6 +278,9 @@ export function progressPage({course, stats}) {
         return items.length?`<p>${label} · ${rate(items)}</p>`:'';
       }).join('')}
       <p>Serbest alıştırma · ${practice} yanıt</p>
+      ${Object.keys(stats.legacyHistory||{}).length?`<details class="fold"><summary>Önceki sürümdeki çalışmalar</summary>
+        ${Object.entries(stats.legacyHistory).sort().reverse().map(([date,h])=>`<p>${esc(date)} · ${esc(h.unique)} kelime · ${esc(h.total)} yanıt</p>`).join('')}
+      </details>`:''}
       <small>Hatırlama oranı yalnızca vadesi gelen tekrar kartlarının ilk yanıtını sayar. Farklı bir günde başarılı tekrar yaptığın kelimeler öğrenilmiş sayılır.</small>
       ${calendar.size?`<h3>Yaklaşan tekrarlar · Tahmin</h3>${[...calendar].slice(0,7).map(([date,n])=>`<p>${date} · ${n} kart</p>`).join('')}`:''}
     </section>
