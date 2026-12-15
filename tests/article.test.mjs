@@ -14,6 +14,10 @@ test('Yalnızca sağlanan artikel renklendirilir, sözlük kaydı korunur',()=>{
     assert.equal(articleText(word),word);
     assert.equal(termText(inline),inline.term);
   }
+  const long='die doppelte Staatsbürgerschaft/Staatsangehörigkeit';
+  const wrapped=articleText({term:long,grammar:'İsim kalıbı'});
+  assert.ok(wrapped.includes('/<wbr>'));
+  assert.equal(wrapped.replace(/<[^>]*>/g,''),long);
   assert.equal(pronunciation({term:'der Name, -n'}),'der Name');
   assert.match(articleText('das Wort, Wörter'),/das<\/span> Wort<span class="notation plural">, Wörter/);
   assert.equal(notes({term:'der Name, -n'}),'');
