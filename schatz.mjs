@@ -203,9 +203,7 @@ function launch(options) {
   hideNotice();
   savedTop=window.scrollY;
   closeDialog();
-  if(options.scope) {
-    if(!history.state?.schatzRound) history.pushState({schatzRound:true},'');
-  }
+  if(options.scope && !history.state?.schatzRound) history.pushState({schatzRound:true},'');
   window.scrollTo(0,0);
   const Session=options.Session || (options.classic?Classic:Practice);
   practice=new Session({
@@ -270,7 +268,7 @@ function click(event) {
   if (returning) return;
   if (launchTap && event.detail && event.timeStamp-launchTap.timeStamp<350 &&
       Math.hypot(event.clientX-launchTap.clientX,event.clientY-launchTap.clientY)<32) return;
-  if (!el || el.disabled || locking || practice?.busy) return;
+  if (!el || el.tagName==='SUMMARY' || el.disabled || locking || practice?.busy) return;
   const {a,id}=el.dataset;
   if (a==='save') return bookmark(id);
   if (practice) return practice.act(a,id);

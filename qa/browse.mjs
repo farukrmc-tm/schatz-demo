@@ -1,3 +1,4 @@
+import {navigation} from './navigation.mjs';
 import {layout} from './layout.mjs';
 import {oneTap} from './one-tap.mjs';
 import assert from 'node:assert/strict';
@@ -52,7 +53,7 @@ const count=()=>page.evaluate(async()=>{
 try {
   console.log(browser.version());
   await layout(browser,url);
-  await layout(browser,'https://farukrmc-tm.github.io/schatz-demo/onizleme/',true,'before-');
+  await navigation(browser,url,true);
   await oneTap(browser,url,true);
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   await open(ctx);

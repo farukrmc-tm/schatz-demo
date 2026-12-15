@@ -45,8 +45,8 @@ export function plan(ctx,mode,prefs) {
   else if(match && !canPair(choices)) reason='En az 2 farklı çift gerekiyor.';
   else if(mode==='test' && !sufficient(choices,reverse,4)) reason='Bu test için 4 farklı karşılık gerekiyor.';
   else if(mode==='race' && !sufficient(choices,reverse,3)) reason='Yarış için 3 farklı karşılık gerekiyor.';
-  const kind=mode==='race'?'3 can':match&&classic?'Süresiz':formats[mode][classic?0:1];
-  const description=[kind,match?'':reverse?'TR → DE':'DE → TR',mix?'Karışık':'',
+  const kind=mode==='race'?'3 can':match&&classic?'Süresiz':mode==='test'&&classic?'4 seçenek':formats[mode][classic?0:1];
+  const description=[kind,match?'':reverse?'TR\u00a0→\u00a0DE':'DE\u00a0→\u00a0TR',mix?'Karışık':'',
     timed?'En çok '+Math.min(count,6)+' çift':count<choices.length?count+' kelime':''].filter(Boolean).join(' · ');
   return {name,scope,originalMode:mode,choices,classic,reverse,mix,count,size,reason,description,
     canReverse:mode==='test' && sufficient(choices,!reverse,4)};
