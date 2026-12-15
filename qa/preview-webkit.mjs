@@ -1,11 +1,17 @@
 import {strict as assert} from 'node:assert';
+import {layout} from './layout.mjs';
+import {navigation} from './navigation.mjs';
 import {oneTap} from './one-tap.mjs';
 import {webkit} from 'playwright';
 
 // Only test the public preview, in a fresh, anonymous browser context.
-const base='https://farukrmc-tm.github.io/schatz-demo/onizleme/';
+const root='https://farukrmc-tm.github.io/schatz-demo/onizleme/';
+const base=root+'?stil=uzay';
 const browser=await webkit.launch();
 try {
+  await layout(browser,root,false);
+  await layout(browser,base,false);
+  await navigation(browser,base);
   await oneTap(browser,base);
   for(const [width,height] of [[820,1048],[390,844]]) {
     const context=await browser.newContext({

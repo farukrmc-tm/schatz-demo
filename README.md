@@ -40,7 +40,7 @@ Alternatif olarak `npm run preview` komutu `preview/Schatz.html` dosyasını ür
 
 Ana sayfadan bir üniteye, ardından istediğiniz sete girin. Set kartında öğrenilen ve toplam kelime sayısı görünür. Öğrenilen kelimeler mevcut akıllı tekrar kayıtlarından hesaplanır. Yeni bir günde başarılı bir tekrar yapınca sayaç ilerler.
 
-Klasik görünüm varsayılandır. Bağlantıda `?stil=uzay#study/a1` ile Uzay görünümünü kalıcı bir seçim yapmadan deneyin. Kalıcı olarak değiştirmek için günlük hedefin yanındaki kalemden **Akıllı tekrar ve tema → Görünüm** seçeneğine gidin. Aynı alan set içinde **Ayarlar → Genel ve akıllı tekrar** altında da bulunur.
+Klasik görünüm varsayılandır. Bağlantıda `?stil=uzay#study/a1` ile Uzay görünümünü kalıcı bir seçim yapmadan deneyin. Kalıcı olarak değiştirmek için günlük hedefin yanındaki kalemden **Akıllı tekrar ve tema → Varsayılan görünüm** seçeneğine gidin. Aynı alan set içinde **Ayarlar → Genel ve akıllı tekrar** altında da bulunur.
 
 - Akıllı tekrar tek dokunuşla başlar. Cevabı gösterdikten sonra Tekrar, Zor, İyi veya Kolay seçin. Gösterilen süreler önizlemedir. Son puanı geri almak önceki kartı ve sayacı birlikte geri getirir.
 - Ayarlar menüsünde seviye bazında hedef, yeni kelime sınırı, soru yönü ve destekleniyorsa titreşim bulunur. Tema tüm seviyelerde ortaktır. Ses ve seslendirme yoktur.
