@@ -94,8 +94,24 @@ export async function oneTap(browser,url,record=false) {
     }
     assert.deepEqual(await stats(),before);
     await page.setViewportSize({width:320,height:568});
+    await page.evaluate(()=>{
+      window.touchLog=[];
+      for(const type of ['click','touchstart']) document.addEventListener(type,e=>{
+        const el=e.target.closest('[data-a]');
+        window.touchLog.push([type,el?.dataset.a,el?.dataset.id,scrollY,e.timeStamp]);
+      },true);
+    });
     for(const [id,target] of Object.entries({cards:'.flash-card',test:'.options',match:'.pair-board',race:'.options'})) {
+      // WebKit recalculates the visual viewport after resizing and back navigation.
+      await page.waitForFunction(()=>innerWidth===320);
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      });
       const box=await at(id).boundingBox();
+      const hit=await page.evaluate(({x,y,width,height})=>document.elementFromPoint(x+width/2,y+height/2)?.closest('.mode')?.dataset.id,box);
+      assert.equal(hit,id,JSON.stringify(box));
       assert.ok(box.y+box.height<=510,id+' not visible '+JSON.stringify(box));
       const tap=()=>page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
       await tap();await tap();
@@ -136,7 +152,7 @@ export async function oneTap(browser,url,record=false) {
     console.log('PASS one tap, local choices, scroll, browser back, double tap, reload, unchanged stats',browser.version());
   } catch(e) {
     if(record) await page.screenshot({path:'qa-results/one-tap-failure.png'});
-    console.log(errors);
+    console.log(errors,await page.evaluate(()=>JSON.stringify({width:innerWidth,y:scrollY,events:window.touchLog,screen:document.querySelector('main')?.className})));
     throw e;
   } finally {await ctx.close();}
 }

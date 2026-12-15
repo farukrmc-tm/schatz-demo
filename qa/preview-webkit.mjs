@@ -12,7 +12,6 @@ try {
   await articles(browser,base);
   await layout(browser,base,false);
   await navigation(browser,base);
-  await oneTap(browser,base);
   for(const [width,height] of [[820,1048],[390,844]]) {
     const context=await browser.newContext({
       viewport:{width,height},locale:'tr-TR',hasTouch:true,isMobile:true
@@ -68,6 +67,7 @@ try {
     console.log('PASS WebKit',browser.version(),width,height,'A1, kart, kayıt ve liste');
     await context.close();
   }
+  await oneTap(browser,base);
 } finally {
   await browser.close();
 }
