@@ -1,4 +1,5 @@
 import {fsrs, createEmptyCard, Rating, State} from './vendor/ts-fsrs.mjs';
+import {termText} from './german.mjs';
 import {noun} from './vocab.mjs';
 import {lists} from './levels.mjs';
 
@@ -35,7 +36,7 @@ export function buildCourse(id, testdaf, groups = lists[id], changes=[]) {
     const german=term.toLocaleLowerCase('de');
     const alt=german.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue');
     return {...row,category,term,tr,definition:tr,
-      query:searchKey([german,alt,tr.toLocaleLowerCase('tr'),row.topic,row.group,row.level].join(' '))};
+      query:searchKey([german,alt,row.article && termText(row).toLocaleLowerCase('de'),tr.toLocaleLowerCase('tr'),row.topic,row.group,row.level].join(' '))};
   });
   const words=all.filter(w=>!w.archived);
   const byId = new Map(words.map(w => [w.id, w]));
@@ -110,7 +111,7 @@ export const lemma=w=>(noun(w).stem||w.term).normalize('NFC').trim().replace(/\s
 export function sides(w,skill) {
   const {stem,article,plural}=noun(w);
   if (skill==='article'||skill==='plural') return [stem,skill==='article'?article:plural];
-  const german=w.article&&!w.term.startsWith(w.article+' ')?w.article+' '+w.term:w.term;
+  const german=termText(w);
   return skill==='tr'?[w.tr,german]:[german,w.tr];
 }
 
@@ -180,6 +181,7 @@ export function filterWords(words, stats, filter, topicId, query, now = new Date
     if (filter === 'due') return Object.keys(skillLabels).some(s=>isDue(stats.cards[keyFor(w,s)],now));
     if (filter === 'missing') return !w.tr;
     if (filter === 'new') return !wasSeen(w,stats);
+    if (filter === 'learned') return !!stats.learned?.[keyFor(w,'de')];
     if (filter === 'seen') return wasSeen(w,stats);
     return true;
   });

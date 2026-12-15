@@ -1,3 +1,4 @@
+import {termText} from './german.mjs';
 import {shuffle} from './vendor/studydeck.mjs';
 import {canPair,formats} from './classic.mjs';
 
@@ -33,7 +34,8 @@ export function plan(ctx,mode,prefs) {
   const {course,view,setIndex}=ctx;
   const topic=view==='set'?course.byTopic.get(ctx.topic?.id):null;
   const pool=topic?.sets[setIndex]||[];
-  const choices=pool.filter(w=>w.term?.trim() && w.tr?.trim());
+  const choices=pool.filter(w=>w.term?.trim() && w.tr?.trim())
+    .map(w=>w.article?{...w,term:termText(w)}:w);
   const name='Set '+(setIndex+1)+' · '+topic?.title;
   const scope=JSON.stringify([course.id,topic?.id,setIndex]);
   const {classic,shuffle:mix,reverse,limit}=prefs[mode];

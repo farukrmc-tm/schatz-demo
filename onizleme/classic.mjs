@@ -1,7 +1,8 @@
 import {Practice} from './practice.mjs';
 import {buildQuestion, shuffle} from './vendor/studydeck.mjs';
 import {recordPractice, Rating, percent} from './model.mjs';
-import {esc, modes, iconButton, badge, progress} from './ui.mjs';
+import {esc, modes, iconButton, saveButton, progress} from './ui.mjs';
+import {articleText} from './german.mjs';
 import {icon} from './icons.mjs';
 
 export const formats = {
@@ -150,16 +151,15 @@ export class Classic extends Practice {
     this.stop();
     const cards=this.mode==='cards', match=this.mode==='match';
     const content=this.done?this.summary():cards?this.cards():match?this.pairs():this.quiz();
-    const status=cards?`${this.index+1} / ${this.total}`:
-      match?`${this.total} kelime · Sınırsız tekrar`:`Soru ${this.good+this.wrong+(this.answered?0:1)} · Sınırsız`;
+    const status=match?'':`Soru ${this.good+this.wrong+(this.answered?0:1)}`;
     this.host.innerHTML=`<main class="practice classic ${this.mode} ${this.done?'finished':''}">
       <header class="play-top">
         ${iconButton('exit','close','Çalışmadan çık')}
-        <div><h1>${match?'İkili eşleştirme':modes[this.mode][0]}</h1><small>${esc(this.name)}</small></div>
-        ${this.done?'':cards?`<strong>${status}</strong>`:'<button class="link" data-a="finish">Bitir</button>'}
+        ${cards&&!this.done?`<strong>${this.index+1} / ${this.total}</strong>${saveButton(this.word.id,this.stats)}`:
+          `<h1>${modes[this.mode]}</h1>${this.done?'':'<button class="link" data-a="finish">Bitir</button>'}`}
       </header>
-      ${this.done?'':cards?progress(this.index+1,this.total):`<div class="classic-score">
-        <span>${status}</span><span class="hits">${this.good} doğru</span><span class="errors">${this.wrong} hata</span>
+      ${this.done?'':cards?progress(this.index,this.total):`<div class="classic-score">
+        ${status?`<span>${status}</span>`:''}<span class="hits">${this.good} doğru</span><span class="errors">${this.wrong} hata</span>
       </div>`}
       <div id="round">${content}</div>
     </main>`;
@@ -171,13 +171,13 @@ export class Classic extends Practice {
         const w=this.course.byId.get(id);
         const text=lang==='de'?w.term:w.tr;
         return `<button class="tile ${text.length>60?'very-long':text.length>30?'long':''}" lang="${lang}"
-          data-a="pair" data-id="${key}-${i}" aria-pressed="false">${esc(text)}</button>`;
+          data-a="pair" data-id="${key}-${i}" aria-pressed="false">${lang==='de'?articleText(w):esc(text)}</button>`;
       }).join('')}
     </section>`;
-    return `<p class="instruction" role="status">Bir kelimeye ve diğer sütundaki karşılığına dokun.</p>
+    return `<p class="instruction sr-only" role="status">Bir kelimeye ve diğer sütundaki karşılığına dokun.</p>
       <div class="pair-board" style="--pairs:${this.board.left.length}">${col('left','de','Almanca')}${col('right','tr','Türkçe')}</div>
       <p class="pair-feedback" role="status"></p>
-      <button class="secondary save-round" data-a="exit">${icon('pause',16)} Ara ver ve çık</button>`;
+      <button class="link save-round" data-a="exit">${icon('pause',16)} Ara ver</button>`;
   }
   pair(slot) {
     const [side,i]=slot.split('-');
@@ -213,7 +213,7 @@ export class Classic extends Practice {
     this.host.querySelector('.errors').textContent=this.wrong+' hata';
     feedback.className='pair-feedback '+(correct?'hits':'errors');
     const left=this.course.byId.get(side==='left'?id:prev.id);
-    feedback.textContent=correct?'Doğru eşleşme!':'Doğrusu · '+left.term+' — '+left.tr;
+    feedback.innerHTML=correct?icon('check',18)+' Doğru':icon('close',18)+` <span lang="de">${articleText(left)}</span> · ${esc(left.tr)}`;
     this.delay=setTimeout(()=>{
       this.locked=false;
       if (correct) {
@@ -226,7 +226,8 @@ export class Classic extends Practice {
   }
   nextQuestion() {
     if (!this.pending.length) this.pending=reviewQueue(this.source,this.stats.ratings,this.current?.id);
-    const word=this.course.byId.get(this.pending.shift());
+    const id=this.pending.shift();
+    const word=this.choices.find(w=>w.id===id);
     this.current=fourChoices(word,this.choices,this.course,this.reverse);
     this.answered=false;
     this.render();
@@ -234,15 +235,12 @@ export class Classic extends Practice {
   }
   quiz() {
     const q=this.current;
-    return `<div class="direction"><button class="link" data-a="direction" ${this.canReverse===false?'disabled':''} aria-label="Soru yönünü değiştir">
-        ${this.reverse?'Türkçe → Almanca':'Almanca → Türkçe'} ${icon('repeat',17)}
-      </button></div>
-      <section class="panel prompt">
-        <span class="eyebrow">${this.reverse?'Almancasını seç':'Türkçesini seç'}</span>
-        <strong lang="${this.reverse?'tr':'de'}" class="${q.prompt.length>60?'very-long':q.prompt.length>32?'long':''}">${esc(q.prompt)}</strong>
+    return `<section class="panel prompt">
+        <strong lang="${this.reverse?'tr':'de'}" class="${q.prompt.length>60?'very-long':q.prompt.length>32?'long':''}">${this.reverse?esc(q.prompt):articleText(this.course.byId.get(q.id))}</strong>
+        ${this.canReverse!==false?iconButton('direction','repeat','Soru yönünü değiştir'):''}
       </section>
       <div class="options mc">${q.options.map((o,i)=>`<button data-a="answer" data-id="${i}">
-        <kbd>${i+1}</kbd><span lang="${this.reverse?'de':'tr'}">${esc(o.text)}</span></button>`).join('')}</div>
+        <kbd>${i+1}</kbd><span lang="${this.reverse?'de':'tr'}">${this.optionText(o.text)}</span></button>`).join('')}</div>
       <div role="status" class="response"></div>`;
   }
   answer(index) {
@@ -253,32 +251,35 @@ export class Classic extends Practice {
     this.score(q.id,correct);
     this.host.querySelectorAll('[data-a="answer"]').forEach((b,i)=>{
       b.disabled=true;
-      if (q.options[i].correct) b.classList.add('correct');
-      else if (i===index) b.classList.add('wrong');
+      if (q.options[i].correct || i===index) {
+        const hit=q.options[i].correct;
+        b.classList.add(hit?'correct':'wrong');
+        b.insertAdjacentHTML('beforeend',icon(hit?'check':'close',18)+`<span class="sr-only">${hit?'Doğru cevap':'Yanlış cevap'}</span>`);
+      }
     });
     this.host.querySelector('.hits').textContent=this.good+' doğru';
     this.host.querySelector('.errors').textContent=this.wrong+' hata';
     const feedback=this.host.querySelector('.response');
     feedback.classList.add(correct?'yes':'no');
     if (correct) {
-      feedback.textContent='Doğru!';
+      feedback.textContent='Doğru';
       this.delay=setTimeout(()=>this.nextQuestion(),650);
     } else {
       const later=this.pending.indexOf(q.id);
       if(later>=0) this.pending.splice(later,1);
       this.pending.splice(2,0,q.id);
-      feedback.innerHTML=`<div><b>Doğru cevap</b><p>${esc(q.correctText)}</p></div>
+      feedback.innerHTML=`<div><b>Doğru cevap</b><p>${this.optionText(q.correctText)}</p></div>
         <button class="primary small" data-a="next">Sonraki soru ${icon('right',16)}</button>`;
       feedback.querySelector('button').focus({preventScroll:true});
       feedback.scrollIntoView?.({block:'nearest'});
     }
   }
-cards() {
+  cards() {
     const rating=this.stats.ratings[this.word.id];
     return `${this.flashFace()}
-      <div class="judge"><div class="ratings classic-ratings">
+      ${this.flipped?`<div class="judge"><div class="ratings classic-ratings">
         ${ratings.map((label,i)=>`<button data-a="grade" data-id="${i+1}" class="grade-${i+1}" aria-pressed="${rating===i+1}">${label}</button>`).join('')}
-      </div></div>
+      </div></div>`:this.reveal()}
       <div class="card-nav">
         <button class="link" data-a="prev" ${this.index===0?'disabled':''}>${icon('left',17)} Önceki</button>
         <button class="link" data-a="next">${this.index===this.total-1?'Turu bitir':'Sonraki'} ${icon('right',17)}</button>
@@ -287,7 +288,7 @@ cards() {
   cardAction(action,id) {
     if (action==='flip') {this.flipped=!this.flipped;this.render();return;}
     if (action==='prev' && this.index) this.index--;
-    else if (action==='next' || (action==='grade' && ratings[Number(id)-1])) {
+    else if (action==='next' || (action==='grade' && this.flipped && ratings[Number(id)-1])) {
       if (action==='grade') {
         this.stats.ratings[this.word.id]=Number(id);
         recordPractice(this.stats,this.word.id,Number(id),'cards');
@@ -304,10 +305,10 @@ cards() {
     const cards=this.mode==='cards';
     const total=this.good+this.wrong;
     const remaining=cards?this.deck.filter(w=>this.stats.ratings[w.id]!==3).length:this.missed.size;
-    return `<section class="panel summary">${badge('trophy',3)}
+    return `<section class="panel summary">
       <h2>${cards?'Kart turu tamamlandı':this.mode==='match'?'Eşleştirme sonucu':'Test sonucu'}</h2>
       <strong class="result">${cards?this.total-remaining+' / '+this.total:'%'+percent(this.good,total)}</strong>
-      <p>${cards?remaining?'Bildiğin kartlar':'Tüm kartları biliyorsun!':this.good+' doğru · '+this.wrong+' hata'}</p>
+      <p>${cards?remaining?'Bildiğin kartlar':'Tüm kartlar tamamlandı':this.good+' doğru · '+this.wrong+' hata'}</p>
       ${remaining?`<button class="primary" data-a="missed">${cards?'Kalanları çalış':'Hatalarımı çalış'} (${remaining}) ${icon('right',18)}</button>`:''}
       <button class="${remaining?'secondary':'primary'}" data-a="restart">${icon('repeat',17)} Yeniden başla</button>
       <button class="link" data-a="exit">Çalışmayı bitir</button>

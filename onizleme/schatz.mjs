@@ -1,3 +1,4 @@
+import {pronounce,stopSpeaking} from './pronounce.mjs';
 import {labels, buildCourse, readStats} from './model.mjs';
 import {openStore,writer} from './store.mjs';
 import {begin} from './learning.mjs';
@@ -26,6 +27,10 @@ let nextRefresh = 0;
 
 function notify(message) {
   clearTimeout(notifyTimer);
+  if(modal.open && modal.querySelector('.detail')) {
+    modal.querySelector('.detail [role="status"]').textContent=message;
+    return;
+  }
   toast.textContent=message;
   toast.classList.add('visible');
   notifyTimer=setTimeout(()=>toast.classList.remove('visible'),2700);
@@ -83,6 +88,7 @@ async function update(next,changes,message) {
 const manage=personal({ctx,modal,showDialog,closeDialog,update,theme,get});
 
 function closeDialog() {
+  stopSpeaking();
   if (modal.open) modal.close();
   modal.innerHTML='';
 }
@@ -193,6 +199,7 @@ function choose(mode,event) {
 
 let returning=false;
 function restorePage() {
+  stopSpeaking();
   practice?.stop();
   practice=null;
   returning=false;
@@ -228,7 +235,7 @@ async function daily() {
   locking=true;
   try {
     await writers.get(course.id)(next);
-    if(ctx.course===course && !practice) launch({Session:Daily});
+    if(ctx.course===course && !practice) launch({Session:Daily,scope:'daily'});
   } catch(e) {notify(e.message);}
   finally {locking=false;}
 }
@@ -274,6 +281,12 @@ function click(event) {
       Math.hypot(event.clientX-launchTap.clientX,event.clientY-launchTap.clientY)<32) return;
   if (!el || el.tagName==='SUMMARY' || el.disabled || locking || practice?.busy) return;
   const {a,id}=el.dataset;
+  if (a==='speak') {
+    const word=ctx.course.all.find(w=>w.id===id);
+    if(word && el.isConnected && event.isTrusted) pronounce(word,el,notify);
+    return;
+  }
+  stopSpeaking();
   if (a==='save') return bookmark(id);
   if (practice) return practice.act(a,id);
   const {course,stats}=ctx;
@@ -290,7 +303,7 @@ function click(event) {
       break;
     case 'general':return manage('settings','general');
     case 'goal':
-      showDialog(dialogShell('Günlük hedef',`<p class="dialog-desc">Her gün kaç farklı kelime çalışmak istersin?</p>
+      showDialog(dialogShell('Günlük hedef',`
         <div class="goal-options">${[5,10,15,20,30,40].map(n=>`<button data-a="set-goal" data-id="${n}" aria-pressed="${n===stats.goal}">${n} kelime</button>`).join('')}</div><button class="link" data-a="general">Akıllı tekrar ve tema</button>`));break;
     case 'set-goal':stats.goal=Number(id);save();closeDialog();render();break;
     case 'progress':location.hash='#progress/'+course.id;break;
@@ -316,15 +329,6 @@ function click(event) {
   }
 }
 function change({target}) {
-  if(target.id==='skin') {
-    document.documentElement.dataset.skin=target.value;
-    put('schatz:preview:theme:skin',target.value);
-    document.getElementById('preview-skin')?.remove();
-    const url=new URL(location.href);
-    url.searchParams.delete('stil');
-    history.replaceState(history.state,'',url);
-    return render();
-  }
   if(target.id==='mode-setting') return manage('settings',target.value);
   if(target.dataset.pref) {
     const mode=document.getElementById('mode-setting').value;
@@ -357,6 +361,7 @@ function change({target}) {
 function keydown(e) {
   if (!practice || modal.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if (locking || practice.busy) return;
+  if(e.key==='Escape'||e.code==='Space'||/^[1-4]$/.test(e.key)) stopSpeaking();
   if (e.key==='Escape') {practice.act('exit');return;}
   if (practice.done || practice.paused) return;
   if (practice.mode==='drill') {
@@ -381,6 +386,8 @@ document.addEventListener('keydown',keydown);
 document.addEventListener('input',e=>{
   if (e.target.id==='search') {ctx.query=e.target.value;ctx.visible=40;refreshWords();}
 });
+modal.addEventListener('close',stopSpeaking);
+window.addEventListener('pagehide',stopSpeaking);
 modal.addEventListener('click',e=>{
   if (e.target!==modal) return;
   const r=modal.getBoundingClientRect();
@@ -428,6 +435,7 @@ try {
     else if (['study','progress'].includes(ctx.view) && !locking) render();
   }
   document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) stopSpeaking();
     if (document.hidden && practice?.timed && !practice.paused) practice.pause();
     if(!document.hidden) nextRefresh=0;
     refreshDue();

@@ -1,14 +1,13 @@
 // Bump the version with the app shell. Do not touch unrelated caches or study records.
 const prefix = 'schatz-2:' + self.registration.scope + ':';
-const cacheName = prefix + '20261215.4';
+const cacheName = prefix + '20261215.9';
 const files = [
   'index.html','manifest.webmanifest','schatz.css','schatz.mjs','data.json','levels.mjs','a1.mjs','a2.mjs',
   'model.mjs','modes.mjs','icons.mjs','practice.mjs','classic.mjs','ui.mjs','vendor/studydeck.mjs','vendor/ts-fsrs.mjs',
   'personal.mjs','session.mjs','assets/OFL.txt','vendor/ts-fsrs.LICENSE.txt','vendor/studydeck.LICENSE.txt',
   'vocab.mjs','store.mjs','learning.mjs','kelimeler.csv',
-  'space.css','assets/reader.svg','assets/pilot.svg','assets/space-tools.svg',
-  'assets/grandstander.woff2','assets/Grandstander.OFL.txt',
-  'assets/mark.svg','assets/cards.svg','assets/dm-sans-latin-wght-normal.woff2',
+  'german.mjs','pronounce.mjs',
+  'assets/mark.svg','assets/dm-sans-latin-wght-normal.woff2',
   'assets/dm-sans-latin-ext-wght-normal.woff2'
 ];
 const assets = new Set(files.map(path => new URL(path,self.registration.scope).href));

@@ -1,12 +1,13 @@
-import {grades,preview,skillLabels,sides,queue,recordPractice} from './model.mjs';
+import {grades,preview,sides,queue,recordPractice} from './model.mjs';
 import {assess,undo} from './learning.mjs';
 import {exercises,checkText} from './vocab.mjs';
 import {shuffle} from './vendor/studydeck.mjs';
+import {articleText,article,notes} from './german.mjs';
 import {icon} from './icons.mjs';
-import {esc,progress,saveButton,iconButton,formatDue} from './ui.mjs';
+import {esc,progress,saveButton,iconButton,formatDue,speakButton} from './ui.mjs';
 
-const header=(title,done,total)=>`<header class="play-top">
-  ${iconButton('exit','close','Çalışmadan çık')}<h1>${title}</h1><strong>${Math.min(total,done+1)} / ${total}</strong>
+const header=(done,total,id,stats)=>`<header class="play-top">
+  ${iconButton('exit','close','Çalışmadan çık')}<strong>${Math.min(total,done+1)} / ${total}</strong>${saveButton(id,stats)}
 </header>${progress(done,total)}`;
 const meanings=['Hatırlamadım','Zor hatırladım','Doğru bildim','Hemen bildim'];
 const finishButton='<button data-a="exit" class="primary wide">Çalışmaya dön</button>';
@@ -37,26 +38,25 @@ export class Daily {
     const {id,key,skill}=s.items[0];
     const w=course.byId.get(id), [front,back]=sides(w,skill);
     const lang=skill==='tr'?'tr':'de';
-    const answerLang=skill==='de'?'tr':'de';
-    const answer=`<div class="solution" role="status">
-      <strong lang="${answerLang}">${esc(back)}</strong>
-      ${[w.article,w.plural,w.present,w.past,w.perfect,w.prefix].filter(Boolean).map(esc).join(' · ')}
-      ${w.exampleDe?`<p lang="de">${esc(w.exampleDe)}</p>`:''}
-      ${[w.exampleTr,w.note].filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('')}
-    </div>`;
+    const question=skill==='article'?'Artikeli ne?':skill==='plural'?'Çoğulu ne?':'';
+    const canSpeak=skill==='de'||this.flipped;
+    const solution=skill==='tr'?articleText(w):skill==='article'?article(back):esc(back);
     this.host.innerHTML=`<main class="practice planned">
-      ${header('Akıllı tekrar',s.completed,s.completed+s.items.length)}
-      <div class="card-tools"><span>${course.label} · ${skillLabels[skill]}</span>${saveButton(id,stats)}</div>
+      ${header(s.completed,s.completed+s.items.length,id,stats)}
       <section class="panel recall">
-        <span class="eyebrow">${{de:'Türkçesi ne?',tr:'Almancası ne?',article:'Artikeli ne?',plural:'Çoğulu ne?'}[skill]}</span>
-        <h2 lang="${lang}" tabindex="-1"><span>${esc(front)}</span></h2>
-        ${w.grammar && skill==='de'?`<small>${esc(w.grammar)}</small>`:''}
-        ${this.flipped?answer:''}
+        ${question?`<span class="eyebrow">${question}</span>`:''}
+        <h2 lang="${lang}" tabindex="-1">${skill==='de'?articleText(w):esc(front)}</h2>
+        ${canSpeak?speakButton(id):''}
+        ${this.flipped?`<div class="solution" role="status">
+          <strong lang="${skill==='de'?'tr':'de'}">${solution}</strong>
+          ${w.grammar?`<small>${esc(w.grammar)}</small>`:''}
+          ${notes(w,{plural:skill!=='plural'})}
+        </div>`:''}
       </section>
       <div class="daily-actions">
         ${this.flipped?`<div class="ratings">${preview(stats,key).map(({grade,label,wait})=>
           `<button data-a="grade" data-id="${grade}" class="grade-${grade}" title="${meanings[grade-1]}">${label}<small>${wait}</small></button>`).join('')}</div>`:
-          `<button class="primary wide" data-a="flip">Cevabı göster ${icon('right',18)}</button>`}
+          `<button class="primary wide" data-a="flip">Cevabı göster</button>`}
         <p role="alert"></p>${undoButton}
       </div></main>`;
     if(!this.flipped) this.host.querySelector('h2').focus({preventScroll:true});
@@ -110,20 +110,19 @@ export class Drill {
         <p>İlk denemede ${this.correct} / ${this.total} doğru</p>${finishButton}</section></main>`;
       return;
     }
-    const article=this.kind==='article';
+    const isArticle=this.kind==='article';
     this.host.innerHTML=`<main class="practice drill">
-      ${header(drills[this.kind],this.index,this.items.length)}
-      <div class="card-tools">${q.retry?'Düzeltme':'Serbest alıştırma'}${saveButton(q.w.id,this.stats)}</div>
-      <section class="panel recall"><span class="eyebrow">${{write:'Almancasını yaz',gap:'Boşluğu tamamla',article:'Artikeli seç',plural:'Çoğul biçimi veya ekini yaz'}[this.kind]}</span>
+      ${header(this.index,this.items.length,q.w.id,this.stats)}
+      <section class="panel recall"><span class="eyebrow">${q.retry?'Tekrar · ':''}${{write:'Almancasını yaz',gap:'Boşluğu tamamla',article:'Artikeli seç',plural:'Çoğul biçimi veya ekini yaz'}[this.kind]}</span>
         <h2 lang="${this.kind==='write'?'tr':'de'}">${esc(q.prompt)}</h2>
       </section>
-      <div id="task">${article?`<div class="segmented">${['der','die','das'].map(a=>
+      <div id="task">${isArticle?`<div class="segmented">${['der','die','das'].map(a=>
         `<button data-a="check" data-id="${a}">${a}</button>`).join('')}</div>`:
         `<label class="form-field">Yanıtın<input lang="de" id="typed" enterkeyhint="done" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
         <div class="letters">${[...'äöüß'].map(c=>`<button data-a="letter" data-id="${c}">${c}</button>`).join('')}<button data-a="caps" aria-label="Büyük harf" aria-pressed="false">Aa</button></div>
         <button class="primary wide" data-a="check">Kontrol et</button>`}
         <div class="utility"><button class="link" data-a="unknown">Bilmiyorum</button>
-        ${!article && q.answer.length>2?'<button data-a="clue" class="link">İpucu</button>':''}</div>
+        ${!isArticle && q.answer.length>2?'<button data-a="clue" class="link">İpucu</button>':''}</div>
       </div></main>`;
   }
   act(a,id) {
@@ -164,14 +163,26 @@ export class Drill {
       recordPractice(this.stats,q.w.id,correct && !this.assisted?3:1,this.kind);
       this.save();
     }
-    const diff=!correct && text && this.kind!=='article' ?
+    const isArticle=this.kind==='article';
+    const diff=!correct && text && !isArticle ?
       `<p>${at}. karakterde “${esc(received)}” yerine “${esc(expected)}” bekleniyor.</p>`:'';
-    this.host.querySelector('#task').innerHTML=`<section class="feedback" role="status">
-      ${!correct && text?`<p class="attempt">Yanıtın · <b lang="de">${esc(text)}</b></p>`:''}
-      <strong>${correct?this.assisted?'İpucuyla doğru':'Doğru!':'Doğru cevap'} · <span lang="de">${esc(q.answer)}</span></strong>${diff}
-      ${q.w.exampleDe?`<p lang="de" class="context">${esc(q.w.exampleDe)}</p>`:''}
-      ${q.w.tr?`<p>${esc(q.w.tr)}</p>`:''}</section>
-      <button class="primary wide" data-a="next">${this.index+1===this.items.length?'Bitir':this.items[this.index+1].retry?'Tekrar dene':'Sonraki soru'}</button>`;
+    const context=`${q.w.exampleDe?`<p lang="de" class="context">${esc(q.w.exampleDe)}</p>`:''}
+      ${this.kind!=='write' && q.w.tr?`<p>${esc(q.w.tr)}</p>`:''}`;
+    const verdict=correct?icon('check',18)+(this.assisted?' İpucuyla doğru':' Doğru'):text?icon('close',18)+' Yanlış':'Doğru cevap';
+    const attempt=!correct && text?`<p class="attempt">Yanıtın · <b lang="de">${esc(text)}</b></p>`:'';
+    const next=`<button class="primary wide" data-a="next">${this.index+1===this.items.length?'Bitir':this.items[this.index+1].retry?'Tekrar dene':'Sonraki soru'}</button>`;
+    if(isArticle) {
+      const face=this.host.querySelector('.recall');
+      face.setAttribute('role','status');
+      face.innerHTML=`<span class="eyebrow">${verdict}</span>
+        <h2 lang="de">${article(q.answer)} ${esc(q.prompt)}</h2>
+        <div class="article-result">${context}${attempt}</div>`;
+      this.host.querySelector('#task').innerHTML=next;
+    } else {
+      this.host.querySelector('#task').innerHTML=`<section class="feedback" role="status">${attempt}
+        <strong>${correct?verdict:'Doğru cevap'} · <span lang="de">${q.w.term===q.answer?articleText(q.w):esc(q.answer)}</span></strong>${diff}
+        ${context}</section>${next}`;
+    }
     this.host.querySelector('[data-a="next"]').focus();
   }
 }
