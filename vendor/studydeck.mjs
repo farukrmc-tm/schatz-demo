@@ -122,19 +122,3 @@ export function fallDuration(score, question) {
   const length = Math.max(question.prompt.length, ...question.options.map(o => o.text.length));
   return Math.max(4800, 9700 - score * 420) + Math.min(5000, Math.max(0, length - 18) * 80);
 }
-export function burst(field) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !field.animate) return;
-  const colors = ['#FFB454', '#FF7B66', '#5D50DF', '#29BD94'];
-  for (let i = 0; i < 12; i++) {
-    const p = document.createElement('i');
-    p.className = 'particle';
-    p.style.background = colors[i % colors.length];
-    field.appendChild(p);
-    const angle = (i / 12) * Math.PI * 2;
-    const distance = 60 + Math.random() * 40;
-    const dx = Math.cos(angle) * distance, dy = Math.sin(angle) * distance;
-    p.animate([{transform:'translate(0,0)', opacity:1},
-      {transform:`translate(${dx}px,${dy}px) scale(.4)`, opacity:0}],
-      {duration:600, easing:'cubic-bezier(.22,1,.36,1)'}).onfinish = () => p.remove();
-  }
-}

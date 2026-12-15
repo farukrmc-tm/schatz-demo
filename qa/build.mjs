@@ -9,7 +9,8 @@ for(const file of [...files,'sw.js','.nojekyll']) {
   const data=readFileSync(file);
   if (/\.(mjs|js)$/.test(file)) {
     execFileSync(process.execPath,['--check',file]);
-    if(/\b(Audio|AudioContext|speechSynthesis|SpeechSynthesisUtterance|AudioWorklet)\b/.test(data.toString()))
+    if(/\b(Audio|AudioContext|AudioWorklet)\b/.test(data.toString()) ||
+      (file!=='pronounce.mjs' && /\b(speechSynthesis|SpeechSynthesisUtterance)\b/.test(data.toString())))
       throw Error('Medya kodu bulundu · '+file);
   }
   if(!check) {

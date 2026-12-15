@@ -7,15 +7,13 @@ export async function layout(browser,url,capture=true) {
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const screens=[ [375,812],[390,844],[430,932],[768,1024],[820,1048],[1024,768] ];
-  const space=url.includes('stil=uzay');
   const shot=async(name,width)=>{
     await page.evaluate(async()=>{
       await document.fonts.ready;
       await Promise.all([...document.images].map(i=>i.decode()));
     });
-    if(space) assert.ok(await page.evaluate(()=>document.fonts.check('700 24px Grandstander','Ärger / Çalış') &&
-        getComputedStyle(document.body).fontFamily.startsWith('Grandstander')));
-    if(capture) await page.screenshot({path:`qa-results/${space?'space-':''}${name}-${width}.png`,animations:'disabled'});
+    assert.ok(await page.evaluate(()=>document.fonts.check('600 16px DM','Äöüß ẞ · Çalış Ğ İ')));
+    if(capture) await page.screenshot({path:`qa-results/${name}-${width}.png`,animations:'disabled'});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' '+width);
   };
   try {
@@ -46,6 +44,9 @@ export async function layout(browser,url,capture=true) {
       await page.locator('.word-row').first().waitFor();
       await shot('set',width);
       assert.equal(await page.locator('.mode').count(),4);
+      assert.equal(await page.locator('.mode-title,.mode:not(:disabled) small').count(),0);
+      assert.deepEqual((await page.locator('.mode').allTextContents()).map(t=>t.trim()),['Kartlar','Test','İkili eşleştirme','Kelime yarışı']);
+      assert.equal((await page.locator('#main').innerText()).match(/Set 1\b/g)?.length,1);
       assert.equal(await page.locator('.extras').count(),1);
       assert.equal(await page.locator('[data-a="settings"]').count(),1);
     }
@@ -84,20 +85,15 @@ export async function layout(browser,url,capture=true) {
       await page.setViewportSize({width:390,height:844});
       await page.locator('[data-a="goal"]').tap();
       await page.locator('[data-a="general"]').tap();
-      assert.equal(await page.inputValue('#skin'),'klasik');
-      assert.equal(await page.locator('#preview-skin').count(),space?1:0);
-      await page.selectOption('#skin','uzay');
-      assert.equal(await page.locator('#preview-skin').count(),0);
-      assert.ok(!page.url().includes('stil='));
-      if(space) await page.selectOption('#skin','klasik');
+      await page.selectOption('#style','dark');
       await page.reload();
       await page.locator('.hero').waitFor();
-      assert.equal(await page.locator('html').getAttribute('data-skin'),space?'klasik':'uzay');
+      assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
       assert.equal(await page.locator('.set-row').count(),0);
       await page.goto(url+'#topic/a1/u1');
       await page.locator('.set-row.complete').waitFor();
       assert.equal(await page.locator('.started .track').getAttribute('aria-valuenow'),'60');
-      console.log('PASS layout, theme reload, learned counts and progress preserved',space?'space':'classic');
+      console.log('PASS layout, theme reload, learned counts and progress preserved');
     }
     assert.deepEqual(errors,[]);
   } finally {await ctx.close();}

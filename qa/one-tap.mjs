@@ -62,7 +62,7 @@ export async function oneTap(browser,url,record=false) {
       await page.locator(target).waitFor();
       assert.equal(await page.locator('dialog[open]').count(),0);
       assert.equal(await page.evaluate(()=>scrollY),0);
-      assert.match(await page.locator('.play-top small').first().textContent(),/^Set 1 · /);
+      assert.doesNotMatch(await page.locator('.play-top').innerText(),/Set 1|Ünite 1/);
       if(id==='cards') assert.equal(await page.locator('.flash-card strong').textContent(),first[0][0]);
       if(id==='test') await checkTest(first);
       if(id==='match') {
@@ -72,7 +72,7 @@ export async function oneTap(browser,url,record=false) {
       if(id==='race') for(const t of await page.locator('.options button span').allTextContents()) assert.ok(first.flat().includes(t));
       if(record) {
         await page.waitForTimeout(id==='race'?2500:1500);
-        await page.screenshot({path:'qa-results/space-'+id+'.png'});
+        await page.screenshot({path:'qa-results/round-'+id+'.png'});
         if(id==='cards') {
           await page.locator('.flash-card').tap();
           await page.waitForTimeout(1050);

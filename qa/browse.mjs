@@ -53,13 +53,10 @@ const count=()=>page.evaluate(async()=>{
 });
 try {
   console.log(browser.version());
+  await screens(browser,url);
   await layout(browser,url);
   await navigation(browser,url,true);
-  const illustrated=url+'?stil=uzay';
-  await layout(browser,illustrated);
-  await screens(browser,illustrated);
-  await oneTap(browser,illustrated,true);
-  await oneTap(browser,url);
+  await oneTap(browser,url,true);
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   await open(ctx);
   const cold=[];
@@ -91,6 +88,7 @@ try {
   assert.equal((await page.locator('.recall h2').boundingBox()).y,y.y);
   await shot('04-back');
   await act('exit');
+  await page.locator('.site').waitFor();
   await path('#words/a1');
   await page.waitForSelector('#search');
   await shot('05-library');
@@ -185,6 +183,7 @@ try {
   assert.match(await page.locator('.feedback').innerText(),/Yanıtın/);
   await shot('11-correction');
   await act('exit');
+  await page.locator('.site').waitFor();
   await path('#words/b1');
   await page.fill('#search','AX');
   assert.equal(await page.locator('.word-row').count(),1);
