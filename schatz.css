@@ -132,7 +132,7 @@ small{font-size:.875rem;color:var(--muted);font-weight:450}
 .set-row.complete .ico{color:var(--green);stroke-width:3}
 .set-row.complete i{background:var(--green)}
 .extras{margin:4px 0 8px}
-.extras summary{min-height:44px;display:flex;align-items:center;gap:6px;width:fit-content;list-style:none}
+.extras summary{display:flex;align-items:center;gap:6px;width:fit-content;list-style:none}
 .extras summary::-webkit-details-marker{display:none}
 .extras[open] summary .ico{transform:rotate(180deg)}
 .extras .goal-options button{background:var(--panel);padding:10px}
@@ -276,7 +276,7 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:580;paddin
 .flash-card:not(.flipped) .plural,.planned .recall:not(:has(.solution)) .plural{display:none}
 .flash-card .notation,.recall h2 .notation{font-size:.76em;letter-spacing:-.012em}
 .flash-card .translation{max-width:100%}
-.flash-card strong,.recall h2,.prompt strong{font-size:clamp(1.8125rem,6vw + .5rem,2.5rem);letter-spacing:-.032em;line-height:1.25;font-weight:610;width:100%}
+.flash-card strong,.recall h2,.prompt strong{hyphens:auto;font-size:clamp(1.8125rem,6vw + .5rem,2.5rem);letter-spacing:-.032em;line-height:1.25;font-weight:610;width:100%}
 .flash-card strong.long,.prompt strong.long{font-size:clamp(1.5rem,4vw,2rem)}
 .flash-card strong.very-long,.prompt strong.very-long{font-size:1.375rem}
 .translation,.solution strong{font-size:clamp(1.3125rem,4vw,1.75rem);color:var(--ink);font-weight:510;line-height:1.35}
@@ -301,13 +301,19 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:580;paddin
 .daily-actions [role=alert]:not(:empty),.finished [role=alert]{color:var(--red);margin:12px auto}
 .planned .recall{justify-content:flex-start;padding-top:clamp(40px,13dvh,120px)}
 .drill .recall{min-height:clamp(140px,28dvh,300px)}
-.drill:has(.segmented,.feedback) .recall{min-height:clamp(180px,38dvh,352px)}
+.drill:has(.segmented,.article-result) .recall{min-height:clamp(180px,38dvh,352px)}
 #task .form-field{text-align:left}
 .letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;margin-top:12px}
 .letters button{border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:44px}
+.article-result{margin-top:12px;max-width:100%}
+.article-result .attempt,.article-result .context{color:var(--muted);font-size:.9375rem;margin-top:8px}
+#task>.wide:only-child{margin-top:0}
 .feedback p{margin-top:6px}
 #task .link{margin-top:8px}
 .feedback{text-align:left;overflow-wrap:anywhere;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.article-result{margin-top:12px;max-width:100%}
+.article-result .attempt,.article-result .context{color:var(--muted);font-size:.9375rem;margin-top:8px}
+#task>.wide:only-child{margin-top:0}
 .feedback p{color:var(--muted);font-size:.9375rem}
 .feedback .attempt{margin-bottom:8px}
 .feedback .context{margin-top:12px}
@@ -315,9 +321,8 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:580;paddin
 #task .letters{grid-template-columns:repeat(5,minmax(44px,1fr));gap:8px}
 .letters [aria-pressed=true]{background:var(--tint);color:var(--accent)}
 .classic-score,.quiz-top{font-size:.9375rem;color:var(--muted);gap:16px}
-.classic-score{justify-content:flex-end}
+.classic-score{justify-content:flex-end;flex-wrap:wrap}
 .classic-score span:first-child:not(.hits){margin-right:auto}
-.classic-score{flex-wrap:wrap}
 .classic-score span{white-space:nowrap}
 .prompt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:32px 20px;min-height:clamp(144px,24dvh,240px)}
 .prompt strong{font-size:clamp(1.625rem,5vw,2rem)}
@@ -439,7 +444,7 @@ kbd{font:560 .875rem DM,system-ui;flex:none;text-align:center;color:var(--muted)
   .hero h2{font-size:1.25rem}
   .mode{font-size:.9375rem;padding:12px 10px;gap:8px}
   .modes{gap:8px}
-  .add-bar{gap:8px}
+  .add-bar{gap:8px 16px}
   .topic-foot{width:40px}
   .response .primary{font-size:.875rem}
 }
@@ -448,12 +453,11 @@ kbd{font:560 .875rem DM,system-ui;flex:none;text-align:center;color:var(--muted)
   .streak .ico{display:none}
   .hero{display:grid}
   .hero .primary{max-width:none}
-  .switcher a{padding:8px 2px}
   .mode{font-size:.875rem}
   .mode .ico{width:17px}
   .topic{gap:8px}
   .add-bar .ico{display:none}
-  .add-bar{gap:4px}
+  .add-bar{gap:8px 12px}
   .add-bar .link{font-size:.8125rem}
   .ratings button{font-size:.8125rem}
 }

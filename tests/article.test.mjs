@@ -25,6 +25,7 @@ test('Cümle, zamir ve açıklama metinleri nötr kalır',()=>{
   assert.equal(articleText({term:'Das Beispiel',grammar:'Cümle'}),'Das Beispiel');
   assert.equal(articleText('das Wort (z. B. die Frau / der Mann)').match(/class="article/g)?.length,1);
   assert.equal(articleText('der Mann / die Frau').match(/class="article/g)?.length,2);
+  assert.equal(articleText({term:'das Studium unterbrechen / die Unterbrechung des Studiums',grammar:'Fiil / İsim'}).match(/class="article/g)?.length,1);
   assert.match(articleText({term:'der Bedarf an + D',grammar:'İsim'}),/class="article der"/);
 });
 test('İki temada üç artikelin zemin ve kart kontrastı en az 4,5:1',()=>{

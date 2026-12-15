@@ -55,7 +55,7 @@ export async function screens(browser,base) {
       await tap('[data-a="drill"][data-id="article"]');
       await shot('article','#task');
       await act('unknown');
-      await shot('answer','.feedback');
+      await shot('answer','.article-result');
       await act('exit');
       await wait('.mode');
       for(let i=0;i<3;i++) await page.locator('.word-row [data-a="save"]').nth(i).tap();
@@ -82,6 +82,14 @@ export async function screens(browser,base) {
       await act('exit');
       await go('progress/a1');
       await shot('progress','.history');
+      await go('set/testdaf/4.1/6');
+      await wait('.mode');
+      await tap('.mode[data-id="cards"]');
+      for(let n=0;n<6;n++) await act('next');
+      await shot('compound','.flash-card strong');
+      const long=page.locator('.flash-card strong');
+      assert.match(await long.textContent(),/Staatsangehörigkeit/);
+      assert.equal(await long.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
       assert.deepEqual(errors,[]);
       console.log('PASS screens',width,height);
     } finally {await ctx.close();}

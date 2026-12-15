@@ -163,14 +163,26 @@ export class Drill {
       recordPractice(this.stats,q.w.id,correct && !this.assisted?3:1,this.kind);
       this.save();
     }
-    const diff=!correct && text && this.kind!=='article' ?
+    const isArticle=this.kind==='article';
+    const diff=!correct && text && !isArticle ?
       `<p>${at}. karakterde “${esc(received)}” yerine “${esc(expected)}” bekleniyor.</p>`:'';
-    this.host.querySelector('#task').innerHTML=`<section class="feedback" role="status">
-      ${!correct && text?`<p class="attempt">Yanıtın · <b lang="de">${esc(text)}</b></p>`:''}
-      <strong>${icon(correct?'check':'close',18)} ${correct?this.assisted?'İpucuyla doğru':'Doğru':'Doğru cevap'} · <span lang="de">${this.kind==='article'?article(q.answer):q.w.term===q.answer?articleText(q.w):esc(q.answer)}</span></strong>${diff}
-      ${q.w.exampleDe?`<p lang="de" class="context">${esc(q.w.exampleDe)}</p>`:''}
-      ${this.kind!=='write' && q.w.tr?`<p>${esc(q.w.tr)}</p>`:''}</section>
-      <button class="primary wide" data-a="next">${this.index+1===this.items.length?'Bitir':this.items[this.index+1].retry?'Tekrar dene':'Sonraki soru'}</button>`;
+    const context=`${q.w.exampleDe?`<p lang="de" class="context">${esc(q.w.exampleDe)}</p>`:''}
+      ${this.kind!=='write' && q.w.tr?`<p>${esc(q.w.tr)}</p>`:''}`;
+    const verdict=correct?icon('check',18)+(this.assisted?' İpucuyla doğru':' Doğru'):text?icon('close',18)+' Yanlış':'Doğru cevap';
+    const attempt=!correct && text?`<p class="attempt">Yanıtın · <b lang="de">${esc(text)}</b></p>`:'';
+    const next=`<button class="primary wide" data-a="next">${this.index+1===this.items.length?'Bitir':this.items[this.index+1].retry?'Tekrar dene':'Sonraki soru'}</button>`;
+    if(isArticle) {
+      const face=this.host.querySelector('.recall');
+      face.setAttribute('role','status');
+      face.innerHTML=`<span class="eyebrow">${verdict}</span>
+        <h2 lang="de">${article(q.answer)} ${esc(q.prompt)}</h2>
+        <div class="article-result">${context}${attempt}</div>`;
+      this.host.querySelector('#task').innerHTML=next;
+    } else {
+      this.host.querySelector('#task').innerHTML=`<section class="feedback" role="status">${attempt}
+        <strong>${correct?verdict:'Doğru cevap'} · <span lang="de">${q.w.term===q.answer?articleText(q.w):esc(q.answer)}</span></strong>${diff}
+        ${context}</section>${next}`;
+    }
     this.host.querySelector('[data-a="next"]').focus();
   }
 }

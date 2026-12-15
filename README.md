@@ -1,6 +1,6 @@
 # Schatz
 
-Türkçe arayüzlü, sessiz Almanca kelime uygulaması. Mevcut GitHub Pages uygulaması ve klasik tasarım korunur. İlk açılış TestDaF ile başlar. Sonraki ziyaretlerde son seçilen seviye açılır.
+Türkçe arayüzlü Almanca kelime uygulaması. [A1 önizlemesi](https://farukrmc-tm.github.io/schatz-demo/onizleme/#study/a1) ve [artikel örnekleri](https://farukrmc-tm.github.io/schatz-demo/onizleme/#set/a1/u1/9) aynı kayıt alanını kullanır. İlk açılış TestDaF ile başlar. Sonraki ziyaretlerde son seçilen seviye açılır.
 
 ## Çalıştırma
 
@@ -40,10 +40,12 @@ Alternatif olarak `npm run preview` komutu `preview/Schatz.html` dosyasını ür
 
 Ana sayfadan bir üniteye, ardından istediğiniz sete girin. Set kartında öğrenilen ve toplam kelime sayısı görünür. Öğrenilen kelimeler mevcut akıllı tekrar kayıtlarından hesaplanır. Yeni bir günde başarılı bir tekrar yapınca sayaç ilerler.
 
-Klasik görünüm varsayılandır. Bağlantıda `?stil=uzay#study/a1` ile Uzay görünümünü kalıcı bir seçim yapmadan deneyin. Kalıcı olarak değiştirmek için günlük hedefin yanındaki kalemden **Akıllı tekrar ve tema → Varsayılan görünüm** seçeneğine gidin. Aynı alan set içinde **Ayarlar → Genel ve akıllı tekrar** altında da bulunur.
+Set içindeki dört çalışma düğmesi doğrudan o seti açar. Sağ üstteki ayar simgesinden her mod için yön, tür, sıra ve tur uzunluğu gibi ilgili tercihleri değiştirebilirsiniz. Değişiklikler cihazda saklanır. Genel tercihlere günlük hedefin yanındaki kalemden de ulaşabilirsiniz.
 
+- Kayıtlı artikeller iki temada da tutarlı biçimde gösterilir. **der** mavi, **die** kırmızı, **das** yeşildir. Artikel sorusunda renk yalnız yanıt açıklandığında görünür. Örnek cümlelerde sözcük taraması yapılmaz.
+- Kelime ayrıntısında ve Almanca yüzü açık kartta hoparlöre dokununca cihazdaki Almanca ses kullanılır. Ses kendiliğinden başlamaz. Yerel Almanca ses bulunamazsa uygulama bunu bildirir.
 - Akıllı tekrar tek dokunuşla başlar. Cevabı gösterdikten sonra Tekrar, Zor, İyi veya Kolay seçin. Gösterilen süreler önizlemedir. Son puanı geri almak önceki kartı ve sayacı birlikte geri getirir.
-- Ayarlar menüsünde seviye bazında hedef, yeni kelime sınırı, soru yönü ve destekleniyorsa titreşim bulunur. Tema tüm seviyelerde ortaktır. Ses ve seslendirme yoktur.
+- Ayarlar menüsünde seviye bazında hedef, yeni kelime sınırı, soru yönü ve destekleniyorsa titreşim bulunur. Tema tüm seviyelerde ortaktır.
 - Planlı çalışma vadesi gelenleri öne alır. Aynı başsözcük hedefte günde bir kez sayılır. Anlam, ters yön, artikel ve çoğul ayrı izlenir. İlk deneme oranı sadece o gün ilk kez yanıtlanan, vadesi gelmiş tekrar aşamasındaki kartları sayar.
 - Kartlar, test, ikili eşleştirme ve kelime yarışı serbest çalışmadır. Hatalar, Diğer alıştırmalar içinden tekrar çalışılabilir. Oyun puanları planlı vadeleri değiştirmez.
 - Diğer alıştırmalarda yazma, boşluk doldurma, artikel ve çoğul vardır. Yalnızca verilen biçim sorulur. Kaynakta yalnız ek varsa çoğul sorusunda o ek beklenir. Cümledeki biçim farklıysa düzenleme ekranında hedefi açıkça girin. Tek ve tam eşleşmeyen hedefler atlanır. Yazımda NFC ve boşluk normalizasyonu yapılır, harf büyüklüğü korunur. Ek yazımlar `|` ile ayrılabilir. Arama için kullanılan klavye kolaylıkları otomatik doğru sayılmaz.

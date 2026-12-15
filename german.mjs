@@ -7,7 +7,7 @@ const annotated=/^(?:[-–¨\p{L}]+(?:\/[-–¨\p{L}]+)?|die \p{Lu}[\p{L}-]*)$/u
 
 export function termText(word) {
   const raw=word.term??word.de??'';
-  return articles.has(word.article) && raw && !leading.test(raw.trim()) ? word.article+' '+raw : raw;
+  return articles.has(word.article) && raw && !/^(der|die|das)(?:\s|$)/iu.test(raw.trim()) ? word.article+' '+raw : raw;
 }
 export function article(value) {
   const key=value.toLowerCase();
@@ -22,7 +22,8 @@ function segment(raw,explicit,nominal) {
   const [,prefix,space,rest]=match;
   const core=rest.split(/\s+\(/u,1)[0];
   const [name,plural,...other]=core.split(/,\s*/u);
-  const single=head.test(name) || /^\p{Lu}[\p{L}\p{M}-]*(?:\s+\p{Ll}[\p{L}\p{M}-]+)?$/u.test(name) && /\(Pl\.\)$/u.test(rest);
+  const pluralName=/^…[\p{L}-]+$/u.test(name) && rest.includes('(Pl.)');
+  const single=pluralName || head.test(name) || /^\p{Lu}[\p{L}\p{M}-]*(?:\s+\p{Ll}[\p{L}\p{M}-]+)?$/u.test(name) && /\(Pl\.\)$/u.test(rest);
   const phrase=nominal && /^[\p{L}\p{M}\p{N}…/+ -]+$/u.test(name) && /\p{Lu}/u.test(name);
   if(!explicit && (!single && !phrase || (!nominal && (other.length || plural!==undefined && !annotated.test(plural))))) return esc(raw);
   const tail=rest.slice(name.length);
@@ -33,19 +34,22 @@ function segment(raw,explicit,nominal) {
 export function articleText(word) {
   const w=typeof word==='string'?{term:word}:word;
   const text=termText(w);
-  const nominal=/^(İsim|Nomen|Substantiv)\b/iu.test(w.grammar||'');
-  if(!nominal && /^(Fiil|Verb|Satz|Cümle|Pronomen|Zamir|Kalıp)\b/iu.test(w.grammar||'') && !w.grammar.includes('/')) return esc(text);
+  const kinds=(w.grammar||'').split(/\s+\/\s+/u);
+  let kind=0;
+  const nominal=()=>/^(İsim|Nomen|Substantiv)\b/iu.test(kinds[kind]||'');
+  if(!nominal() && /^(Fiil|Verb|Satz|Cümle|Pronomen|Zamir|Kalıp)\b/iu.test(w.grammar||'') && !w.grammar.includes('/')) return esc(text);
   // Group alternatives only at top level, so a note in parentheses stays plain.
   let result='',start=0,depth=0;
   for(const m of text.matchAll(/[()]|\s+(?:=|\/|→)\s+/gu)) {
     if(m[0]==='(') depth++;
     else if(m[0]===')') depth=Math.max(0,depth-1);
     else if(!depth) {
-      result+=segment(text.slice(start,m.index),!start && articles.has(w.article),nominal)+m[0];
+      result+=segment(text.slice(start,m.index),!start && articles.has(w.article),nominal())+m[0];
+      if(m[0].trim()==='/' && kind+1<kinds.length) kind++;
       start=m.index+m[0].length;
     }
   }
-  return result+segment(text.slice(start),!start && articles.has(w.article),nominal);
+  return result+segment(text.slice(start),!start && articles.has(w.article),nominal());
 }
 export function pronunciation(word) {
   const text=termText(word);

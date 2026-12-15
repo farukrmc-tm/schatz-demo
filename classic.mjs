@@ -226,7 +226,8 @@ export class Classic extends Practice {
   }
   nextQuestion() {
     if (!this.pending.length) this.pending=reviewQueue(this.source,this.stats.ratings,this.current?.id);
-    const word=this.course.byId.get(this.pending.shift());
+    const id=this.pending.shift();
+    const word=this.choices.find(w=>w.id===id);
     this.current=fourChoices(word,this.choices,this.course,this.reverse);
     this.answered=false;
     this.render();

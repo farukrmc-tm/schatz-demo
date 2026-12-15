@@ -60,7 +60,8 @@ export async function articles(browser,base) {
       assert.equal(new Set(colors).size,1);
       if(!i) await action('unknown');
       else await tap('[data-a=check][data-id='+key+']');
-      assert.equal(await color(page.locator('.feedback .article')),palettes[0][key]);
+      assert.equal(await color(page.locator('.recall h2 .article')),palettes[0][key]);
+      assert.equal(await page.locator('.recall h2').innerText(),key+' '+stem);
       if(!i) await action('next');
     }
     assert.deepEqual(await voiced(),['die Person']);

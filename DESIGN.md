@@ -1,15 +1,18 @@
-# Görsel kararlar
+# Schatz tasarım sistemi
 
-## Birincil referans
+## Çalışma akışı
 
-Kullanıcının son Schatz A1 ekranı 1.640 × 2.360 piksel. Tarayıcı çubukları ilk 264 pikselde. İki kat piksel yoğunluğu varsayımıyla çalışma alanı 820 × 1.048 CSS piksel alındı. Soldaki 82 görüntü pikseli boşluk 41 CSS piksele, üst menüde ölçülen 154 piksel yaklaşık 77 CSS piksele karşılık geliyor. Kartlar görselde yaklaşık 904 ve 540 piksel genişliğinde, araları 32 piksel. Bunlar görsel ölçümleridir.
+Ana sayfada seviye, günlük sıra, hedef ve üniteler yer alır. Ünitede kelime listesine ve setlere erişilir. Dört çalışma seçeneği ile isteğe bağlı ayarlar set ekranına aittir. Bir turdan çıkıldığında önceki görünümün kaydırma konumu korunur.
 
-- Mevcut tema değerleri korunuyor. Yüzde 5 kenar boşluğu, 21 px panel ve 25 px ana kart yarıçapı, ince çerçeve, hafif gölge, lacivert başlık, mor eylem ve açık lavanta zemin kullanılıyor. Değerler schatz.css içinden alındı. Ekran görüntüsünden yazı tipi dosyası veya gölge katsayısı tespit edilmedi.
-- DM Sans, genişletilmiş Latin ve gövde için 1,5 satır yüksekliği korunuyor. Başlıklar daha sıkı. Mevcut çizgi simgeleri, kart resmi, seviye seçimi, günlük hedef ve dört modun sıralaması değişmedi. Telefonlarda alt menü, tablette üst menü var. Aktif derste ikisi de gizlenir.
-- Önceki TestDaF ekranında form, listeyi örten bir pencereydi. Ana eylemde ayar adımı yok. Serbest çalışmanın kapsamı seçim sırasında değiştirilebilir. Kelimeler ekranında arama başta kalır. Konu ve koleksiyon filtreleri açılarak kullanılır. GitHub depo ekranı tasarım referansı olarak kullanılmadı.
-- Not düğmeleri dar ekranda iki satırdır. Soru konumu sabittir. Yanıt, kullanıcı açana kadar belgeye eklenmez. Klavye için alan daraldığında cevap satırı ve karakterler sıkılaşır. Renkle birlikte metin, seçili durum ve hatada karakter konumu gösterilir. Hareket azaltma tercihinde sayfa geçişleri ve düşen kelimenin hareketi kapatılır.
+## Görsel dil
 
-## Resmî ürün belgeleri
+- Yerel DM Sans ve aynı çizgi kalınlığındaki SVG simgeler kullanılır. Açık ve koyu tema değişkenleri `schatz.css` dosyasının başında tanımlıdır. Mor, ana eylemleri ve etkin durumları belirtir.
+- Setler telefonda iki, tablette üç, geniş ekranda en fazla dört sütun kullanır. Dar alanda tek sütuna geçer. Çubuk ve sayı, akıllı tekrar kayıtlarından aynı anda hesaplanır.
+- Çalışma sırasında genel gezinme gizlenir. Azaltılmış hareket tercihinde geçişler kapanır ve yarıştaki kelime sabit kalır. Doğruluk simge, kenarlık ve kısa metinle gösterilir.
+- `german.mjs` sözcüğün kayıtlı artikelini veya sözlük biçimindeki açık ön ekini sunar. Çoğul eki ikincil renktedir. Artikel soruları nötr başlar. Örnekler ve serbest metin olduğu gibi gösterilir.
+- Telaffuz kullanıcı dokununca yerel bir Almanca sesle çalışır. Alıştırmadan ayrılmak seslendirmeyi durdurur.
+
+## Önceki incelemeler
 
 14 Aralık 2026 tarihli inceleme, belgelenen davranışlar ve erişilebilen görsel açıklamalarıyla sınırlı. Renk ve yerleşim kopyalanmadı.
 
