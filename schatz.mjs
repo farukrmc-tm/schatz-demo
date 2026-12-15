@@ -319,6 +319,7 @@ function change({target}) {
   if(target.id==='skin') {
     document.documentElement.dataset.skin=target.value;
     put('schatz:theme:skin',target.value);
+    document.getElementById('preview-skin')?.remove();
     const url=new URL(location.href);
     url.searchParams.delete('stil');
     history.replaceState(history.state,'',url);

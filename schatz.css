@@ -436,7 +436,8 @@ kbd{font:700 13px DM,system-ui;width:30px;height:30px;flex:none;display:grid;pla
   .goal{gap:8px 10px;padding:14px 15px 16px;grid-template-columns:auto 1fr}
   .goal-count small{display:none}
   .goal-count strong{font-size:21px;line-height:1.3}
-  .goal-count strong span{font-size:12px;display:block}
+  .goal-count strong>span{font-size:14px}
+  .goal-count strong span span{display:block;font-size:12px}
   .goal-count{gap:8px}
   .week div{gap:4px}
   .week b{width:23px;height:23px;font-size:11px}
@@ -504,7 +505,7 @@ kbd{font:700 13px DM,system-ui;width:30px;height:30px;flex:none;display:grid;pla
   .hero .primary{font-size:12px}
   .heading span{font-size:12px}
   .goal{padding-inline:13px}
-  .ring{display:none}
+  .ring{width:36px;height:36px}
   .week b{width:21px;height:21px}
   .mode{padding:14px 11px}
   .mode small{font-size:12px}
@@ -512,6 +513,7 @@ kbd{font:700 13px DM,system-ui;width:30px;height:30px;flex:none;display:grid;pla
   .tiles{gap:6px}
   .tile{padding:9px 7px}
 }
+@media(max-width:359px){.ring{display:none}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

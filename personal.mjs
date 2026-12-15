@@ -101,12 +101,16 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
         `<p class="hint">${p.reason||p.description}</p><p class="hint">Değişiklikler otomatik kaydedilir.</p>`);
     }
     const s=ctx.stats;
+    const skins={klasik:'Klasik',uzay:'Uzay'};
+    const active=document.documentElement.dataset.skin;
+    const preferred=get('schatz:theme:skin')||'klasik';
     show('Ayarlar',tabs+`<div id="general-settings"><p class="dialog-desc">${ctx.course.label} · Akıllı tekrar</p>
       ${text('goal-setting','Günlük hedef · 1–40 kelime',s.goal,'number')}
       ${text('new-setting','Günlük yeni kelime sınırı · 0–40',s.limit,'number')}
       ${select('direction','Yeni kartlar', {de:'Almanca → Türkçe',tr:'Türkçe → Almanca',article:'Artikel',plural:'Çoğul'},s.direction)}
       <p class="hint">Önce süresi gelen kartlar gösterilir. Bu seçim yeni kartlara uygulanır.</p>
-      ${select('skin','Görünüm',{klasik:'Klasik',uzay:'Uzay'},document.documentElement.dataset.skin)}
+      ${select('skin','Varsayılan görünüm',skins,preferred)}
+      ${preferred!==active?`<p class="hint" id="preview-skin">Şu anda ${skins[active]} görünümünü deniyorsun.</p>`:''}
       ${select('style','Tema',{light:'Açık',dark:'Koyu',system:'Sistem'},get('schatz:theme')||'light')}
       ${'vibrate' in navigator?check('haptic','Puan verirken hafif titreşim',s.vibrate):''}
       </div>

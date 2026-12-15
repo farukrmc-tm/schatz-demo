@@ -62,6 +62,7 @@ export async function oneTap(browser,url,record=false) {
       await page.locator(target).waitFor();
       assert.equal(await page.locator('dialog[open]').count(),0);
       assert.equal(await page.evaluate(()=>scrollY),0);
+      assert.match(await page.locator('.play-top small').first().textContent(),/^Set 1 · /);
       if(id==='cards') assert.equal(await page.locator('.flash-card strong').textContent(),first[0][0]);
       if(id==='test') await checkTest(first);
       if(id==='match') {

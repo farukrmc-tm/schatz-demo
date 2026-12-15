@@ -34,7 +34,7 @@
   margin:0 3px 4px 0;
 }
 [data-skin="uzay"] .hero-art{width:45%;right:2%;top:50%;max-height:95%}
-[data-skin="uzay"] .hero h2{font-weight:760;line-height:1.12;letter-spacing:-.03em}
+[data-skin="uzay"] .hero h2{font-weight:760;line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
 [data-skin="uzay"] .hero p{color:var(--ink);font-weight:510}
 [data-skin="uzay"] .primary{
   background:#7155bf;color:white;border:1px solid #4b3489;
@@ -73,7 +73,7 @@
 [data-skin="uzay"] .test .prompt{color:#c8bbff;background:#24222d;border:0}
 [data-skin="uzay"] .test .prompt .eyebrow{color:#e2dbff}
 [data-skin="uzay"] .test .prompt b{color:#fffbf9}
-[data-skin="uzay"] kbd{font-family:Grandstander,DM,sans-serif}
+[data-skin="uzay"] :is(kbd,.form-field input,.form-field textarea){font-family:Grandstander,DM,sans-serif}
 [data-skin="uzay"] .options .correct,[data-skin="uzay"] .tile.matched{box-shadow:inset 0 0 0 1px var(--green)}
 [data-skin="uzay"] .field{background-image:none}
 [data-skin="uzay"] .practice.finished .empty:before,[data-skin="uzay"] .practice .summary>.badge{
@@ -88,19 +88,19 @@
   [data-skin="uzay"] .mode .badge{width:42px;height:42px}
 }
 @media(max-width:930px){
-  [data-skin="uzay"] .hero-art{width:43%;right:0;top:47%}
+  [data-skin="uzay"] .hero-art{width:43%;right:3%;top:49%}
   [data-skin="uzay"] .hero h2{font-size:clamp(23px,3.45vw,29px)}
 }
 @media(max-width:760px){
-  [data-skin="uzay"] .hero-art{width:45%;right:1%;top:49%}
+  [data-skin="uzay"] .hero-art{width:45%;right:3%;top:49%}
   [data-skin="uzay"] .hero h2{font-size:clamp(23px,6.1vw,30px)}
   [data-skin="uzay"] .hero-copy{width:56%}
   [data-skin="uzay"] .hero .primary{font-size:13px;padding-inline:12px}
-  [data-skin="uzay"] .hero .eyebrow{letter-spacing:.05em}
+  [data-skin="uzay"] .hero .eyebrow{font-size:11px;letter-spacing:.05em}
   [data-skin="uzay"] .navigation{border-color:var(--line)}
 }
 @media(max-width:380px){
-  [data-skin="uzay"] .hero .primary{padding-inline:10px;font-size:12px}
+  [data-skin="uzay"] .hero .primary{padding-inline:10px}
   [data-skin="uzay"] .hero-copy{width:59%}
   [data-skin="uzay"] .hero-art{width:43%}
 }

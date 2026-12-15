@@ -84,7 +84,12 @@ export async function layout(browser,url,capture=true) {
       await page.setViewportSize({width:390,height:844});
       await page.locator('[data-a="goal"]').tap();
       await page.locator('[data-a="general"]').tap();
-      await page.selectOption('#skin',space?'klasik':'uzay');
+      assert.equal(await page.inputValue('#skin'),'klasik');
+      assert.equal(await page.locator('#preview-skin').count(),space?1:0);
+      await page.selectOption('#skin','uzay');
+      assert.equal(await page.locator('#preview-skin').count(),0);
+      assert.ok(!page.url().includes('stil='));
+      if(space) await page.selectOption('#skin','klasik');
       await page.reload();
       await page.locator('.hero').waitFor();
       assert.equal(await page.locator('html').getAttribute('data-skin'),space?'klasik':'uzay');

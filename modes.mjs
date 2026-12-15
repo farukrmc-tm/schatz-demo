@@ -34,7 +34,7 @@ export function plan(ctx,mode,prefs) {
   const topic=view==='set'?course.byTopic.get(ctx.topic?.id):null;
   const pool=topic?.sets[setIndex]||[];
   const choices=pool.filter(w=>w.term?.trim() && w.tr?.trim());
-  const name=topic?.title+' · Set '+(setIndex+1);
+  const name='Set '+(setIndex+1)+' · '+topic?.title;
   const scope=JSON.stringify([course.id,topic?.id,setIndex]);
   const {classic,shuffle:mix,reverse,limit}=prefs[mode];
   const match=mode==='match', timed=match&&!classic;

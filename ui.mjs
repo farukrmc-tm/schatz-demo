@@ -98,7 +98,7 @@ function goalPanel(stats,today,now) {
   return `<section class="goal panel">
     <div class="title-row"><h2>Günlük hedef</h2>${iconButton('goal','pencil','Günlük hedefi değiştir')}</div>
     <div class="goal-count"><div class="ring" style="--p:${pct}%">${icon(pct===100?'check':'target',24)}</div>
-      <div><strong>${today} <span>/ ${stats.goal} kelime</span></strong>
+      <div><strong>${today} <span>/ ${stats.goal} <span>kelime</span></span></strong>
         <small>${today>=stats.goal?'Bugünkü hedefine ulaştın!':today===0?'İlk kartınla başla':`Hedefine ${stats.goal-today} kelime kaldı`}</small></div>
     </div>
     <div class="week">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map((short,i)=>{
