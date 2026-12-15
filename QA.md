@@ -1,4 +1,28 @@
-# Doğrulama · 14 Aralık 2026
+# Schatz görsel kontrolleri · 15 Aralık 2026
+
+[Son Chrome koşusu](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49506433411) · [Canlı önizleme](https://farukrmc-tm.github.io/schatz-demo/onizleme/#study/a1)
+
+## İnceleme turları
+
+Görüntüler Playwright ile ayrı test profillerinde kaydedilir. Her koşunun `schatz-mobile` arşivinde ilgili ekranlar vardır. Ara sürümlerde karşılaşılan kontrol hataları son koşuda yeniden sınanır.
+
+| Ekran | İnceleme ve düzeltme |
+| --- | --- |
+| [Başlangıç](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49502308807) | Set 9’da başlıklar, mod açıklamaları ve çizimler ilk iki satır dışındaki kelimeleri aşağı itiyordu. |
+| [Birinci tur](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49503837236) | Sadeleşen ana ekran ve set listesi incelendi. Boş kart notu ayırıcısı kaldırıldı. Test seçicileri iç içe artikel metnini ayrı bir yanıt olarak saymayacak şekilde düzeltildi. |
+| [İkinci tur](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49504769703) | Çoğul bilgisi yanıt yüzüne geçti. Yatay tablet ekranında TestDaF etiketi ve 320 px ekranda geri dönüş konumu için düzeltme yapıldı. |
+| [Üçüncü tur](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49505315252) | Etiket tek satırda kaldı. Dokunma ve kaydırma testleri geçti. Artikel sorusunda Bilmiyorum eyleminden sonra doğru cevabın yanında çarpı görülüyordu. |
+| [Dördüncü tur](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49506045852) | Artikel, yanıt verilince doğrudan ismin yanında gösterildi. Uzun TestDaF seçeneklerinde eğik çizgiden sonra sözcük bölünmeden satır atlanabilmesi için kırılma noktası eklendi. |
+
+## Kapsam
+
+- 375, 390 ve 430 px genişlikte iki sütun ve 80 px set yüksekliği. 768, 820 ve 1024 px genişlikte üç sütun ve 84 px set yüksekliği. A1 Ünite 1 dokuz set içerir. Ayrıca 320 ve 1280 px, %150 yazı ve azaltılmış hareket ayarı kontrol edilir.
+- `qa/articles.mjs` iki temanın renklerini, isim rengini, cevap gizliliğini ve yalnız açık seslendirme komutunu sınar. Yerel ses arayüzü testte taklit edilir.
+- `qa/one-tap.mjs` dört modun kapsamını, hızlı çift dokunmayı, sorudan çıkmayı, konumu, yenileme sonrası yön tercihini ve çalışma başlamadan önceki kayıtları karşılaştırır.
+- Birim testleri kaynak dosyaları Git nesne kimliğiyle karşılaştırır. Tarayıcı testleri eski kayıtların taşınmasını, eşzamanlı güncellemeyi, çevrimdışı yeniden açmayı ve kişisel verileri ayrı profillerde sınar.
+- Gerçek telefon veya tablette fiziksel ses, ekran okuyucu, klavye, dokunma hissi ve titreşim doğrulanmadı.
+
+## Önceki sürüm · 14 Aralık 2026
 
 [Doğrulanan sürüm c742140](https://github.com/farukrmc-tm/schatz-demo/commit/c742140dbc7f2daddb8d051e983510198b97d73d) · [GitHub Actions çıktısı](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49260720006)
 
