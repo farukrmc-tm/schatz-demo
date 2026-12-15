@@ -67,6 +67,7 @@ try {
     console.log('PASS WebKit',browser.version(),width,height,'A1, kart, kayıt ve liste');
     await context.close();
   }
+  // Reuse the small-phone touch and back-navigation checks against the deployed build.
   await oneTap(browser,base);
 } finally {
   await browser.close();

@@ -94,6 +94,11 @@ export async function oneTap(browser,url,record=false) {
     }
     assert.deepEqual(await stats(),before);
     await page.setViewportSize({width:320,height:568});
+    // Resizing a live page in WebKit preserves the viewport centre and can move
+    // the whole button above the screen. Start the small-phone case at its URL.
+    await page.goto('about:blank');
+    await go('set/a1/u1/1');
+    assert.equal(await page.evaluate(()=>scrollY),0);
     await page.evaluate(()=>{
       window.touchLog=[];
       for(const type of ['click','touchstart']) document.addEventListener(type,e=>{
@@ -127,6 +132,7 @@ export async function oneTap(browser,url,record=false) {
       await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));
       scrollTo(0,90);
     });
+    await page.waitForFunction(()=>scrollY===90);
     const box=await at('test').boundingBox();
     assert.ok(box.y>0 && box.y+box.height<500);
     await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
