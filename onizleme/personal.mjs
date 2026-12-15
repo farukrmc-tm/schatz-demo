@@ -87,7 +87,7 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
       ${button('close','İptal','','secondary wide')}`);
   }
   function settings(mode='cards') {
-    const tabs=select('mode-setting','Bölüm',{cards:'Kartlar',test:'Test',match:'İkili eşleştirme',race:'Kelime yarışı',general:'Genel ve akıllı tekrar'},mode);
+    const tabs=ctx.view!=='set'?'':select('mode-setting','Bölüm',{cards:'Kartlar',test:'Test',match:'İkili eşleştirme',race:'Kelime yarışı',general:'Genel ve akıllı tekrar'},mode);
     if(mode!=='general') {
       const p=ctx.plans[mode],n=p.choices.length;
       const field=(key,label,values,current)=>Object.keys(values).length<2?'':select('pref-'+key,label,values,String(current)).replace('<select ',`<select data-pref="${key}" `);
@@ -101,11 +101,16 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
         `<p class="hint">${p.reason||p.description}</p><p class="hint">Değişiklikler otomatik kaydedilir.</p>`);
     }
     const s=ctx.stats;
+    const skins={klasik:'Klasik',uzay:'Uzay'};
+    const active=document.documentElement.dataset.skin;
+    const preferred=get('schatz:preview:theme:skin')||'klasik';
     show('Ayarlar',tabs+`<div id="general-settings"><p class="dialog-desc">${ctx.course.label} · Akıllı tekrar</p>
       ${text('goal-setting','Günlük hedef · 1–40 kelime',s.goal,'number')}
       ${text('new-setting','Günlük yeni kelime sınırı · 0–40',s.limit,'number')}
       ${select('direction','Yeni kartlar', {de:'Almanca → Türkçe',tr:'Türkçe → Almanca',article:'Artikel',plural:'Çoğul'},s.direction)}
       <p class="hint">Önce süresi gelen kartlar gösterilir. Bu seçim yeni kartlara uygulanır.</p>
+      ${select('skin','Varsayılan görünüm',skins,preferred)}
+      ${preferred!==active?`<p class="hint" id="preview-skin">Şu anda ${skins[active]} görünümünü deniyorsun.</p>`:''}
       ${select('style','Tema',{light:'Açık',dark:'Koyu',system:'Sistem'},get('schatz:preview:theme')||'light')}
       ${'vibrate' in navigator?check('haptic','Puan verirken hafif titreşim',s.vibrate):''}
       </div>
@@ -113,7 +118,8 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
         <p>Schatz · Özgün arayüz ve çizimler</p>
         <a class="link" href="vendor/ts-fsrs.LICENSE.txt" target="_blank" rel="noopener">ts-fsrs 5.4.2 · MIT</a><br>
         <a class="link" href="vendor/studydeck.LICENSE.txt" target="_blank" rel="noopener">StudyDeck · MIT</a><br>
-        <a class="link" href="assets/OFL.txt" target="_blank" rel="noopener">DM Sans · SIL OFL 1.1</a>
+        <a class="link" href="assets/OFL.txt" target="_blank" rel="noopener">DM Sans · SIL OFL 1.1</a><br>
+        <a class="link" href="assets/Grandstander.OFL.txt" target="_blank" rel="noopener">Grandstander · SIL OFL 1.1</a>
       </details>`);
   }
   function collection(id,word,back) {

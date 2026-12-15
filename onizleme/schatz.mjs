@@ -7,7 +7,7 @@ import {exercises} from './vocab.mjs';
 import {icon} from './icons.mjs';
 import {
   modes, shell, home, emptyLevel, topicList, topicPage, setPage, library,
-  results, filters, filtered, detail, saveButton, progressPage, dialogShell
+  results, filters, detail, saveButton, progressPage, dialogShell
 } from './ui.mjs';
 import {Practice} from './practice.mjs';
 import {Classic, savedMatch} from './classic.mjs';
@@ -111,22 +111,48 @@ function setPreference(mode,field,value) {
   prefs[mode][field]=value;
   put(prefKey,JSON.stringify(prefs));
 }
-function plans() {
-  const list=ctx.view==='words'?currentPool():null;
-  return Object.fromEntries(Object.keys(modes).map(id=>[id,plan(ctx,id,prefs,list)]));
+// All free practice, including corrections and resumed pairs, belongs to this set.
+function prepareSet() {
+  const {course,stats,topic,setIndex}=ctx;
+  const words=topic.sets[setIndex];
+  ctx.plans=Object.fromEntries(Object.keys(modes).map(id=>[id,plan(ctx,id,prefs)]));
+  ctx.extras=Object.entries(drills).map(([id,name])=>({id,name,count:exercises(words,id).length}));
+  const mistakes=new Set(stats.corrections);
+  ctx.errors=words.filter(w=>w.tr && mistakes.has(w.id));
+  const saved=savedMatch(course,stats);
+  ctx.resume=saved && saved.scope===ctx.plans.match.scope && saved.ids.every(id=>words.includes(course.byId.get(id)))?saved:null;
 }
 function render() {
-  ctx.plans=plans();
+  if(ctx.view==='set') prepareSet();
   scheduleRefresh();
-  ctx.resume=savedMatch(ctx.course,ctx.stats);
   const pages={missing:()=>`<p>Bu içerik bulunamadı.</p><a class="link" href="#study/${ctx.course.id}">Çalışmaya dön</a>`,study:home,topic:topicPage,set:setPage,words:library,progress:progressPage};
   const content=ctx.course.words.length || (ctx.view==='words' && ctx.course.all.length)?pages[ctx.view](ctx):emptyLevel(ctx.view,ctx.course);
   app.innerHTML=shell(ctx,(store?'':'<p role="alert" class="warn">Cihazda kayıt açılamadı. Değişiklikler kaydedilemez.</p>')+content+
     (!ctx.course.words.length && ctx.course.all.length && ctx.view==='study'?`<a class="link" href="#words/${ctx.course.id}/archived">Arşivdekileri gör</a>`:''));
   document.title=`${ctx.course.label} · Schatz`;
   document.querySelector('meta[name="theme-color"]').content=
-    document.documentElement.dataset.theme==='dark'?'#121524':'#f8f9fd';
+    getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 }
+history.scrollRestoration='manual';
+function follow(event) {
+  const link=event.target.closest('a[href^="#"]');
+  if(!link || practice || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target=link.hash;
+  if(link.matches('.back') && history.state?.parent===target) {
+    event.preventDefault();
+    history.back();
+  } else if(link.matches('.set-nav a')) {
+    event.preventDefault();
+    history.replaceState({parent:history.state?.parent},'',target);
+    route();
+  } else if(link.matches('.topic,.set-row,.unit-nav .link')) {
+    event.preventDefault();
+    history.replaceState({...history.state,top:window.scrollY,expanded:ctx.allTopics},'');
+    history.pushState({parent:location.hash},'',target);
+    route();
+  }
+}
+document.addEventListener('click',follow);
 function route() {
   hideNotice();
   practice?.stop();
@@ -147,24 +173,18 @@ function route() {
   if ((view==='set' && !topic?.sets[setIndex]) || (view==='topic' && !topic)) view='missing';
   const filter=page==='saved'?'saved':Object.hasOwn(filters,param)?param:'all';
   const category=page==='category'?level:position;
-  const allTopics=ctx.allTopics && ctx.course?.id===id;
-  Object.assign(ctx,{view,course,stats,allTopics,topic,setIndex,filter,visible:40,query:'',filterOpen:false,collection:'',levelTag:'',groupTag:'',
+  const allTopics=history.state?.expanded ?? (ctx.allTopics && ctx.course?.id===id);
+  Object.assign(ctx,{view,course,stats,allTopics,topic,setIndex,moreOpen:false,filter,visible:40,query:'',filterOpen:false,collection:'',levelTag:'',groupTag:'',
     category:course.byTopic.has(category)?category:''});
   put('schatz:preview:course',id);
   if (!location.hash) history.replaceState(null,'',`#study/${id}`);
   render();
-  window.scrollTo(0,0);
+  window.scrollTo(0,history.state?.top||0);
 }
 
-function currentPool() {
-  if (ctx.view==='set') return ctx.topic.sets[ctx.setIndex];
-  if (ctx.view==='topic') return ctx.topic.words;
-  if (ctx.view==='words') return filtered(ctx);
-  return ctx.course.words;
-}
 function choose(mode,event) {
-  if (practice || !Object.hasOwn(modes,mode)) return;
-  const selected=plan(ctx,mode,prefs,currentPool());
+  if (ctx.view!=='set' || practice || !Object.hasOwn(modes,mode)) return;
+  const selected=ctx.plans[mode];
   if (selected.reason) return notify(selected.reason);
   const options=round(selected);
   launchTap={timeStamp:event.timeStamp,clientX:event.clientX,clientY:event.clientY};
@@ -187,10 +207,7 @@ function launch(options) {
   hideNotice();
   savedTop=window.scrollY;
   closeDialog();
-  if(options.scope) {
-    history.scrollRestoration='manual';
-    if(!history.state?.schatzRound) history.pushState({schatzRound:true},'');
-  }
+  if(options.scope && !history.state?.schatzRound) history.pushState({schatzRound:true},'');
   window.scrollTo(0,0);
   const Session=options.Session || (options.classic?Classic:Practice);
   practice=new Session({
@@ -216,21 +233,16 @@ async function daily() {
   finally {locking=false;}
 }
 
-function exerciseMenu() {
-  const pool=currentPool(), hasMeaning=pool.some(w=>w.tr);
-  const available=ctx.view==='words'?plans():null;
-  const errors=(ctx.stats.corrections||[]).map(id=>ctx.course.byId.get(id)).filter(w=>w?.tr);
-  showDialog(dialogShell('Serbest alıştırma',`
-    <p class="dialog-desc">${pool.length} kelime · Tekrar tarihlerin değişmez.</p>
-    ${errors.length?`<button class="link" data-a="corrections">Hatalarımı çalış (${errors.length})</button>`:''}
-    ${ctx.view==='words' && hasMeaning?`<div class="goal-options">${Object.entries(modes).map(([id,[name]])=>
-      `<button data-a="setup" data-id="${id}" ${available[id].reason?'disabled':''}>${name}<small>${available[id].reason}</small></button>`).join('')}</div>`:''}
-    <div class="goal-options">${Object.entries(drills).map(([id,name])=>{
-      const count=exercises(pool,id).length;
-      return `<button data-a="drill" data-id="${id}" ${count?'':'disabled'}>${name}<small>${count?count+' uygun':'Bilgi eksik'}</small></button>`;
-    }).join('')}</div>
-    <p class="dialog-desc">Yazma için anlam, boşluk doldurma için hedefi bir kez geçen örnek cümle gerekir. Artikel ve çoğul yalnızca kayıtlıysa sorulur.</p>
-    <button class="link" data-a="manage">Kelimeleri düzenle</button>`));
+function extraPractice(action,id) {
+  if(ctx.view!=='set') return;
+  const scope=ctx.plans.cards.scope;
+  if(action==='corrections' && ctx.errors.length)
+    return launch({scope,originalMode:'cards',name:'Hatalarım',source:ctx.errors});
+  if(action==='drill' && ctx.extras.some(extra=>extra.id===id && extra.count))
+    return launch({scope,Session:Drill,source:ctx.topic.sets[ctx.setIndex],kind:id});
+  const resume=ctx.resume;
+  if(action==='resume' && resume)
+    launch({classic:true,originalMode:'match',name:resume.name,scope,source:resume.ids.map(key=>ctx.course.byId.get(key)),resume});
 }
 function refreshWords() {
   const container=document.querySelector('#results');
@@ -252,7 +264,7 @@ function bookmark(id) {
 function updateFilter() {
   ctx.visible=40;
   const url=`#words/${ctx.course.id}/${ctx.filter}${ctx.category?'/'+ctx.category:''}`;
-  history.replaceState(null,'',url);
+  history.replaceState(history.state,'',url);
   render();
 }
 function click(event) {
@@ -260,7 +272,7 @@ function click(event) {
   if (returning) return;
   if (launchTap && event.detail && event.timeStamp-launchTap.timeStamp<350 &&
       Math.hypot(event.clientX-launchTap.clientX,event.clientY-launchTap.clientY)<32) return;
-  if (!el || el.disabled || locking || practice?.busy) return;
+  if (!el || el.tagName==='SUMMARY' || el.disabled || locking || practice?.busy) return;
   const {a,id}=el.dataset;
   if (a==='save') return bookmark(id);
   if (practice) return practice.act(a,id);
@@ -276,9 +288,10 @@ function click(event) {
       document.querySelector('#topics').innerHTML=topicList(ctx,ctx.allTopics);
       document.querySelector('[data-a="all-topics"]').focus({preventScroll:true});
       break;
+    case 'general':return manage('settings','general');
     case 'goal':
       showDialog(dialogShell('Günlük hedef',`<p class="dialog-desc">Her gün kaç farklı kelime çalışmak istersin?</p>
-        <div class="goal-options">${[5,10,15,20,30,40].map(n=>`<button data-a="set-goal" data-id="${n}" aria-pressed="${n===stats.goal}">${n} kelime</button>`).join('')}</div>`));break;
+        <div class="goal-options">${[5,10,15,20,30,40].map(n=>`<button data-a="set-goal" data-id="${n}" aria-pressed="${n===stats.goal}">${n} kelime</button>`).join('')}</div><button class="link" data-a="general">Akıllı tekrar ve tema</button>`));break;
     case 'set-goal':stats.goal=Number(id);save();closeDialog();render();break;
     case 'progress':location.hash='#progress/'+course.id;break;
     case 'daily':return daily();
@@ -287,17 +300,8 @@ function click(event) {
       if(ctx.view==='words') render();
       else location.hash='#words/'+course.id;
       break;
-    case 'exercises':return exerciseMenu();
-    case 'corrections':return launch({originalMode:'cards',name:'Hatalarım',source:stats.corrections.map(k=>course.byId.get(k)).filter(w=>w?.tr)});
-    case 'drill':return launch({Session:Drill,source:currentPool(),kind:id});
-    case 'setup':choose(id,event);break;
-    case 'resume': {
-      const resume=savedMatch(course,stats);
-      if (resume) launch({classic:true,originalMode:'match',name:resume.name,scope:resume.scope,
-        source:resume.ids.map(id=>course.byId.get(id)),resume});
-      break;
-    }
-    case 'practice-list':choose('cards',event);break;
+    case 'drill':case 'corrections':case 'resume':return extraPractice(a,id);
+    case 'setup':return choose(id,event);
     case 'toggle-filters':
       ctx.filterOpen=!ctx.filterOpen;
       document.getElementById('filter-panel').hidden=!ctx.filterOpen;
@@ -312,6 +316,15 @@ function click(event) {
   }
 }
 function change({target}) {
+  if(target.id==='skin') {
+    document.documentElement.dataset.skin=target.value;
+    put('schatz:preview:theme:skin',target.value);
+    document.getElementById('preview-skin')?.remove();
+    const url=new URL(location.href);
+    url.searchParams.delete('stil');
+    history.replaceState(history.state,'',url);
+    return render();
+  }
   if(target.id==='mode-setting') return manage('settings',target.value);
   if(target.dataset.pref) {
     const mode=document.getElementById('mode-setting').value;
@@ -359,6 +372,9 @@ function keydown(e) {
   }
 }
 
+document.addEventListener('toggle',event=>{
+  if(event.target.matches('.extras') && event.target.isConnected) ctx.moreOpen=event.target.open;
+},true);
 document.addEventListener('click',click);
 document.addEventListener('change',change);
 document.addEventListener('keydown',keydown);

@@ -49,7 +49,7 @@ export class Daily {
       <div class="card-tools"><span>${course.label} · ${skillLabels[skill]}</span>${saveButton(id,stats)}</div>
       <section class="panel recall">
         <span class="eyebrow">${{de:'Türkçesi ne?',tr:'Almancası ne?',article:'Artikeli ne?',plural:'Çoğulu ne?'}[skill]}</span>
-        <h2 lang="${lang}" tabindex="-1">${esc(front)}</h2>
+        <h2 lang="${lang}" tabindex="-1"><span>${esc(front)}</span></h2>
         ${w.grammar && skill==='de'?`<small>${esc(w.grammar)}</small>`:''}
         ${this.flipped?answer:''}
       </section>
