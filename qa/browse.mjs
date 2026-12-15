@@ -1,3 +1,4 @@
+import {screens} from './screens.mjs';
 import {navigation} from './navigation.mjs';
 import {layout} from './layout.mjs';
 import {oneTap} from './one-tap.mjs';
@@ -56,6 +57,7 @@ try {
   await navigation(browser,url,true);
   const illustrated=url+'?stil=uzay';
   await layout(browser,illustrated);
+  await screens(browser,illustrated);
   await oneTap(browser,illustrated,true);
   await oneTap(browser,url);
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
