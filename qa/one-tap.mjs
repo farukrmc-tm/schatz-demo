@@ -106,8 +106,15 @@ export async function oneTap(browser,url,record=false) {
       await at('test').waitFor();
     }
     assert.deepEqual(await stats(),before);
-    await page.evaluate(()=>scrollTo(0,90));
-    await at('test').tap();
+    // Tap the visible button at the current offset, without locator auto-scrolling.
+    await page.evaluate(async()=>{
+      await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));
+      scrollTo(0,90);
+    });
+    const box=await at('test').boundingBox();
+    assert.ok(box.y>0 && box.y+box.height<500);
+    await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+    await page.locator('.options').waitFor();
     await quit();
     assert.equal(await page.evaluate(()=>scrollY),90);
     await page.locator('[data-a="settings"]').tap();

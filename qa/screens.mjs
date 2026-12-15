@@ -23,6 +23,10 @@ export async function screens(browser,base) {
       });
       await page.screenshot({path:'qa-results/screens/'+view+'-'+width+'.png',animations:'disabled'});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),view+' '+width);
+      if(await page.locator('.switcher').count()){
+        const tab=await page.locator('.switcher a').last().boundingBox();
+        assert.ok(tab.height<55,'Wrapped level label: '+view+' '+width);
+      }
     };
     try {
       await go('study/a1');

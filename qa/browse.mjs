@@ -1,3 +1,4 @@
+import {articles} from './articles.mjs';
 import {screens} from './screens.mjs';
 import {navigation} from './navigation.mjs';
 import {layout} from './layout.mjs';
@@ -54,6 +55,7 @@ const count=()=>page.evaluate(async()=>{
 try {
   console.log(browser.version());
   await screens(browser,url);
+  await articles(browser,url);
   await layout(browser,url);
   await navigation(browser,url,true);
   await oneTap(browser,url,true);
