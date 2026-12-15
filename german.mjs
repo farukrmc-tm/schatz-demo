@@ -2,7 +2,7 @@
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const articles=new Set(['der','die','das']);
 const leading=/^(der|die|das)(\s+)(.+)$/iu;
-const head=/^(?:[\p{Lu}][\p{L}\p{M}\d()-]*)(?:\s+\p{Lu}[\p{L}\p{M}-]*)*$/u;
+const head=/^(?:[\p{Lu}][\p{L}\p{M}\p{N}()…-]*)(?:\s+\p{Lu}[\p{L}\p{M}-]*)*$/u;
 const annotated=/^(?:[-–¨\p{L}]+(?:\/[-–¨\p{L}]+)?|die \p{Lu}[\p{L}-]*)$/u;
 
 export function termText(word) {
@@ -22,11 +22,12 @@ function segment(raw,explicit,nominal) {
   const [,prefix,space,rest]=match;
   const core=rest.split(/\s+\(/u,1)[0];
   const [name,plural,...other]=core.split(/,\s*/u);
-  const single=head.test(name);
-  const phrase=nominal && /^[\p{L}\p{M}…/-]+(?:\s+[\p{L}\p{M}-]+)*$/u.test(name) && /\p{Lu}/u.test(name);
-  if(!explicit && (!single && !phrase || other.length || (plural!==undefined && !annotated.test(plural)))) return esc(raw);
+  const single=head.test(name) || /^\p{Lu}[\p{L}\p{M}-]*(?:\s+\p{Ll}[\p{L}\p{M}-]+)?$/u.test(name) && /\(Pl\.\)$/u.test(rest);
+  const phrase=nominal && /^[\p{L}\p{M}\p{N}…/+ -]+$/u.test(name) && /\p{Lu}/u.test(name);
+  if(!explicit && (!single && !phrase || (!nominal && (other.length || plural!==undefined && !annotated.test(plural))))) return esc(raw);
   const tail=rest.slice(name.length);
-  return article(prefix)+space+esc(name)+(tail?`<span class="notation">${esc(tail)}</span>`:'');
+  const inflection=plural && !other.length && annotated.test(plural);
+  return article(prefix)+space+esc(name)+(tail?`<span class="notation${inflection?' plural':''}">${esc(tail)}</span>`:'');
 }
 
 export function articleText(word) {
@@ -36,7 +37,7 @@ export function articleText(word) {
   if(!nominal && /^(Fiil|Verb|Satz|Cümle|Pronomen|Zamir|Kalıp)\b/iu.test(w.grammar||'') && !w.grammar.includes('/')) return esc(text);
   // Group alternatives only at top level, so a note in parentheses stays plain.
   let result='',start=0,depth=0;
-  for(const m of text.matchAll(/[()]|\s+(?:=|\/)\s+/gu)) {
+  for(const m of text.matchAll(/[()]|\s+(?:=|\/|→)\s+/gu)) {
     if(m[0]==='(') depth++;
     else if(m[0]===')') depth=Math.max(0,depth-1);
     else if(!depth) {
@@ -56,5 +57,5 @@ export function notes(w,{plural=true}={}) {
     w.present,w.past,w.perfect,w.prefix].filter(Boolean);
   return `${parts.length?`<small>${parts.map(esc).join(' · ')}</small>`:''}
     ${w.exampleDe?`<p lang="de">${esc(w.exampleDe)}</p>`:''}
-    ${[w.exampleTr,w.note].filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('')}`;
+    ${[w.exampleTr,w.note].filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('')}`.trim();
 }

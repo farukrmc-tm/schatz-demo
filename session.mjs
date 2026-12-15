@@ -167,7 +167,7 @@ export class Drill {
       `<p>${at}. karakterde “${esc(received)}” yerine “${esc(expected)}” bekleniyor.</p>`:'';
     this.host.querySelector('#task').innerHTML=`<section class="feedback" role="status">
       ${!correct && text?`<p class="attempt">Yanıtın · <b lang="de">${esc(text)}</b></p>`:''}
-      <strong>${icon(correct?'check':'close',18)} ${correct?this.assisted?'İpucuyla doğru':'Doğru':'Doğru cevap'} · <span lang="de">${this.kind==='article'?article(q.answer):this.kind==='write'&&q.w.term===q.answer?articleText(q.w):esc(q.answer)}</span></strong>${diff}
+      <strong>${icon(correct?'check':'close',18)} ${correct?this.assisted?'İpucuyla doğru':'Doğru':'Doğru cevap'} · <span lang="de">${this.kind==='article'?article(q.answer):q.w.term===q.answer?articleText(q.w):esc(q.answer)}</span></strong>${diff}
       ${q.w.exampleDe?`<p lang="de" class="context">${esc(q.w.exampleDe)}</p>`:''}
       ${this.kind!=='write' && q.w.tr?`<p>${esc(q.w.tr)}</p>`:''}</section>
       <button class="primary wide" data-a="next">${this.index+1===this.items.length?'Bitir':this.items[this.index+1].retry?'Tekrar dene':'Sonraki soru'}</button>`;

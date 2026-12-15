@@ -1,6 +1,8 @@
 import {pronunciation} from './german.mjs';
 
 // No audio on navigation, grading or reveal. Never use an online synthesis voice.
+// Ask the platform to populate its asynchronously loaded voice list before a tap.
+try {globalThis.speechSynthesis?.getVoices();} catch { /* Optional system setting. */ }
 let current;
 export function stopSpeaking() {
   if(!current) return;
@@ -15,7 +17,9 @@ export function pronounce(word,button,notify) {
   const engine=globalThis.speechSynthesis;
   const Say=globalThis.SpeechSynthesisUtterance;
   if(!engine || !Say) return notify('Tarayıcın sesli telaffuzu desteklemiyor.');
-  const voices=engine.getVoices().filter(v=>v.localService && /^de([-_]|$)/i.test(v.lang));
+  let voices;
+  try {voices=engine.getVoices().filter(v=>v.localService && /^de([-_]|$)/i.test(v.lang));}
+  catch {return notify(unavailable);}
   const voice=voices.find(v=>/^de[-_]DE$/i.test(v.lang))||voices[0];
   if(!voice) return notify(unavailable);
   const utterance=new Say(pronunciation(word));

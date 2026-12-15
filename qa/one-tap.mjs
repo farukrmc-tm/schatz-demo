@@ -24,9 +24,9 @@ export async function oneTap(browser,url,record=false) {
     db.close();
     return stats;
   });
-  const words=()=>page.locator('.word-row>button:first-child').evaluateAll(rows=>rows.map(r=>[r.querySelector('strong').textContent,r.querySelector('span').textContent]));
+  const words=()=>page.locator('.word-row>button:first-child').evaluateAll(rows=>rows.map(r=>[r.querySelector('strong').textContent,r.querySelector(':scope > span').textContent]));
   const checkTest=async (rows,reverse=false)=>{
-    const answers=await page.locator('.options button span').allTextContents();
+    const answers=await page.locator('.options button > span[lang]').allTextContents();
     assert.equal(new Set(answers).size,4);
     assert.ok(answers.every(a=>rows.some(r=>r[reverse?0:1]===a)));
     const prompt=await page.locator('.prompt strong').textContent();
@@ -69,7 +69,7 @@ export async function oneTap(browser,url,record=false) {
         assert.equal(await page.locator('.pair-column').count(),2);
         for(const t of await page.locator('.tile').allTextContents()) assert.ok(first.flat().includes(t));
       }
-      if(id==='race') for(const t of await page.locator('.options button span').allTextContents()) assert.ok(first.flat().includes(t));
+      if(id==='race') for(const t of await page.locator('.options button > span[lang]').allTextContents()) assert.ok(first.flat().includes(t));
       if(record) {
         await page.waitForTimeout(id==='race'?2500:1500);
         await page.screenshot({path:'qa-results/round-'+id+'.png'});

@@ -22,6 +22,10 @@ export class Practice {
     this.deck = buildDeck(this.source, missed, this.shuffle && !missed);
     if (this.mode==='match') {
       this.board = makeBoard(this.deck);
+      // Preserve each randomised column and keep the DOM and keyboard order aligned.
+      const terms=this.board.tiles.filter(t=>t.role==='term');
+      const defs=this.board.tiles.filter(t=>t.role==='def');
+      this.board.tiles=terms.flatMap((t,i)=>[t,defs[i]]);
       this.deck = this.board.picked;
     }
     if (this.mode==='test' || this.mode==='race') {
@@ -79,7 +83,7 @@ export class Practice {
       `<button data-a="grade" data-id="${i+1}" class="grade-${i+1}">${label}</button>`).join('')}</div></div>`:this.reveal()}`;
   }
   optionText(value) {
-    return this.reverse?articleText(value):esc(value);
+    return this.reverse?articleText(this.choices.find(w=>w.term===value) || value):esc(value);
   }
   quiz() {
     const race=this.mode==='race', q=this.question;
