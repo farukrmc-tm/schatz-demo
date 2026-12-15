@@ -7,12 +7,15 @@ export async function layout(browser,url,capture=true) {
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const screens=[ [375,812],[390,844],[430,932],[768,1024],[820,1048],[1024,768] ];
+  const space=url.includes('stil=uzay');
   const shot=async(name,width)=>{
     await page.evaluate(async()=>{
       await document.fonts.ready;
       await Promise.all([...document.images].map(i=>i.decode()));
     });
-    if(capture) await page.screenshot({path:`qa-results/${name}-${width}.png`,animations:'disabled'});
+    if(space) assert.ok(await page.evaluate(()=>document.fonts.check('700 24px Grandstander','Ärger / Çalış') &&
+        getComputedStyle(document.body).fontFamily.startsWith('Grandstander')));
+    if(capture) await page.screenshot({path:`qa-results/${space?'space-':''}${name}-${width}.png`,animations:'disabled'});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' '+width);
   };
   try {
@@ -69,9 +72,27 @@ export async function layout(browser,url,capture=true) {
       assert.equal(await page.locator('.started .track').getAttribute('aria-valuenow'),'60');
       assert.equal(await page.locator('.unit-title .track').getAttribute('aria-valuenow'),'18');
       await shot('states',390);
+      await page.setViewportSize({width:820,height:1048});
+      await shot('states',820);
       await page.locator('[data-a="theme"]').tap();
       await page.setViewportSize({width:820,height:1048});
       await shot('dark',820);
+      await page.goto(url+'#study/a1');
+      await page.locator('.hero').waitFor();
+      await shot('dark-home',820);
+      await page.locator('[data-a="theme"]').tap();
+      await page.setViewportSize({width:390,height:844});
+      await page.locator('[data-a="goal"]').tap();
+      await page.locator('[data-a="general"]').tap();
+      await page.selectOption('#skin',space?'klasik':'uzay');
+      await page.reload();
+      await page.locator('.hero').waitFor();
+      assert.equal(await page.locator('html').getAttribute('data-skin'),space?'klasik':'uzay');
+      assert.equal(await page.locator('.set-row').count(),0);
+      await page.goto(url+'#topic/a1/u1');
+      await page.locator('.set-row.complete').waitFor();
+      assert.equal(await page.locator('.started .track').getAttribute('aria-valuenow'),'60');
+      console.log('PASS layout, theme reload, learned counts and progress preserved',space?'space':'classic');
     }
     assert.deepEqual(errors,[]);
   } finally {await ctx.close();}

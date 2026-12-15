@@ -54,7 +54,10 @@ try {
   console.log(browser.version());
   await layout(browser,url);
   await navigation(browser,url,true);
-  await oneTap(browser,url,true);
+  const illustrated=url+'?stil=uzay';
+  await layout(browser,illustrated);
+  await oneTap(browser,illustrated,true);
+  await oneTap(browser,url);
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   await open(ctx);
   const cold=[];

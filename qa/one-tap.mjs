@@ -33,10 +33,14 @@ export async function oneTap(browser,url,record=false) {
     assert.ok(rows.some(r=>r[reverse?1:0]===prompt));
   };
   try {
-    await go('set/a1/u1/1');
-    const before=await stats(),first=await words();
     let cdp;
     if(record) {
+      await page.goto(url+'#study/a1');
+      await page.locator('.topics').waitFor();
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        await Promise.all([...document.images].map(i=>i.decode()));
+      });
       mkdirSync('qa-results/frames',{recursive:true});
       cdp=await ctx.newCDPSession(page);
       cdp.on('Page.screencastFrame',async({data,metadata,sessionId})=>{
@@ -44,8 +48,15 @@ export async function oneTap(browser,url,record=false) {
         await cdp.send('Page.screencastFrameAck',{sessionId}).catch(()=>{});
       });
       await cdp.send('Page.startScreencast',{format:'jpeg',quality:96});
-      await page.waitForTimeout(900);
-    }
+      await page.waitForTimeout(1400);
+      await page.locator('.topic').first().tap();
+      await page.locator('.sets').waitFor();
+      await page.waitForTimeout(1400);
+      await page.locator('.set-row').first().tap();
+      await at('cards').waitFor();
+      await page.waitForTimeout(1200);
+    } else await go('set/a1/u1/1');
+    const before=await stats(),first=await words();
     for(const [id,target] of Object.entries({cards:'.flash-card',test:'.options',match:'.pair-board',race:'.field'})) {
       await at(id).tap();
       await page.locator(target).waitFor();
@@ -58,12 +69,28 @@ export async function oneTap(browser,url,record=false) {
         for(const t of await page.locator('.tile').allTextContents()) assert.ok(first.flat().includes(t));
       }
       if(id==='race') for(const t of await page.locator('.options button span').allTextContents()) assert.ok(first.flat().includes(t));
-      if(record) await page.waitForTimeout(id==='race'?2500:1550);
+      if(record) {
+        await page.waitForTimeout(id==='race'?2500:1500);
+        await page.screenshot({path:'qa-results/space-'+id+'.png'});
+        if(id==='cards') {
+          await page.locator('.flash-card').tap();
+          await page.waitForTimeout(1050);
+        }
+      }
       await quit();
       assert.deepEqual(await words(),first);
       if(record) await page.waitForTimeout(850);
     }
-    if(record) await cdp.send('Page.stopScreencast');
+    if(record) {
+      await page.locator('.back').first().tap();
+      await page.locator('.sets').waitFor();
+      await page.waitForTimeout(900);
+      await page.locator('.back').first().tap();
+      await page.locator('.topics').waitFor();
+      await page.waitForTimeout(850);
+      await cdp.send('Page.stopScreencast');
+      await go('set/a1/u1/1');
+    }
     assert.deepEqual(await stats(),before);
     await page.setViewportSize({width:320,height:568});
     for(const [id,target] of Object.entries({cards:'.flash-card',test:'.options',match:'.pair-board',race:'.options'})) {

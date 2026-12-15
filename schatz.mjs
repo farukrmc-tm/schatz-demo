@@ -131,7 +131,7 @@ function render() {
     (!ctx.course.words.length && ctx.course.all.length && ctx.view==='study'?`<a class="link" href="#words/${ctx.course.id}/archived">Arşivdekileri gör</a>`:''));
   document.title=`${ctx.course.label} · Schatz`;
   document.querySelector('meta[name="theme-color"]').content=
-    document.documentElement.dataset.theme==='dark'?'#121524':'#f8f9fd';
+    getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 }
 history.scrollRestoration='manual';
 function follow(event) {
@@ -141,7 +141,11 @@ function follow(event) {
   if(link.matches('.back') && history.state?.parent===target) {
     event.preventDefault();
     history.back();
-  } else if(link.matches('.topic,.set-row')) {
+  } else if(link.matches('.set-nav a')) {
+    event.preventDefault();
+    history.replaceState({parent:history.state?.parent},'',target);
+    route();
+  } else if(link.matches('.topic,.set-row,.unit-nav .link')) {
     event.preventDefault();
     history.replaceState({...history.state,top:window.scrollY,expanded:ctx.allTopics},'');
     history.pushState({parent:location.hash},'',target);
@@ -260,7 +264,7 @@ function bookmark(id) {
 function updateFilter() {
   ctx.visible=40;
   const url=`#words/${ctx.course.id}/${ctx.filter}${ctx.category?'/'+ctx.category:''}`;
-  history.replaceState(null,'',url);
+  history.replaceState(history.state,'',url);
   render();
 }
 function click(event) {
@@ -312,6 +316,14 @@ function click(event) {
   }
 }
 function change({target}) {
+  if(target.id==='skin') {
+    document.documentElement.dataset.skin=target.value;
+    put('schatz:theme:skin',target.value);
+    const url=new URL(location.href);
+    url.searchParams.delete('stil');
+    history.replaceState(history.state,'',url);
+    return render();
+  }
   if(target.id==='mode-setting') return manage('settings',target.value);
   if(target.dataset.pref) {
     const mode=document.getElementById('mode-setting').value;

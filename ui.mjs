@@ -38,10 +38,11 @@ function nav(active,id) {
 
 export function shell({course,stats,view}, content) {
   const current = ['progress','words'].includes(view) ? view : 'study';
+  const space=document.documentElement.dataset.skin==='uzay';
   const dark = document.documentElement.dataset.theme === 'dark';
   const days = streak(stats);
   return `<header class="site"><div class="wrap site-row">
-    <a class="brand" href="#study/${course.id}"><img width="41" height="41" alt="" src="assets/mark.svg">Schatz</a>
+    <a class="brand" href="#study/${course.id}"><img width="41" height="41" alt="" src="${space?'assets/pilot.svg':'assets/mark.svg'}">Schatz</a>
     ${nav(current,course.id)}
     <div class="tools">
       <a href="#progress/${course.id}" class="flame" aria-label="${days} günlük seri">${icon('flame',21)}${days}</a>
@@ -128,7 +129,7 @@ export function home(ctx) {
         <p>${pending?pending.items.length+' kart kaldı':daily.length?subtitle:edit?'Bu çalışma için eksik alanları ekle.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'Bugünkü sınıra ulaştın.'}</p>
         <button class="primary" data-a="${pending||daily.length?'daily':edit?'manage':'progress'}">${action} ${icon('right',19)}</button>
       </div>
-      <img class="hero-art" src="assets/cards.svg" width="344" height="242" alt="">
+      <img class="hero-art" src="${document.documentElement.dataset.skin==='uzay'?'assets/reader.svg':'assets/cards.svg'}" width="344" height="242" alt="">
     </section>${goalPanel(stats,today,now)}
   </div>
   <div id="topics">${topicList(ctx,ctx.allTopics)}</div>`;

@@ -25,7 +25,7 @@ function collect(filename) {
 }
 const entry=collect('schatz.mjs');
 const html=media(source('index.html').replace(/  <link rel="(?:manifest|preload)"[^\n]+\n/g,''))
-  .replace('<link rel="stylesheet" href="schatz.css">',()=>'<style>'+media(source('schatz.css'))+'</style>')
+  .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g,(_,path)=>'<style>'+media(source(path))+'</style>')
   .replace('<script type="module" src="schatz.mjs"></script>',()=>
     '<script type="importmap">'+JSON.stringify({imports})+'</script>\n'+
     '<script type="application/json" id="catalog">'+source('data.json').replace(/</g,'\\u003c')+'</script>\n'+

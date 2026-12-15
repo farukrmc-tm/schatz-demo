@@ -106,6 +106,7 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
       ${text('new-setting','Günlük yeni kelime sınırı · 0–40',s.limit,'number')}
       ${select('direction','Yeni kartlar', {de:'Almanca → Türkçe',tr:'Türkçe → Almanca',article:'Artikel',plural:'Çoğul'},s.direction)}
       <p class="hint">Önce süresi gelen kartlar gösterilir. Bu seçim yeni kartlara uygulanır.</p>
+      ${select('skin','Görünüm',{klasik:'Klasik',uzay:'Uzay'},document.documentElement.dataset.skin)}
       ${select('style','Tema',{light:'Açık',dark:'Koyu',system:'Sistem'},get('schatz:theme')||'light')}
       ${'vibrate' in navigator?check('haptic','Puan verirken hafif titreşim',s.vibrate):''}
       </div>
@@ -113,7 +114,8 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
         <p>Schatz · Özgün arayüz ve çizimler</p>
         <a class="link" href="vendor/ts-fsrs.LICENSE.txt" target="_blank" rel="noopener">ts-fsrs 5.4.2 · MIT</a><br>
         <a class="link" href="vendor/studydeck.LICENSE.txt" target="_blank" rel="noopener">StudyDeck · MIT</a><br>
-        <a class="link" href="assets/OFL.txt" target="_blank" rel="noopener">DM Sans · SIL OFL 1.1</a>
+        <a class="link" href="assets/OFL.txt" target="_blank" rel="noopener">DM Sans · SIL OFL 1.1</a><br>
+        <a class="link" href="assets/Grandstander.OFL.txt" target="_blank" rel="noopener">Grandstander · SIL OFL 1.1</a>
       </details>`);
   }
   function collection(id,word,back) {
