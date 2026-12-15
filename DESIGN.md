@@ -10,7 +10,7 @@ Ana sayfada seviye, günlük sıra, hedef ve üniteler yer alır. Ünitede kelim
 - Setler telefonda iki, tablette üç, geniş ekranda en fazla dört sütun kullanır. Dar alanda tek sütuna geçer. Çubuk ve sayı, akıllı tekrar kayıtlarından aynı anda hesaplanır.
 - Çalışma sırasında genel gezinme gizlenir. Azaltılmış hareket tercihinde geçişler kapanır ve yarıştaki kelime sabit kalır. Doğruluk simge, kenarlık ve kısa metinle gösterilir.
 - `german.mjs` sözcüğün kayıtlı artikelini veya sözlük biçimindeki açık ön ekini sunar. Çoğul eki ikincil renktedir. Artikel soruları nötr başlar. Örnekler ve serbest metin olduğu gibi gösterilir.
-- Telaffuz kullanıcı dokununca yerel bir Almanca sesle çalışır. Alıştırmadan ayrılmak seslendirmeyi durdurur.
+- Kartlar Grandstander yazı tipi ve sarı çizgiyle gösterilir. Hareket azaltma tercihinde kart dönüşü kapatılır. Uygulama ses çalmaz.
 
 ## Önceki incelemeler
 

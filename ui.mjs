@@ -12,7 +12,6 @@ export const progress = (n,d) => `<span class="track" role="progressbar" aria-la
 export const iconButton = (a,name,label,other='') =>
   `<button type="button" class="icon-btn" data-a="${a}" aria-label="${esc(label)}" title="${esc(label)}" ${other}>${icon(name)}</button>`;
 export const back = (link, text) => `<a class="back" href="${link}">${icon('left',17)}${esc(text)}</a>`;
-export const speakButton = id=>iconButton('speak','voice','Almanca telaffuzu dinle',`data-id="${esc(id)}"`);
 
 export function saveButton(id, stats) {
   const active = stats.saved.includes(id);
@@ -241,7 +240,7 @@ export function detail(ctx,w) {
   const data={...w,plural:w.term.includes(', '+w.plural)?'':w.plural};
   const details=[...['plural','present','past','perfect','prefix','level','group','note','target','alternatives'].map(k=>[fields[k],data[k]]),...(w.extra||[])];
   return dialogShell(ctx.course.byTopic.get(w.category)?.title||ctx.course.label,`<div class="detail">
-    <div class="title-row"><h3 lang="de">${articleText(w)}</h3>${speakButton(w.id)}${w.archived?'':saveButton(w.id,ctx.stats)}</div>
+    <div class="title-row"><h3 lang="de">${articleText(w)}</h3>${w.archived?'':saveButton(w.id,ctx.stats)}</div>
     <div role="status" class="warn"></div>
     <p>${esc(w.tr||'Anlam eklenmedi')}</p>
     ${details.filter(([,v])=>v).map(([k,v])=>`<p><b>${esc(k)}</b> · ${esc(v)}</p>`).join('')}

@@ -4,7 +4,7 @@ import {exercises,checkText} from './vocab.mjs';
 import {shuffle} from './vendor/studydeck.mjs';
 import {articleText,article,notes} from './german.mjs';
 import {icon} from './icons.mjs';
-import {esc,progress,saveButton,iconButton,formatDue,speakButton} from './ui.mjs';
+import {esc,progress,saveButton,iconButton,formatDue} from './ui.mjs';
 
 const header=(done,total,id,stats)=>`<header class="play-top">
   ${iconButton('exit','close','Çalışmadan çık')}<strong>${Math.min(total,done+1)} / ${total}</strong>${saveButton(id,stats)}
@@ -39,14 +39,12 @@ export class Daily {
     const w=course.byId.get(id), [front,back]=sides(w,skill);
     const lang=skill==='tr'?'tr':'de';
     const question=skill==='article'?'Artikeli ne?':skill==='plural'?'Çoğulu ne?':'';
-    const canSpeak=skill==='de'||this.flipped;
     const solution=skill==='tr'?articleText(w):skill==='article'?article(back):esc(back);
     this.host.innerHTML=`<main class="practice planned">
       ${header(s.completed,s.completed+s.items.length,id,stats)}
       <section class="panel recall">
         ${question?`<span class="eyebrow">${question}</span>`:''}
-        <h2 lang="${lang}" tabindex="-1">${skill==='de'?articleText(w):esc(front)}</h2>
-        ${canSpeak?speakButton(id):''}
+        <h2 lang="${lang}" tabindex="-1"><span class="card-word">${skill==='de'?articleText(w):esc(front)}</span></h2>
         ${this.flipped?`<div class="solution" role="status">
           <strong lang="${skill==='de'?'tr':'de'}">${solution}</strong>
           ${w.grammar?`<small>${esc(w.grammar)}</small>`:''}

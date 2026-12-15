@@ -17,6 +17,7 @@ export async function screens(browser,base) {
     const go=async hash=>{await page.goto(base+'#'+hash);await page.evaluate(()=>window.scrollTo(0,0));};
     const shot=async (view,selector)=>{
       await wait(selector);
+      assert.equal(await page.locator('audio,video,[data-a=speak]').count(),0);
       await page.evaluate(async()=>{
         await document.fonts.ready;
         await Promise.all(Array.from(document.images,img=>img.decode()));
@@ -70,6 +71,12 @@ export async function screens(browser,base) {
       await shot('dark','.word-row');
       await go('set/a1/u1/9');
       await shot('night-set','.mode');
+      await tap('.mode[data-id="cards"]');
+      await shot('night-cards','.flash-card');
+      await act('flip');
+      await shot('night-back','.flipped');
+      await act('exit');
+      await wait('.mode');
       await go('study/a1');
       await shot('night-home','.hero');
       await act('theme');
@@ -87,7 +94,7 @@ export async function screens(browser,base) {
       await tap('.mode[data-id="cards"]');
       for(let n=0;n<6;n++) await act('next');
       await shot('compound','.flash-card strong');
-      const long=page.locator('.flash-card strong');
+      const long=page.locator('.flash-card .card-line');
       assert.match(await long.textContent(),/Staatsangehörigkeit/);
       assert.equal(await long.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
       assert.deepEqual(errors,[]);

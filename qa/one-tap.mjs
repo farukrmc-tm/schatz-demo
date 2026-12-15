@@ -63,7 +63,10 @@ export async function oneTap(browser,url,record=false) {
       assert.equal(await page.locator('dialog[open]').count(),0);
       assert.equal(await page.evaluate(()=>scrollY),0);
       assert.doesNotMatch(await page.locator('.play-top').innerText(),/Set 1|Ünite 1/);
-      if(id==='cards') assert.equal(await page.locator('.flash-card strong').textContent(),first[0][0]);
+      if(id==='cards') {
+        assert.equal(await page.locator('.flash-card strong').textContent(),first[0][0]);
+        assert.equal(await page.locator('.card-surface').evaluate(el=>getComputedStyle(el).animationName),'turn');
+      }
       if(id==='test') await checkTest(first);
       if(id==='match') {
         assert.equal(await page.locator('.pair-column').count(),2);

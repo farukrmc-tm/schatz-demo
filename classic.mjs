@@ -277,9 +277,9 @@ export class Classic extends Practice {
   cards() {
     const rating=this.stats.ratings[this.word.id];
     return `${this.flashFace()}
-      ${this.flipped?`<div class="judge"><div class="ratings classic-ratings">
+      <div class="judge"><div class="ratings classic-ratings">
         ${ratings.map((label,i)=>`<button data-a="grade" data-id="${i+1}" class="grade-${i+1}" aria-pressed="${rating===i+1}">${label}</button>`).join('')}
-      </div></div>`:this.reveal()}
+      </div></div>
       <div class="card-nav">
         <button class="link" data-a="prev" ${this.index===0?'disabled':''}>${icon('left',17)} Önceki</button>
         <button class="link" data-a="next">${this.index===this.total-1?'Turu bitir':'Sonraki'} ${icon('right',17)}</button>
@@ -288,7 +288,7 @@ export class Classic extends Practice {
   cardAction(action,id) {
     if (action==='flip') {this.flipped=!this.flipped;this.render();return;}
     if (action==='prev' && this.index) this.index--;
-    else if (action==='next' || (action==='grade' && this.flipped && ratings[Number(id)-1])) {
+    else if (action==='next' || (action==='grade' && ratings[Number(id)-1])) {
       if (action==='grade') {
         this.stats.ratings[this.word.id]=Number(id);
         recordPractice(this.stats,this.word.id,Number(id),'cards');

@@ -7,18 +7,10 @@ export async function articles(browser,base) {
     page.setDefaultTimeout(11000);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.addInitScript(()=>{
-      window.voiced=[];
-      Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
-        getVoices:()=>[{localService:true,lang:'de-DE'}],
-        speak:u=>window.voiced.push(u.text),cancel:()=>{}
-      }});
-      Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class {constructor(text){this.text=text;}}});
-    });
     const tap=selector=>page.locator(selector).first().tap();
     const action=name=>tap('[data-a="'+name+'"]');
     const color=loc=>loc.evaluate(el=>getComputedStyle(el).color);
-    const voiced=()=>page.evaluate(()=>window.voiced);
+    const silent=async()=>assert.equal(await page.locator('audio,video,[data-a="speak"]').count(),0);
     await page.goto(base+'#set/a1/u1/9');
     await page.locator('.modes').waitFor();
     assert.deepEqual(await page.locator('.mode').allInnerTexts().then(rows=>rows.map(s=>s.trim())),['Kartlar','Test','İkili eşleştirme','Kelime yarışı']);
@@ -39,14 +31,26 @@ export async function articles(browser,base) {
     const terms=await page.locator('.word-row strong').allTextContents();
     await tap('.mode[data-id=cards]');
     assert.equal(await color(page.locator('.flash-card .article')),palettes[0].die);
-    assert.equal(await page.locator('.flash-card .plural').isVisible(),false);
-    assert.deepEqual(await voiced(),[]);
-    await action('speak');
-    assert.deepEqual(await voiced(),['die Person']);
-    assert.equal(await page.locator('.translation').count(),0);
-    await tap('.reveal');
     assert.ok(await page.locator('.flash-card .plural').isVisible());
+    assert.equal(await page.locator('.classic-ratings button').count(),3);
+    const face=page.locator('.flash-card strong');
+    await page.evaluate(()=>document.fonts.ready);
+    assert.ok(await face.evaluate(el=>getComputedStyle(el).fontFamily.includes('Grandstander') &&
+      document.fonts.check('700 32px Grandstander','die Person') && getComputedStyle(el).backgroundImage.includes('linear-gradient')));
+    assert.equal(await page.locator('.card-surface').evaluate(el=>getComputedStyle(el).animationName),'none');
+    await silent();
+    await tap('.flash-card');
+    assert.equal(await face.innerText(),'kişi');
+    assert.equal(await page.locator('.flash-card .article').count(),0);
+    await tap('.flash-card');
+    assert.equal(await face.innerText(),terms[0]);
+    await action('grade');
+    assert.equal(await face.innerText(),terms[1]);
     await action('exit');
+    await action('word');
+    await page.locator('.detail').waitFor();
+    await silent();
+    await action('close');
     await action('exercises');
     await tap('[data-a=drill][data-id=article]');
     for(let i=0;i<2;i++){
@@ -64,8 +68,8 @@ export async function articles(browser,base) {
       assert.equal(await page.locator('.recall h2').innerText(),key+' '+stem);
       if(!i) await action('next');
     }
-    assert.deepEqual(await voiced(),['die Person']);
+    await silent();
     assert.deepEqual(errors,[]);
-    console.log('PASS rendered light/dark article colors, neutral quiz, no audio hints, explicit local voice action');
+    console.log('PASS rendered light/dark article colors, neutral quiz, silent two-sided cards, reduced motion');
   } finally {await ctx.close();}
 }

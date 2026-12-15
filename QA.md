@@ -17,7 +17,7 @@ Görüntüler Playwright ile ayrı test profillerinde kaydedilir. Her koşunun `
 ## Kapsam
 
 - 375, 390 ve 430 px genişlikte iki sütun ve 80 px set yüksekliği. 768, 820 ve 1024 px genişlikte üç sütun ve 84 px set yüksekliği. A1 Ünite 1 dokuz set içerir. Ayrıca 320 ve 1280 px, %150 yazı ve azaltılmış hareket ayarı kontrol edilir.
-- `qa/articles.mjs` iki temanın renklerini, isim rengini, cevap gizliliğini ve yalnız açık seslendirme komutunu sınar. Yerel ses arayüzü testte taklit edilir.
+- `qa/articles.mjs` iki temanın renklerini, cevap gizliliğini, kartın iki yüzünü ve ses kontrollerinin bulunmadığını doğrular.
 - `qa/one-tap.mjs` dört modun kapsamını, hızlı çift dokunmayı, sorudan çıkmayı, konumu, yenileme sonrası yön tercihini ve çalışma başlamadan önceki kayıtları karşılaştırır.
 - Birim testleri kaynak dosyaları Git nesne kimliğiyle karşılaştırır. Tarayıcı testleri eski kayıtların taşınmasını, eşzamanlı güncellemeyi, çevrimdışı yeniden açmayı ve kişisel verileri ayrı profillerde sınar.
 - Gerçek telefon veya tablette fiziksel ses, ekran okuyucu, klavye, dokunma hissi ve titreşim doğrulanmadı.

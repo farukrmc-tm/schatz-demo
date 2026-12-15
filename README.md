@@ -43,7 +43,7 @@ Ana sayfadan bir üniteye, ardından istediğiniz sete girin. Set kartında öğ
 Set içindeki dört çalışma düğmesi doğrudan o seti açar. Sağ üstteki ayar simgesinden her mod için yön, tür, sıra ve tur uzunluğu gibi ilgili tercihleri değiştirebilirsiniz. Değişiklikler cihazda saklanır. Genel tercihlere günlük hedefin yanındaki kalemden de ulaşabilirsiniz.
 
 - Kayıtlı artikeller iki temada da tutarlı biçimde gösterilir. **der** mavi, **die** kırmızı, **das** yeşildir. Artikel sorusunda renk yalnız yanıt açıklandığında görünür. Örnek cümlelerde sözcük taraması yapılmaz.
-- Kelime ayrıntısında ve Almanca yüzü açık kartta hoparlöre dokununca cihazdaki Almanca ses kullanılır. Ses kendiliğinden başlamaz. Yerel Almanca ses bulunamazsa uygulama bunu bildirir.
+- Kartın diğer yüzünü görmek için dokunun. Klasik kartlarda iki yüzden de puan verebilirsiniz. Uygulama sessizdir.
 - Akıllı tekrar tek dokunuşla başlar. Cevabı gösterdikten sonra Tekrar, Zor, İyi veya Kolay seçin. Gösterilen süreler önizlemedir. Son puanı geri almak önceki kartı ve sayacı birlikte geri getirir.
 - Ayarlar menüsünde seviye bazında hedef, yeni kelime sınırı, soru yönü ve destekleniyorsa titreşim bulunur. Tema tüm seviyelerde ortaktır.
 - Planlı çalışma vadesi gelenleri öne alır. Aynı başsözcük hedefte günde bir kez sayılır. Anlam, ters yön, artikel ve çoğul ayrı izlenir. İlk deneme oranı sadece o gün ilk kez yanıtlanan, vadesi gelmiş tekrar aşamasındaki kartları sayar.
