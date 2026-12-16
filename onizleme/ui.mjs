@@ -1,4 +1,7 @@
-import {studyArt,modeArt,modeTone,topicArt} from './art.mjs';
+import {modeArt,modeTone} from './art.mjs';
+import {unitArt} from './miniatures.mjs';
+import {landscape} from './scenery.mjs';
+import {learned as learnedCount,journey,ticket,unitCard} from './journey.mjs';
 import {resume} from './learning.mjs';
 import {fields} from './vocab.mjs';
 import {icon} from './icons.mjs';
@@ -60,15 +63,15 @@ export function shell({course,stats,view}, content) {
 }
 
 export function emptyLevel(view,course) {
+  const scene=view==='study' && (course.id==='b1'||course.id==='b2')?landscape(course.id):null;
   return `<section class="panel empty">
-    ${view==='study' && (course.id==='b1'||course.id==='b2')?studyArt(course.id):''}
+    ${scene?`<button class="landscape-preview ${scene.classes}" data-a="scenes" aria-label="Manzaraları keşfet">${scene.svg}</button>`:''}
     <h2>${course.label} kelimeleri henüz eklenmedi</h2>
     <p>${view==='progress'?'Bu seviyede çalışmaya başladığında ilerlemen burada görünecek.':'Bu seviyenin kelime listesi eklendiğinde çalışmaya başlayabilirsin.'}</p>
     <button data-a="upload" class="primary">Kelimelerimi ekle ${icon('right',18)}</button>
     </section>`;
 }
 
-const learnedCount=(words,stats)=>words.filter(w=>stats.learned?.[keyFor(w,'de')]).length;
 
 export function topicList({course,stats}, all) {
   return `<section class="section"><div class="title-row"><h2>Konular</h2>
@@ -77,7 +80,7 @@ export function topicList({course,stats}, all) {
       const count=learnedCount(t.words,stats), value=percent(count,t.words.length);
       const parts=/^Ünite (\d+) · (.+)$/.exec(t.title);
       return `<a class="topic" href="#topic/${course.id}/${t.id}">
-        ${topicArt(t,course.id)}
+        ${unitArt(t,course.id)}
         <div class="topic-name">
           <h3>${parts?`<span class="unit-no"><span class="sr-only">Ünite </span>${parts[1]}.</span> `:''}${esc(parts?.[2]||t.title)}</h3>
           <small>${t.words.length} kelime · ${t.sets.length} set</small>
@@ -106,6 +109,7 @@ function goalPanel(stats,today,now) {
 export function home(ctx) {
   const {course,stats}=ctx, now=new Date();
   const {today, daily, upcoming, fresh}=queue(course,stats,now);
+  const scene=landscape(course.id,today,stats.goal,now);
   const review=daily.filter(i=>stats.cards[i.key]).length;
   const pending=resume(course,stats,now);
   const incomplete=!course.words.some(w=>w.tr);
@@ -117,8 +121,9 @@ export function home(ctx) {
     daily.length>review && (daily.length-review)+' yeni kelime'
   ].filter(Boolean).join(' · ');
   return `<div class="dashboard">
-    <section class="hero">
-      ${studyArt(course.id)}
+    <section class="hero ${scene.classes}">
+      ${scene.svg}
+      <button class="scene-tap" data-a="scenes" aria-label="Manzaraları keşfet" title="Manzaraları keşfet"></button>
       <div class="hero-copy">
         <h2>${title}</h2>
         <p>${pending?pending.items.length+' kart kaldı':daily.length?subtitle:edit?'Bu çalışma için eksik alanları ekle.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'Bugünkü sınıra ulaştın.'}</p>
@@ -126,7 +131,8 @@ export function home(ctx) {
       <button class="primary" data-a="${pending||daily.length?'daily':edit?'manage':'progress'}">${action} ${icon('right',19)}</button>
     </section>${goalPanel(stats,today,now)}
   </div>
-  <div id="topics">${topicList(ctx,ctx.allTopics)}</div>`;
+  <div id="topics">${topicList(ctx,ctx.allTopics)}</div>
+  ${ticket(course,stats)}`;
 }
 
 export function formatDue(card) {
@@ -141,11 +147,12 @@ export function topicPage({course,stats,topic}) {
   const n=learnedCount(topic.words,stats), total=topic.words.length;
   return `<div class="unit-nav">${back('#study/'+course.id,course.label)}
     <a class="link" href="#words/${course.id}/all/${topic.id}">Kelimeleri gör ${icon('right',17)}</a></div>
-    <header class="unit-title"><div class="unit-name">${topicArt(topic,course.id)}<h1>${esc(topic.title)}</h1></div>
+    <header class="unit-title"><div class="unit-name">${unitArt(topic,course.id)}<h1>${esc(topic.title)}</h1></div>
       <div class="unit-count"><span>${total} kelime · ${topic.sets.length} set</span>
         <strong>%${percent(n,total)}</strong></div>
       ${progress(n,total)}
     </header>
+    ${n===total?unitCard(topic):''}
     <section aria-label="Kelime setleri" class="sets">
       ${topic.sets.map((words,i)=>{
         const count=learnedCount(words,stats), done=count===words.length;
@@ -296,6 +303,7 @@ export function progressPage({course, stats}) {
     ${daily.length||stats.session?`<button data-a="daily" class="primary">${stats.session?'Devam et':due.length?'Tekrarları çalış':'Başla'} ${icon('right',18)}</button>`:''}
     <div class="metrics">${counts.map(([n,label,filter])=>`<a href="#words/${course.id}/${filter}"><strong>${number(n)}</strong><small>${label}</small></a>`).join('')}</div>
   </div>
+  ${journey(course,reviews,viewed)}
   <section class="panel history">
     <h2>Son 7 gün</h2>
     ${days.some(d=>d.amount)?`<div class="bars" aria-label="Günlük kelime sayısı">${days.map(d=>`<div><b>${d.amount||''}</b><i style="height:${percent(d.amount,max)}%"></i><small>${d.label}</small></div>`).join('')}</div>`:'<p>Bu hafta henüz planlı çalışma yok.</p>'}

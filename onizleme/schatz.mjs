@@ -1,4 +1,6 @@
-import {labels, buildCourse, readStats} from './model.mjs';
+import {dayPart,season,scenePicker} from './scenery.mjs';
+import {cities,learned,visited,postcard,showReward,clearReward} from './journey.mjs';
+import {labels, buildCourse, readStats,day} from './model.mjs';
 import {openStore,writer} from './store.mjs';
 import {begin} from './learning.mjs';
 import {Daily,Drill,drills} from './session.mjs';
@@ -103,7 +105,8 @@ function showDialog(content) {
 function scheduleRefresh() {
   // Keep the dashboard current without repeatedly replacing a focused screen.
   const now = new Date();
-  nextRefresh = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime();
+  const nextHour=[6,11,17,21,24].find(hour=>hour>now.getHours());
+  nextRefresh = new Date(now.getFullYear(),now.getMonth(),now.getDate(),nextHour).getTime();
   for (const card of Object.values(ctx.stats.cards)) {
     const due = Date.parse(card.due);
     if (due > now && due < nextRefresh) nextRefresh = due;
@@ -158,6 +161,7 @@ function follow(event) {
 }
 document.addEventListener('click',follow);
 function route() {
+  clearReward();
   hideNotice();
   practice?.stop();
   practice=null;
@@ -184,6 +188,7 @@ function route() {
   if (!location.hash) history.replaceState(null,'',`#study/${id}`);
   render();
   window.scrollTo(0,history.state?.top||0);
+  if(view==='progress' && param==='route') document.getElementById('route')?.scrollIntoView({block:'start'});
 }
 
 function choose(mode,event) {
@@ -271,6 +276,16 @@ function updateFilter() {
   history.replaceState(history.state,'',url);
   render();
 }
+function showScenery(action,index) {
+  const preview=modal.querySelector('.scene-preview');
+  const now=new Date();
+  const time=action==='time-sample'?index:preview?Number(preview.dataset.time):dayPart(now);
+  const period=action==='season-sample'?index:preview?Number(preview.dataset.period):season(now);
+  const {course,stats}=ctx;
+  const picker=scenePicker(course,stats.history[day(now)]?.unique||0,stats.goal,time,period);
+  showDialog(dialogShell('Manzaralar',picker));
+  if(preview)modal.querySelector(`[data-a="${action}"][data-id="${index}"]`)?.focus({preventScroll:true});
+}
 function click(event) {
   const el=event.target.closest('[data-a]');
   if (returning) return;
@@ -282,6 +297,16 @@ function click(event) {
   if (practice) return practice.act(a,id);
   const {course,stats}=ctx;
   switch (a) {
+    case 'scenes':case 'time-sample':case 'season-sample':
+      return showScenery(a,Number(id));
+    case 'postcard': {
+      const city=cities[Number(id)];
+      if(city && learned(course.words,stats)>=city.at) showDialog(dialogShell(city.name,postcard(Number(id))));
+      break;
+    }
+    case 'replay':
+      if([10,50,100].includes(+id) && visited(course.words,stats)>=+id) showReward({stage:+id});
+      break;
     case 'theme': {
       const style=document.documentElement.dataset.theme==='dark'?'light':'dark';
       theme(style);break;

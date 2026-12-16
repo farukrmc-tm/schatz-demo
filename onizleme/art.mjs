@@ -13,15 +13,16 @@ const house=(x,y,w,wall,roof)=>`<g transform="translate(${x} ${y})">
   ${repeat(3,r=>repeat(3,c=>`<rect x="${6+c*(w-18)/2}" y="${9+26*r}" width="6" height="11" rx="1" stroke-width="1.3" fill="var(--glass)"/>`))}
 </g>`;
 
-export const berlin=`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218" fill="none" preserveAspectRatio="xMaxYMax meet">
-  <circle cx="230" cy="91" r="66" fill="var(--sun)"/>
+const berlinScene=({sky,market,front,dx})=>`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218" fill="none" preserveAspectRatio="xMaxYMax meet">
+  ${sky}
+  <circle class="orb" cx="230" cy="91" r="66" fill="var(--sun)"/>
   <path fill="var(--skyline)" d="M27 195v-39h19v-29h9v-10h7v10h6v17h9v-24h11V89h8v-9h6v9h12v38h33v-24h18V91h14v28h30v-19h11v28h36V87h13v65h26v44Z"/>
-  <g fill="var(--cloud)">
+  <g class="breeze" fill="var(--cloud)">
     <path d="M28 95q1-11 14-10c2-24 36-21 38-4q18-5 20 14Zm119-32q0-10 12-9 3-13 18-10 8 2 11 10 13-3 15 9Z"/>
     <path d="M243 68q3-12 16-12c2-21 35-21 38 0q15 0 17 12Z"/>
   </g>
   <g stroke="var(--drawing)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-    <path stroke="var(--birds)" d="M68 46q7-1 11 5 3-8 10-10m-2 20q5-1 8 3 3-6 7-6"/>
+    <path class="fly" stroke="var(--birds)" d="M68 46q7-1 11 5 3-8 10-10m-2 20q5-1 8 3 3-6 7-6"/>
     <g transform="translate(128 0)">
       <path d="M-7 157-3 72h6l7 85Z" fill="#f7f3ff"/>
       <path d="M0 10v39" stroke-width="4.6"/>
@@ -41,7 +42,8 @@ export const berlin=`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218
     ${tree(85,189,1.16)}${tree(56,202,.73)}${tree(289,199,1.37)}
     <path d="M10 205h317v18H32Z" stroke="none" fill="var(--road)"/>
     <path d="M11 204h320M0 204h4m36 10h41m36 0h115m35-6h22" stroke-width="2"/>
-    <g transform="translate(94 150)"><g class="tram">
+    ${market}
+    <g transform="translate(${94+dx} 150)"><g class="tram">
       <path d="m64-17 17-13 17 13-17 13Zm3-13h27"/>
       <rect x="18" y="-6" width="112" height="9" rx="3" fill="#f6f2ff"/>
       <path d="M9 1h133q8 1 8 9v37H1V12Q1 3 9 1Z" fill="#ffbf37"/>
@@ -58,24 +60,27 @@ export const berlin=`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218
       ${repeat(4,i=>`<circle cx="${[14,58,105,139][i]}" cy="51" r="3" fill="var(--drawing)"/>`)}
     </g></g>
   </g>
+  ${front}
 </svg>`;
 
 // The same frame and palette as the Berlin tram, with one arrival per level.
-const scene=body=>`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218" fill="none" preserveAspectRatio="xMaxYMax meet">
+const scene=({sky,front},body)=>`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218" fill="none" preserveAspectRatio="xMaxYMax meet">
   <g stroke="var(--drawing)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    ${sky}
     ${body}
   </g>
+  ${front}
 </svg>`;
-const cloud=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0q1-11 14-10c2-24 36-21 38-4q18-5 20 14Z" fill="var(--cloud)" stroke="none"/>`;
-const gulls=(x,y)=>`<path transform="translate(${x} ${y})" stroke="var(--birds)" d="M0 0q7-1 11 5 3-8 10-10m-2 20q5-1 8 3 3-6 7-6"/>`;
-const sun=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="none" fill="var(--sun)"/>`;
+const cloud=(x,y,s=1)=>`<g class="breeze"><path transform="translate(${x} ${y}) scale(${s})" d="M0 0q1-11 14-10c2-24 36-21 38-4q18-5 20 14Z" fill="var(--cloud)" stroke="none"/></g>`;
+const gulls=(x,y)=>`<g class="fly"><path transform="translate(${x} ${y})" stroke="var(--birds)" d="M0 0q7-1 11 5 3-8 10-10m-2 20q5-1 8 3 3-6 7-6"/></g>`;
+const sun=(x,y,r)=>`<circle class="orb" cx="${x}" cy="${y}" r="${r}" stroke="none" fill="var(--sun)"/>`;
 const water=`<path d="M16 177H319v44H58Z" fill="#78cee7" stroke="none"/>
   <path d="M16 177h305m-312 0h1" stroke-width="2"/>
   <path d="M60 187h28m168 1h19m-192 16h40m16 7h76m18-6h37m12-12h25" stroke="#e5faff" stroke-width="3"/>
   <path d="M50 195h10m7 0h9m119 10h27m31 7h34m12-9h17" stroke-width="2"/>`;
 
 // A2 · Hamburg
-const harbour=scene(`
+const harbour=parts=>scene(parts,`
   ${sun(216,87,64)}
   <path stroke="none" fill="var(--skyline)" d="M44 177v-30h16v-22h20v12h12V98h10V80h8v18h9v33h14v-19h18v16h58V92h14v33h50v-24h24v21h19v55Z"/>
   ${cloud(35,91,.85)}${cloud(163,56,.77)}${cloud(262,80)}
@@ -96,8 +101,9 @@ const harbour=scene(`
   ${house(283,121,50,'#c2b7ff','#7667bd')}
   <path d="M40 178q2-13 17-12 3-17 24-11 10-21 31-8 8-8 20 0l89 14q12-14 27-5 9-20 31-12 10-15 38-5v39" fill="var(--hedge)"/>
   ${tree(87,173,.88)}${tree(288,174,.98)}
+  ${parts.market}
   ${water}
-  <g transform="translate(170 193)"><g class="ferry">
+  <g transform="translate(${170+parts.dx} ${193+parts.dy})"><g class="ferry">
     <path d="M19-43v-28h17v28" fill="#ff7565"/>
     <path d="M17-73h21v7H17Z" fill="#7767bd"/>
     <path d="M-14-62v-25m0 3 21 6-21 6" fill="#ffbf37"/>
@@ -122,7 +128,7 @@ const fir=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
   <path d="M0-65-15-37h8l-14 26h42L7-37h8Z" fill="var(--canopy)"/>
   <path d="m-11-23 5-9m5-17 2-4" stroke="#e4fff2" stroke-width="3"/>
 </g>`;
-const alps=scene(`
+const alps=parts=>scene(parts,`
   ${sun(132,99,59)}
   ${cloud(48,68,.77)}${cloud(196,80)}${cloud(278,48,.8)}
   <path d="M30 181 91 99l28 29 49-62 72 111Z" stroke="none" fill="var(--skyline)"/>
@@ -148,7 +154,8 @@ const alps=scene(`
   ${fir(66,198,1.07)}${fir(44,206,.67)}${fir(281,205,1.38)}${fir(306,194,.89)}
   <path d="M10 207q47-12 98-6 33-13 80-6 44-12 83 5 26-8 51-3v25H32Z" fill="#fcfbff"/>
   <path d="M48 211h24m11-3h8m64 2h51m25-6h13m38 7h20" stroke="var(--road)"/>
-  <g transform="translate(184 45)"><g class="cable-car">
+  ${parts.market}
+  <g transform="translate(${184+parts.dx} ${45+parts.dy})"><g class="cable-car">
     <g transform="rotate(-18.435)">
       <rect x="-16" y="-4" width="32" height="8" rx="4" fill="#fff4d2"/>
       <path d="M-10 0h1M9 0h1" stroke-width="3"/>
@@ -172,7 +179,7 @@ const turret=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
   <path d="M-17 0h34v7h-34Z" fill="#fff2d7"/>
   <path d="M-3 22v-7a3 3 0 0 1 6 0v7Zm0 23v-7a3 3 0 0 1 6 0v7Z" fill="var(--glass)" stroke-width="1.5"/>
 </g>`;
-const rhine=scene(`
+const rhine=parts=>scene(parts,`
   ${sun(230,91,65)}
   ${cloud(46,70,.68)}${cloud(175,76,.85)}${cloud(258,51,.94)}
   <path d="M22 178q48-81 136-40 99-61 162-25v69Z" fill="var(--skyline)" stroke="none"/>
@@ -191,7 +198,8 @@ const rhine=scene(`
   <path d="M67 160h250v5H67Z" fill="#fff2da"/>
   ${water}
   <path d="M120 185h32m16 0h20m31 4h20m-114 8h68m66 1h12" stroke="#e3fcff" stroke-width="3"/>
-  <g transform="translate(132 63)"><g class="balloon">
+  ${parts.market}
+  <g transform="translate(${132+parts.dx} ${63+parts.dy})"><g class="balloon">
     <path d="m-14 49 6 21M14 49 8 70"/>
     <path d="M-11 66h22L9 80H-9Z" fill="#efa25c"/>
     <path d="M-11 69h22"/>
@@ -210,7 +218,7 @@ const rhine=scene(`
 const sparkle=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
   <path class="glint" d="M0-12Q1-1 9 0 1 1 0 12-1 1-9 0-1-1 0-12Z" fill="#ffc643" stroke-width="1.8"/>
 </g>`;
-const campus=scene(`
+const campus=parts=>scene(parts,`
   ${sun(236,98,64)}
   ${cloud(47,113,.87)}${cloud(171,61,.7)}${cloud(262,85)}
   <path d="M53 200v-37h14v-35h13v12h12v-16h54V96h19v28h107v-22h27v31h23v70Z" stroke="none" fill="var(--skyline)"/>
@@ -241,7 +249,8 @@ const campus=scene(`
   <path d="M11 201h307v21H39Z" stroke="none" fill="var(--road)"/>
   <path d="M11 201h310M2 201h2m57 9h27m19 2h38m118-3h33" stroke-width="2"/>
   <path d="M145 218l24-17h92l24 17" fill="#fff1d7"/>
-  <g transform="translate(122 57)"><g class="grad-cap">
+  ${parts.market}
+  <g transform="translate(${122+parts.dx} ${57+parts.dy})"><g class="grad-cap">
     <g transform="rotate(-14)">
       <path d="M-29 1v28q29-12 58 0V1Z" fill="#61549d"/>
       <path d="M-51-3 0-23 51-3 0 16Z" fill="#8777e6"/>
@@ -255,8 +264,10 @@ const campus=scene(`
   ${sparkle(74,37,.84)}${sparkle(116,14,.74)}${sparkle(90,95,.62)}
 `);
 
-const scenes={a1:berlin,a2:harbour,b1:alps,b2:rhine,testdaf:campus};
-export const studyArt=level=>scenes[level]||berlin;
+const scenes={a1:berlinScene,a2:harbour,b1:alps,b2:rhine,testdaf:campus};
+const still={sky:'',front:'',market:'',dx:0,dy:0};
+export const studyArt=(level,parts=still)=>(scenes[level]||berlinScene)(parts);
+export const berlin=studyArt('a1');
 
 const pictures={
   cards:`<rect x="10" y="5" width="27" height="34" rx="4" fill="var(--tone)" transform="rotate(16 24 22)"/>
@@ -328,5 +339,5 @@ const unitMotifs={
 export function topicArt(topic,level) {
   const key=topic.icon;
   const name=unitMotifs[level]?.[topic.id]||motifs[key]||(Object.hasOwn(pictures,key)?key:'books');
-  return picture(name,'topic-art');
+  return picture(name,'topic-art motif-'+name);
 }

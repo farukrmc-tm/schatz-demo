@@ -1,0 +1,162 @@
+/* The illustration uses the device clock, independently of the page theme. */
+.landscape.sky-0{--horizon:#ffe3bb;--zenith:#e0defd;--sun:#ffb54d;--skyline:#c8aadd;--glass:#70568a;--cloud:#fffaf2;--card-ink:#392c54}
+.landscape.sky-1{--horizon:var(--sky);--zenith:var(--sky)}
+.landscape.sky-2{--zenith:#ffbbac;--horizon:#ffe4b1;--sun:#ff8561;--skyline:#ce90a8;--cloud:#fff2da;--birds:#594068;--glass:#ffdf89;--card-ink:#452747}
+.landscape.sky-3{--zenith:#282453;--horizon:#685996;--sun:#fff2bd;--skyline:#8c7bba;--birds:#eadffc;--glass:#ffe591;--cloud:#9e95cf;--road:#8273b7;--card-ink:#fffaff;--drawing:#322850}
+[data-theme=dark] .landscape.sky-0{--zenith:#493556;--horizon:#875167;--skyline:#ae7897;--glass:#ffe796;--card-ink:#fff3ec}
+[data-theme=dark] .landscape.sky-2{--zenith:#4c314c;--horizon:#994e4b;--skyline:#d78887;--card-ink:#fff8ef;--birds:#fff3d6}
+.landscape.season-0{--canopy:#8bdb92;--hedge:#57bb87}
+.landscape.season-2{--canopy:#ffba61;--hedge:#e37b5c}
+.landscape.season-3{--canopy:#69c5b4;--hedge:#429e95}
+.hero.landscape,.empty .landscape,.scene-preview.landscape,.tour-finish.landscape{background:linear-gradient(169deg,var(--zenith),var(--horizon))}
+.sky-3 .orb{transform-box:fill-box;transform-origin:50% 25%;transform:scale(.56)}
+.sky-3 .fly{opacity:0}
+.hero.sky-3 .primary{box-shadow:0 2px 0 #191138,0 0 0 1px #ccc5ff7a}
+.sky-0 .orb{animation:sunrise 2.6s ease-out both}
+.sky-2 .orb{transform:translateY(19px)}
+.sky-0 .fly,.sky-1 .fly{animation:flock 8s ease-in-out infinite alternate}
+.landscape .breeze{animation:breeze 12s ease-in-out infinite alternate}
+.landscape .breeze:nth-child(odd){animation-delay:-6s}
+.shimmer,.summer-glow{animation:starlight 2.9s ease-in-out infinite alternate}
+.bulb{animation:bulbs 1.8s infinite alternate}
+.sky-3 rect[fill="var(--glass)"]:nth-child(3n){animation:lamplight 7s ease-in-out 2s infinite alternate}
+.flurry{animation:drift linear infinite}
+.falling{animation:leaves 9s linear infinite}
+.blossom{animation:bloom 1.1s cubic-bezier(.23,.78,.31,1.38) backwards}
+.arrival{animation:arrive-stars 1.65s ease-out .52s backwards;opacity:0}
+@keyframes sunrise{from{transform:translateY(68px)}}
+@keyframes flock{0%{transform:translate(-12px,4px)}38%{transform:translate(7px,-6px)}100%{transform:translate(35px,2px)}}
+@keyframes breeze{from{transform:translateX(-12px)}to{transform:translateX(14px)}}
+@keyframes starlight{from{opacity:.22;transform:scale(.55)}to{opacity:1;transform:scale(1.16)}}
+@keyframes bulbs{0%,16%{fill:#fffbd6}90%,100%{fill:#ffaf2c}}
+@keyframes lamplight{0%,30%{fill:#7267a3}45%,100%{fill:#fff4be}}
+@keyframes drift{from{transform:translate(7px,var(--start))}to{transform:translate(-16px,var(--end))}}
+@keyframes leaves{from{transform:translate(18px,var(--start)) rotate(-22deg)}50%{transform:translate(-13px,calc((var(--end) + var(--start)) / 2)) rotate(100deg)}to{transform:translate(3px,var(--end)) rotate(320deg)}}
+@keyframes bloom{from{opacity:.3;transform:translateY(6px) scale(.15)}}
+@keyframes arrive-stars{0%{opacity:0;transform:translateY(16px)}20%,65%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+.hero .scene-tap{position:absolute;inset:0 0 0 auto;width:40%;border-radius:18px;background:transparent;outline-offset:-4px}
+.scene-preview,.tour-finish,.empty .landscape{border-radius:18px;overflow:hidden}
+.scene-preview{margin:12px 0 16px}
+.scene-preview .berlin,.tour-finish .berlin,.empty .landscape .berlin{display:block;position:static;width:100%;height:auto;max-width:none;z-index:auto}
+.empty .landscape{width:min(70%,216px,32dvh)}
+.tour-finish{width:min(100%,250px,36dvh)}
+.scenery-options{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;border-radius:14px;background:var(--subtle);padding:4px;margin-bottom:10px}
+.scenery-options button{padding:4px 1px;min-height:40px;border-radius:10px;font-size:clamp(.73rem,3.55vw,.87rem)}
+.scenery-options button[aria-pressed=true]{background:var(--brand);color:white}
+.scenery-options+.hint{font-size:.84rem;margin-top:14px}
+@media(max-width:360px){.scenery-options{grid-template-columns:repeat(2,1fr)}}
+
+/* Unit pictures stay in the existing icon slot. */
+.topic .topic-art.miniature,.unit-title .unit-name .topic-art.miniature{padding:0;background:var(--paper);overflow:hidden}
+.unit-title .topic-art.miniature{width:clamp(54px,12vw,78px);height:clamp(54px,12vw,78px)}
+@media(prefers-reduced-motion:no-preference){
+  .comet{animation:comet 5.4s ease-in-out infinite}
+  .puff,.steam{animation:steam 3s ease-out infinite}
+  .miniature .delay{animation-delay:-1.5s}
+  .wheel{animation:wheel-spin 19s linear infinite}
+  .gondola{animation:wheel-spin 19s linear infinite reverse}
+  .turn-page{animation:page-turn 5s ease-in-out infinite}
+  .office-light{animation:lamplight 3.2s ease-in-out infinite alternate}
+  .love-letter,.butterfly{animation:float-mail 4s ease-in-out infinite}
+  .butterfly{animation-duration:2.9s}
+  .shop-row{animation:shop-walk 7s ease-in-out infinite alternate}
+  .market-bag{animation:bag-walk 7s ease-in-out infinite alternate}
+  .sail{animation:sail 6s ease-in-out infinite alternate}
+  .sprout{animation:grow 6.5s ease-in-out infinite}
+  .topic-art:not(.miniature)>*{transform-box:fill-box;transform-origin:center}
+  .topic-art.motif-clock path:last-child{transform-origin:0% 70%;animation:wheel-spin 18s linear infinite}
+  .motif-chat path:last-child,.motif-city path:nth-child(2),.motif-screen path:last-child{animation:soft-pulse 3.2s ease-in-out infinite}
+  .motif-lab path:last-child,.motif-health path:last-child,.motif-house path:last-child{animation:breathing 4s ease-in-out infinite}
+  .motif-cup path:first-child{animation:steam 3s ease-out infinite}
+  .motif-ball>*,.motif-world>*{transform-box:view-box!important;animation:roll 6s ease-in-out infinite alternate}
+  .motif-train,.motif-bag,.motif-basket,.motif-sofa,.motif-books,.motif-shirt,.motif-race{animation:welcome 1.2s cubic-bezier(.22,.72,.34,1.24) both}
+  .topic:hover .topic-art:not(.miniature),.topic:focus-visible .topic-art:not(.miniature){animation:wave .68s ease-in-out}
+}
+@keyframes comet{0%{transform:translate(26px,-28px);opacity:0}12%,62%{transform:translate(0,0);opacity:1}82%,100%{transform:translate(-16px,17px);opacity:0}}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}36%{opacity:1}100%{opacity:0;transform:translate(3px,-8px)}}
+@keyframes wheel-spin{to{transform:rotate(360deg)}}
+@keyframes page-turn{0%,68%,100%{opacity:0;transform:scaleX(1)}12%{opacity:1;transform:scaleX(1)}35%{transform:scaleX(.05) skewY(-12deg)}60%{opacity:1;transform:scaleX(-1)}67%{opacity:0;transform:scaleX(-1)}}
+@keyframes float-mail{0%,100%{transform:translate(-2px,2px)}50%{transform:translate(3px,-4px)}}
+@keyframes shop-walk{from{transform:translateX(3px)}to{transform:translateX(-3px)}}
+@keyframes bag-walk{from{transform:translate(-13px,0)}50%{transform:translateY(-3px)}to{transform:translate(15px,0)}}
+@keyframes sail{from{transform:translateX(-6px)}50%{transform:translateY(-3px) rotate(2deg)}to{transform:translateX(6px)}}
+@keyframes grow{0%,100%{transform:scale(.6)}32%{transform:scale(1.05)}40%,85%{transform:scale(1)}}
+@keyframes soft-pulse{50%{opacity:.45}}
+@keyframes breathing{50%{transform:scale(.81)}}
+@keyframes roll{to{transform:rotate(32deg)}}
+@keyframes welcome{0%{transform:scale(.78) rotate(-7deg)}50%{transform:scale(1.03) rotate(4deg)}100%{transform:scale(1)}}
+@keyframes wave{33%{transform:rotate(-6deg)}72%{transform:rotate(5deg)}}
+
+
+/* Miniature rail on the daily card. The original round count remains above. */
+.daily-rail{position:relative;margin:24px 0 20px;height:6px;border-radius:8px;background:var(--subtle)}
+.daily-rail i{display:block;height:100%;background:var(--accent);width:var(--distance);border-radius:8px;animation:rail-fill .52s ease-in-out}
+.daily-rail>div{position:absolute;inset:0 19px}
+.daily-rail span{position:absolute;bottom:2px;left:var(--distance);width:38px;transform:translateX(-50%);animation:rail-stop .52s ease-in-out}
+.train-badge{width:46px;display:block;flex:none}
+.daily-rail .train-badge{width:100%}
+@keyframes rail-stop{from{left:var(--start-at)}}
+@keyframes rail-fill{from{width:var(--start-at)}}
+@media(max-height:520px){.daily-rail{margin:12px 0 10px}.daily-rail span{width:26px;bottom:0}}
+.ticket.panel{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 18px;border-radius:17px}
+.ticket span{display:grid;gap:2px;flex:1}
+.ticket .ico{color:var(--accent)}
+.ticket:hover,.ticket:focus-visible{border-color:var(--accent)}
+.ticket:hover .train-badge{animation:ticket-ride .7s ease}
+@keyframes ticket-ride{from{transform:translateX(-6px)}65%{transform:translateX(4px)}}
+.journey{margin-top:18px;scroll-margin-top:88px;padding:clamp(14px,3.6vw,24px)}
+.journey h2{font:680 1.28rem/1.2 var(--display);color:var(--card-ink)}
+.journey>.title-row{margin-bottom:16px;flex-wrap:wrap}
+.journey>.title-row strong{color:var(--accent);font-size:.9rem}
+.route-layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,4vw,46px);align-items:center}
+.route-layout .route-map{width:100%;max-width:472px;display:block;border-radius:18px;justify-self:center}
+.journey .hint{font-size:.875rem;line-height:1.45;margin:6px 0 0}
+.stations{display:grid;margin-top:10px}
+.stations button{min-height:48px;display:flex;align-items:center;text-align:left;gap:8px;border-bottom:1px solid var(--line);font-size:.97rem}
+.stations button>span{flex:1}
+.stations button:enabled small,.stations button:enabled .ico{color:var(--accent);font-weight:620}
+.stations button:disabled{color:var(--muted)}
+.stations button:enabled:hover{text-decoration:underline}
+.stations .locked{width:17px;height:17px;stroke:currentColor}
+.train-trip{animation:train-arrive 1.4s cubic-bezier(.22,.71,.26,1)}
+@keyframes train-arrive{0%{transform:translate(var(--tx),var(--ty))}82%{transform:translateY(-1px)}}
+.souvenirs{display:flex;gap:8px;margin:20px 0 10px}
+.souvenirs button{background:var(--tint);color:var(--accent);padding:10px;flex:1;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;font-size:.92rem;line-height:1.25}
+.souvenirs button:disabled{color:var(--muted);background:var(--bg)}
+.souvenirs button:disabled svg{opacity:.56}
+.award-mark{width:32px;height:32px;flex:none}
+.souvenirs button:enabled:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+@media(max-width:680px){.route-layout{grid-template-columns:1fr}.souvenirs button{flex-direction:column;font-size:.83rem;gap:6px;padding:10px 2px}.stations button{min-height:45px}}
+/* Postcards double as permanent unit rewards. */
+.postcard{position:relative;padding:10px;background:#fffaf0;border:1px solid #e3d9c9;box-shadow:0 4px 0 #6e486416,0 8px 18px #3321480e;margin:18px auto 6px;max-width:430px;border-radius:11px;color:#40345b;animation:unpack .68s cubic-bezier(.23,.9,.32,1.13)}
+.postcard svg{display:block;width:100%;border-radius:4px}
+.postcard figcaption{display:grid;gap:4px;text-align:left;padding:14px 6px 5px}
+.postcard figcaption:before{content:"";width:64px;height:6px;display:block;background:repeating-linear-gradient(-55deg,#c3585e 0 7px,transparent 7px 12px,#5c67a8 12px 19px,transparent 19px 24px);margin-bottom:7px}
+.postcard strong{font:700 clamp(1.2rem,5.1vw,1.55rem)/1.1 var(--display)}
+.postcard figcaption span,.postcard small{font-size:.875rem;color:#625978}
+.postcard .port-ship{animation:boat-trip 6s ease-in-out infinite alternate}
+.postcard path.office-light{animation:office-glow 4s ease-in-out infinite alternate}
+@keyframes office-glow{60%,100%{stroke:#715a95}}
+@keyframes boat-trip{0%{transform:translateX(-43px)}50%{transform:translateY(-3px)}100%{transform:translateX(44px)}}
+@keyframes unpack{0%{opacity:0;transform:translateY(12px) rotate(-5deg) scale(.88)}}
+/* Feedback is outside card focus and never intercepts an answer. */
+#schatz-reward{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.achievement .prize{position:absolute;z-index:2;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;max-width:92%;width:max-content;gap:8px;align-items:center;padding:8px 18px;border-radius:16px;background:var(--panel);color:var(--card-ink);box-shadow:0 5px 20px #24184028;border:1px solid var(--line);animation:reveal-prize 2.8s both}
+.prize strong{display:block;line-height:1.3;text-align:center;font-size:.94rem}
+.achievement .postcard{position:absolute;top:92px;left:0;right:0;width:min(88%,336px,52dvh);margin:0 auto;animation:unpack .62s ease-out,fade-card .4s 3.85s forwards}
+.earned-card .prize{animation-duration:4.2s}
+.confetti span{position:absolute;left:var(--pos);top:var(--rise);opacity:0;animation:reward-stars 1.9s var(--lag) ease-out}
+.confetti .effect-50{animation-name:reward-balloons;animation-duration:2.2s;top:88%}
+.effect-50:nth-child(odd) path:nth-child(2){fill:#ae9afa}
+.effect-50:nth-child(3n) path:nth-child(2){fill:#55cfab}
+.confetti .effect-100{animation-name:fireworks;animation-duration:1.7s}
+.firework{width:clamp(100px,18vw,192px);transform:translateX(-50%)}
+.rocket-ray{stroke-dasharray:26;animation:rays 1.7s var(--lag) ease-out both}
+@keyframes reveal-prize{0%,100%{opacity:0;transform:translate(-50%,-12px)}10%,80%{opacity:1;transform:translate(-50%,0)}}
+@keyframes fade-card{to{opacity:0}}
+@keyframes reward-stars{from{opacity:0;transform:translateY(45px) scale(.12)}30%{opacity:1;transform:translateY(-18px) scale(1.12) rotate(var(--twist))}to{opacity:0;transform:translateY(72px) rotate(90deg) scale(.46)}}
+@keyframes reward-balloons{0%{opacity:0;transform:translateY(18vh)}20%,76%{opacity:.95}100%{opacity:0;transform:translateY(-98vh) rotate(var(--twist))}}
+@keyframes fireworks{0%{opacity:0;transform:scale(.1)}35%{opacity:1}to{opacity:0;transform:scale(1.5) translateY(14px)}}
+@keyframes rays{0%{stroke-dashoffset:26}35%{stroke-dashoffset:0}100%{stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
+
