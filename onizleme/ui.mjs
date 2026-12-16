@@ -2,7 +2,7 @@ import {modeArt,modeTone} from './art.mjs';
 import {unitArt} from './miniatures.mjs';
 import {panorama} from './panoramas.mjs';
 import {landscape} from './scenery.mjs';
-import {learned as learnedCount,journey,ticket,unitCard} from './journey.mjs';
+import {learned as learnedCount,visited,replayButtons,unitCard} from './journey.mjs';
 import {resume} from './learning.mjs';
 import {fields} from './vocab.mjs';
 import {icon} from './icons.mjs';
@@ -84,7 +84,7 @@ export function topicList({course,stats}, all) {
         ${unitArt(t,course.id)}
         <div class="topic-name">
           <h3>${parts?`<span class="unit-no"><span class="sr-only">Ünite </span>${parts[1]}.</span> `:''}${esc(parts?.[2]||t.title)}</h3>
-          <small>${t.words.length} kelime · ${t.sets.length} set</small>
+          <small>${t.words.length} kelime</small>
         </div>
         ${count?`<span class="topic-meter${count===t.words.length?' complete':''}" style="--value:${value}%" role="img" aria-label="İlerleme %${value}">
           ${count===t.words.length?icon('check',18):`%${value}`}
@@ -132,8 +132,7 @@ export function home(ctx) {
       <button class="primary" data-a="${pending||daily.length?'daily':edit?'manage':'progress'}">${action} ${icon('right',19)}</button>
     </section>${goalPanel(stats,today,now)}
   </div>
-  <div id="topics">${topicList(ctx,ctx.allTopics)}</div>
-  ${ticket(course,stats)}`;
+  <div id="topics">${topicList(ctx,ctx.allTopics)}</div>`;
 }
 
 export function formatDue(card) {
@@ -275,7 +274,7 @@ export function detail(ctx,w) {
 export function progressPage({course, stats}) {
   const now=new Date();
   const {due, upcoming, today,daily}=queue(course,stats,now);
-  const viewed=course.words.filter(w=>wasSeen(w,stats)).length;
+  const viewed=visited(course.words,stats);
   const reviews=learnedCount(course.words,stats);
   const recall=Object.values(stats.history[day(now)]?.recall||{});
   const rate=items=>items.length?'%'+percent(items.filter(r=>r.success).length,items.length)+' ('+items.length+' kart)':'Henüz ölçülmedi';
@@ -304,8 +303,8 @@ export function progressPage({course, stats}) {
     ${practice?`<p>Serbest alıştırma · ${practice} yanıt</p>`:''}
     ${daily.length||stats.session?`<button data-a="daily" class="primary">${stats.session?'Devam et':due.length?'Tekrarları çalış':'Başla'} ${icon('right',18)}</button>`:''}
     <div class="metrics">${counts.map(([n,label,filter])=>`<a href="#words/${course.id}/${filter}"><strong>${number(n)}</strong><small>${label}</small></a>`).join('')}</div>
+    ${replayButtons(viewed)}
   </div>
-  ${journey(course,reviews,viewed)}
   <section class="panel history">
     <h2>Son 7 gün</h2>
     ${days.some(d=>d.amount)?`<div class="bars" aria-label="Günlük kelime sayısı">${days.map(d=>`<div><b>${d.amount||''}</b><i style="height:${percent(d.amount,max)}%"></i><small>${d.label}</small></div>`).join('')}</div>`:'<p>Bu hafta henüz planlı çalışma yok.</p>'}

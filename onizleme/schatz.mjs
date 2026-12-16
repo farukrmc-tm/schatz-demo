@@ -1,5 +1,5 @@
 import {dayPart,season,scenePicker} from './scenery.mjs';
-import {cities,learned,visited,postcard,showReward,clearReward} from './journey.mjs';
+import {milestones,visited,showReward,clearReward} from './journey.mjs';
 import {labels, buildCourse, readStats,day} from './model.mjs';
 import {openStore,writer} from './store.mjs';
 import {begin} from './learning.mjs';
@@ -186,9 +186,10 @@ function route() {
     category:course.byTopic.has(category)?category:''});
   put('schatz:preview:course',id);
   if (!location.hash) history.replaceState(null,'',`#study/${id}`);
+  // Old map bookmarks now open the progress overview for the same level.
+  if(view==='progress' && param==='route') history.replaceState(history.state,'',`#progress/${id}`);
   render();
   window.scrollTo(0,history.state?.top||0);
-  if(view==='progress' && param==='route') document.getElementById('route')?.scrollIntoView({block:'start'});
 }
 
 function choose(mode,event) {
@@ -299,13 +300,8 @@ function click(event) {
   switch (a) {
     case 'scenes':case 'time-sample':case 'season-sample':
       return showScenery(a,Number(id));
-    case 'postcard': {
-      const city=cities[Number(id)];
-      if(city && learned(course.words,stats)>=city.at) showDialog(dialogShell(city.name,postcard(Number(id))));
-      break;
-    }
     case 'replay':
-      if([10,50,100].includes(+id) && visited(course.words,stats)>=+id) showReward({stage:+id});
+      if(milestones.includes(+id) && visited(course.words,stats)>=+id) showReward({stage:+id});
       break;
     case 'theme': {
       const style=document.documentElement.dataset.theme==='dark'?'light':'dark';

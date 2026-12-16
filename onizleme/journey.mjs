@@ -1,14 +1,13 @@
 import {esc} from './german.mjs';
-import {icon} from './icons.mjs';
 import {keyFor,wasSeen} from './model.mjs';
 
-// The journey is calculated from the current level. Nothing extra to sync or undo.
-export const cities=[
-  {name:'Berlin',from:'Berlin',at:0,x:245,y:100,lx:259,ly:107,landmark:'Brandenburger Tor',tr:'Brandenburg Kapısı',paper:'#e6ddff'},
-  {name:'Hamburg',from:'Hamburg',at:10,x:152,y:63,lx:46,ly:63,landmark:'Hamburger Hafen',tr:'Hamburg Limanı',paper:'#cbeeff'},
-  {name:'Köln',from:'Köln',at:50,x:92,y:161,lx:40,ly:164,landmark:'Kölner Dom',tr:'Köln Katedrali',paper:'#ffdfc6'},
-  {name:'Frankfurt',from:'Frankfurt',at:100,x:134,y:202,lx:149,ly:204,landmark:'Frankfurter Skyline',tr:'Frankfurt silüeti',paper:'#ffd8e5'},
-  {name:'Münih',from:'München',at:200,x:216,y:261,lx:234,ly:275,landmark:'Frauenkirche',tr:'Münih Katedrali',paper:'#d7f3ed'}
+// These illustrations are solely rewards for completing a unit.
+const postcards=[
+  {from:'Berlin',landmark:'Brandenburger Tor',tr:'Brandenburg Kapısı',paper:'#e6ddff'},
+  {from:'Hamburg',landmark:'Hamburger Hafen',tr:'Hamburg Limanı',paper:'#cbeeff'},
+  {from:'Köln',landmark:'Kölner Dom',tr:'Köln Katedrali',paper:'#ffdfc6'},
+  {from:'Frankfurt',landmark:'Frankfurter Skyline',tr:'Frankfurt silüeti',paper:'#ffd8e5'},
+  {from:'München',landmark:'Frauenkirche',tr:'Münih Katedrali',paper:'#d7f3ed'}
 ];
 export const learned=(words,stats)=>words.reduce((n,w)=>n+Number(!!stats.learned?.[keyFor(w,'de')]),0);
 export const visited=(words,stats)=>words.filter(w=>wasSeen(w,stats)).length;
@@ -29,61 +28,13 @@ export function dailyRail(today,goal,from=today){
     <i></i><div><span>${trainBadge}</span></div></div>`;
 }
 
-export function position(total){
-  const index=cities.filter(c=>total>=c.at).length-1;
-  const here=cities[index],next=cities[index+1];
-  const end=next||here;
-  const ratio=next?(total-here.at)/(next.at-here.at):0;
-  const x=here.x+(end.x-here.x)*ratio,y=here.y+(end.y-here.y)*ratio;
-  return {index,here,next,x,y};
-}
-const waves=`<path d="M0 0q5 5 10 0t10 0t10 0m-24 7q5 5 10 0t10 0" stroke="#76bcda" stroke-width="2.5"/>`;
-const outline='M128 16l21 3 3 8 12-1-3 10 7 8 18-1 11-10 18 1 9-9 11 6 2 9 14 3 7 12-3 12 13 14-3 13 8 9-4 13 7 11-6 8 3 12-12-4-6 8-18 4-11 11-12-3-8 9 13 11 3 11 15 9 1 9 15 10-7 13-12 1-5 10-9 3 6 15-5 6-8-6-12 6-12-3-6 8-10-4-9 6-6-4-8 8-12-9-13-2-9-7-15 1-6-5-11 3-5-9 3-13-4-7 11-16-17-2-7-10 2-7-8-9 5-10-9-13 5-12-2-11 8-5 1-11 10-4-3-11 11-5-2-8 6-17-3-9 9-2 2-8 14 1 4 7 11-3 8 6 5-8-9-10 2-7-6-6 5-5Z';
-export function routeMap(total){
-  const {x,y,here,index,next}=position(total);
-  const points=items=>items.map(c=>c.x+','+c.y).join(' ');
-  const start=total===0?{x:x+52,y}:total===here.at||!next?cities[index-1]:here;
-  const tx=start.x-x,ty=start.y-y;
-  const angle=tx>0?-1:1;
-  return frame('0 0 360 310',`
-    <rect width="360" height="310" fill="#dbf0fc" stroke="none"/>
-    <g transform="translate(28 25)">${waves}</g><g transform="translate(282 49)">${waves}</g>
-    <path d="${outline}" transform="translate(0 5)" fill="#99c8c9" stroke="none"/>
-    <path d="${outline}" fill="#fff4cf" stroke="#635978" stroke-width="2.4"/>
-    <path d="M138 265q24-28 2-33t-20-22q-7-20-25-32t-5-43M236 146q-26-19-30-33t-20-8q-8 2-11-13t-30-27" stroke="#89cfe1" stroke-width="4"/>
-    ${pine(184,146,.84)}${pine(197,149,1.07)}${pine(183,165,.64)}${pine(230,64,.72)}${pine(219,67,.5)}
-    ${pine(125,249,.7)}${pine(137,243,.83)}${pine(145,251,.55)}
-    <path d="m151 273 16-24 8 10 10-18 16 29Z" fill="#b5a6ee" stroke-width="1.7"/>
-    <path d="m161 258 6-9 6 9-6-2Zm16-2 8-15 8 15-8-4Z" fill="white" stroke-width="1.5"/>
-    <polyline points="${points(cities)}" stroke="#bba7cc" stroke-width="5" stroke-dasharray="3 8"/>
-    <polyline points="${points(cities.slice(0,index+1))} ${x},${y}" stroke="#6951d7" stroke-width="5"/>
-    ${cities.map((c,i)=>`<circle cx="${c.x}" cy="${c.y}" r="6.5" fill="${i<=index?'#6043da':'#fff'}" stroke="#534567"/>
-    <text x="${c.lx}" y="${c.ly}" fill="#3c315b" stroke="#f7fbff" stroke-width="3.8" paint-order="stroke" font-size="15.5" font-weight="700" font-family="DM,sans-serif">${c.name}</text>`).join('')}
-    <g transform="translate(${x} ${y-7})"><g class="train-trip" style="--tx:${tx}px;--ty:${ty}px"><g transform="scale(${angle} 1)">${train}</g></g></g>
-    <g transform="translate(308 220)"><circle r="18" fill="#ffffffa6" stroke="#92bcdb"/><path fill="#fa7f75" d="M0-15 5 0H-5Z"/><path d="M0 15 5 0H-5Z" fill="#ada2f2"/></g>
-  `,'route-map');
-}
-
-export function ticket(course,stats){
-  const {here,next}=position(learned(course.words,stats));
-  return `<a class="ticket panel" href="#progress/${course.id}/route">${trainBadge}<span><strong>Almanya yolculuğu</strong><small>${here.name}${next?' → '+next.name:' · Rota tamamlandı'}</small></span>${icon('right',20)}</a>`;
-}
-export function journey(course,total,seen){
-  const {next,index}=position(total);
-  return `<section class="journey panel" id="route">
-    <div class="title-row"><h2>Almanya yolculuğu</h2><strong>${index+1} / 5 şehir</strong></div>
-    <div class="route-layout">
-      ${routeMap(total)}
-      <div><p>${next?`<strong>${next.name}</strong> için ${next.at-total} kelime daha öğren.`:'Beş şehrin de kartpostalı senin!'}</p>
-        <p class="hint">${course.label} · ${total} kelime öğrendin. Bir kelimeyi başka bir gün doğru hatırladığında tren ilerler.</p>
-        <div class="stations">${cities.map((c,i)=>`<button data-a="postcard" data-id="${i}" ${total<c.at?'disabled':''}>
-          <span>${c.name}</span><small>${total>=c.at?'Kartpostalı aç':c.at+' kelime'}</small>
-          ${total>=c.at?icon('next',17):frame('0 0 24 24','<path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M12 14v3"/>','locked')}</button>`).join('')}</div>
-      </div>
-    </div>
-    <div class="souvenirs">${[10,50,100].map(n=>`<button data-a="replay" data-id="${n}" ${seen<n?'disabled':''} aria-label="${n} kelime kutlaması">${badge(n)}<span>${n} kelime</span></button>`).join('')}</div>
-    <p class="hint">Günlük turlarda gördüğün farklı kelime sayısı ${seen}. Açılan kutlamalara dokunup tekrar izleyebilirsin.</p>
-  </section>`;
+export const milestones=[10,50,100];
+export function replayButtons(seen){
+  const earned=milestones.filter(n=>n<=seen);
+  if(!earned.length)return '';
+  return `<div class="replays" role="group" aria-label="Kelime kutlamaları">
+    ${earned.map(n=>`<button data-a="replay" data-id="${n}" aria-label="${n} kelime kutlamasını tekrar izle">${badge(n)}<span>${n} kelime</span></button>`).join('')}
+  </div>`;
 }
 
 const spire=x=>`<g transform="translate(${x} 100)">
@@ -126,7 +77,7 @@ const landmarks=[
 function skyline(index){
   const harbor=index===1;
   return frame('0 0 360 178',`
-    <rect width="360" height="178" fill="${cities[index].paper}" stroke="none"/>
+    <rect width="360" height="178" fill="${postcards[index].paper}" stroke="none"/>
     <circle cx="238" cy="76" r="57" fill="#ffce66" stroke="none"/>
     <g class="breeze" fill="#fffaf0" stroke="none"><path d="M10 64q1-13 16-11 3-23 26-18 13 2 15 17 18-3 19 12Zm242-25q3-9 14-8 6-20 24-9 4 2 6 9 13-1 15 8Z"/></g>
     <path class="fly" d="M85 29q8 0 11 6 2-9 9-10m-33 17q4 0 7 4 2-5 7-6"/>
@@ -142,17 +93,16 @@ function skyline(index){
     <path d="M28 169h57m18 0h12m96 0h62m17-5h33" stroke="#fff9ea" stroke-width="3"/>
   `,'postcard-view');
 }
-export function postcard(index,topic){
-  const city=cities[index];
+export function unitCard(topic){
+  const index=topic.index%postcards.length;
+  const city=postcards[index];
   return `<figure class="postcard">
     ${skyline(index)}
     <figcaption><strong lang="de">Grüße aus ${city.from}!</strong>
       <span><span lang="de">${city.landmark}</span> · ${city.tr}</span>
-      ${topic?`<small>${esc(topic.title)} · Tamamlandı</small>`:''}</figcaption>
+      <small>${esc(topic.title)} · Tamamlandı</small></figcaption>
     </figure>`;
 }
-export const unitCard=topic=>postcard(topic.index%cities.length,topic);
-
 
 function badge(n){
   const mark=n===10?'<path fill="#ffd05e" d="m18 3 4.5 9 10 1.5-7.2 7 1.7 10-9-4.8-9 4.8 1.7-10-7.2-7L13.5 12Z"/>':
@@ -167,22 +117,20 @@ export function reward(course,before,after,event){
   const today=stats=>stats.history[event.date]?.unique||0;
   const target=today(before)<after.goal && today(after)>=after.goal;
   const newLevel=!wasSeen(w,before) && wasSeen(w,after)?visited(course.words,after):0;
-  const stage=[10,50,100].includes(newLevel)?newLevel:0;
-  let complete,city;
+  const stage=milestones.includes(newLevel)?newLevel:0;
+  let complete;
   if(!before.learned?.[keyFor(w,'de')] && after.learned?.[keyFor(w,'de')]){
     if(learned(topic.words,after)===topic.words.length)complete=topic;
-    const total=learned(course.words,after);
-    city=cities.find(c=>c.at===total);
   }
-  return target||stage||complete||city?{target,stage,complete,city}:null;
+  return target||stage||complete?{target,stage,complete}:null;
 }
 const hues=['#ff8d81','#e7bc39','#977cf4','#48bca6'];
 function fireworks(){
   return frame('-55 -55 110 110',repeat(14,i=>`<g transform="rotate(${i*360/14})"><path d="M0-16V-41" class="rocket-ray" stroke-width="4" stroke="${hues[i%4]}"/></g>`),'firework');
 }
-export function celebrate({stage,complete,target,city}){
+export function celebrate({stage,complete,target}){
   const level=stage||10;
-  const title=[stage?stage+' kelime çalıştın!':'',target?'Günlük hedef tamam!':'',city?city.name+' açıldı!':'',complete?'Üniteyi tamamladın!':''].filter(Boolean);
+  const title=[stage?stage+' kelime çalıştın!':'',target?'Günlük hedef tamam!':'',complete?'Üniteyi tamamladın!':''].filter(Boolean);
   return `<div role="status" class="achievement ${complete?'earned-card':''}">
     <div class="prize">${badge(level)}<div>${title.map(t=>`<strong>${t}</strong>`).join('')}</div></div>
     ${complete?unitCard(complete):''}

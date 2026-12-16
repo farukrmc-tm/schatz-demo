@@ -93,41 +93,16 @@
 .daily-rail i{display:block;height:100%;background:var(--accent);width:var(--distance);border-radius:8px;animation:rail-fill .52s ease-in-out}
 .daily-rail>div{position:absolute;inset:0 19px}
 .daily-rail span{position:absolute;bottom:2px;left:var(--distance);width:38px;transform:translateX(-50%);animation:rail-stop .52s ease-in-out}
-.train-badge{width:46px;display:block;flex:none}
-.daily-rail .train-badge{width:100%}
+.daily-rail .train-badge{width:100%;display:block}
 @keyframes rail-stop{from{left:var(--start-at)}}
 @keyframes rail-fill{from{width:var(--start-at)}}
 @media(max-height:520px){.daily-rail{margin:12px 0 10px}.daily-rail span{width:26px;bottom:0}}
-.ticket.panel{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 18px;border-radius:17px}
-.ticket span{display:grid;gap:2px;flex:1}
-.ticket .ico{color:var(--accent)}
-.ticket:hover,.ticket:focus-visible{border-color:var(--accent)}
-.ticket:hover .train-badge{animation:ticket-ride .7s ease}
-@keyframes ticket-ride{from{transform:translateX(-6px)}65%{transform:translateX(4px)}}
-.journey{margin-top:18px;scroll-margin-top:88px;padding:clamp(14px,3.6vw,24px)}
-.journey h2{font:680 1.28rem/1.2 var(--display);color:var(--card-ink)}
-.journey>.title-row{margin-bottom:16px;flex-wrap:wrap}
-.journey>.title-row strong{color:var(--accent);font-size:.9rem}
-.route-layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,4vw,46px);align-items:center}
-.route-layout .route-map{width:100%;max-width:472px;display:block;border-radius:18px;justify-self:center}
-.journey .hint{font-size:.875rem;line-height:1.45;margin:6px 0 0}
-.stations{display:grid;margin-top:10px}
-.stations button{min-height:48px;display:flex;align-items:center;text-align:left;gap:8px;border-bottom:1px solid var(--line);font-size:.97rem}
-.stations button>span{flex:1}
-.stations button:enabled small,.stations button:enabled .ico{color:var(--accent);font-weight:620}
-.stations button:disabled{color:var(--muted)}
-.stations button:enabled:hover{text-decoration:underline}
-.stations .locked{width:17px;height:17px;stroke:currentColor}
-.train-trip{animation:train-arrive 1.4s cubic-bezier(.22,.71,.26,1)}
-@keyframes train-arrive{0%{transform:translate(var(--tx),var(--ty))}82%{transform:translateY(-1px)}}
-.souvenirs{display:flex;gap:8px;margin:20px 0 10px}
-.souvenirs button{background:var(--tint);color:var(--accent);padding:10px;flex:1;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;font-size:.92rem;line-height:1.25}
-.souvenirs button:disabled{color:var(--muted);background:var(--bg)}
-.souvenirs button:disabled svg{opacity:.56}
+.replays{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.replays button{background:var(--tint);color:var(--accent);padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;font-size:.92rem;line-height:1.25}
 .award-mark{width:32px;height:32px;flex:none}
-.souvenirs button:enabled:hover{box-shadow:inset 0 0 0 2px var(--accent)}
-@media(max-width:680px){.route-layout{grid-template-columns:1fr}.souvenirs button{flex-direction:column;font-size:.83rem;gap:6px;padding:10px 2px}.stations button{min-height:45px}}
-/* Postcards double as permanent unit rewards. */
+.replays button:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+@media(max-width:680px){.replays button{flex:1;flex-direction:column;font-size:.83rem;gap:6px;padding:10px 2px}}
+/* Unit completion postcards. */
 .postcard{position:relative;padding:10px;background:#fffaf0;border:1px solid #e3d9c9;box-shadow:0 4px 0 #6e486416,0 8px 18px #3321480e;margin:18px auto 6px;max-width:430px;border-radius:11px;color:#40345b;animation:unpack .68s cubic-bezier(.23,.9,.32,1.13)}
 .postcard svg{display:block;width:100%;border-radius:4px}
 .postcard figcaption{display:grid;gap:4px;text-align:left;padding:14px 6px 5px}
