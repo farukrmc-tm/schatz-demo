@@ -1,4 +1,4 @@
-import {berlin,modeArt,modeTone,topicArt} from './art.mjs';
+import {studyArt,modeArt,modeTone,topicArt} from './art.mjs';
 import {resume} from './learning.mjs';
 import {fields} from './vocab.mjs';
 import {icon} from './icons.mjs';
@@ -61,6 +61,7 @@ export function shell({course,stats,view}, content) {
 
 export function emptyLevel(view,course) {
   return `<section class="panel empty">
+    ${view==='study' && (course.id==='b1'||course.id==='b2')?studyArt(course.id):''}
     <h2>${course.label} kelimeleri henüz eklenmedi</h2>
     <p>${view==='progress'?'Bu seviyede çalışmaya başladığında ilerlemen burada görünecek.':'Bu seviyenin kelime listesi eklendiğinde çalışmaya başlayabilirsin.'}</p>
     <button data-a="upload" class="primary">Kelimelerimi ekle ${icon('right',18)}</button>
@@ -117,7 +118,7 @@ export function home(ctx) {
   ].filter(Boolean).join(' · ');
   return `<div class="dashboard">
     <section class="hero">
-      ${berlin}
+      ${studyArt(course.id)}
       <div class="hero-copy">
         <h2>${title}</h2>
         <p>${pending?pending.items.length+' kart kaldı':daily.length?subtitle:edit?'Bu çalışma için eksik alanları ekle.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'Bugünkü sınıra ulaştın.'}</p>

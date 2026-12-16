@@ -60,6 +60,204 @@ export const berlin=`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218
   </g>
 </svg>`;
 
+// The same frame and palette as the Berlin tram, with one arrival per level.
+const scene=body=>`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218" fill="none" preserveAspectRatio="xMaxYMax meet">
+  <g stroke="var(--drawing)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    ${body}
+  </g>
+</svg>`;
+const cloud=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0q1-11 14-10c2-24 36-21 38-4q18-5 20 14Z" fill="var(--cloud)" stroke="none"/>`;
+const gulls=(x,y)=>`<path transform="translate(${x} ${y})" stroke="var(--birds)" d="M0 0q7-1 11 5 3-8 10-10m-2 20q5-1 8 3 3-6 7-6"/>`;
+const sun=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="none" fill="var(--sun)"/>`;
+const water=`<path d="M16 177H319v44H58Z" fill="#78cee7" stroke="none"/>
+  <path d="M16 177h305m-312 0h1" stroke-width="2"/>
+  <path d="M60 187h28m168 1h19m-192 16h40m16 7h76m18-6h37m12-12h25" stroke="#e5faff" stroke-width="3"/>
+  <path d="M50 195h10m7 0h9m119 10h27m31 7h34m12-9h17" stroke-width="2"/>`;
+
+// A2 · Hamburg
+const harbour=scene(`
+  ${sun(216,87,64)}
+  <path stroke="none" fill="var(--skyline)" d="M44 177v-30h16v-22h20v12h12V98h10V80h8v18h9v33h14v-19h18v16h58V92h14v33h50v-24h24v21h19v55Z"/>
+  ${cloud(35,91,.85)}${cloud(163,56,.77)}${cloud(262,80)}
+  ${gulls(67,35)}
+  <g transform="translate(126 0)">
+    <path d="M-24 166-13 74h26l11 92Z" fill="#fff8e6"/>
+    <path d="M-16 99h32l3 23h-38ZM-22 144h44l2 22h-48Z" fill="#ff7468"/>
+    <path d="M0 90v-5" stroke-width="4"/>
+    <path d="M-12 71V49h24v22" fill="#ffe587"/>
+    <path d="M-5 55v7" stroke="white" stroke-width="3.5"/>
+    <path d="M0 28v7m-16 14 16-14 16 14Z" fill="#fa7366"/>
+    <path d="M-19 68V58h38v10" fill="none"/>
+    <path d="M-19 68h38v7h-38Z" fill="#9687dd"/>
+    <path d="M-11 68V58M0 68V58m11 10V58"/>
+  </g>
+  ${house(184,124,48,'#ffd590','#ba6365')}
+  ${house(232,102,51,'#ffad9a','#bb5d62')}
+  ${house(283,121,50,'#c2b7ff','#7667bd')}
+  <path d="M40 178q2-13 17-12 3-17 24-11 10-21 31-8 8-8 20 0l89 14q12-14 27-5 9-20 31-12 10-15 38-5v39" fill="var(--hedge)"/>
+  ${tree(87,173,.88)}${tree(288,174,.98)}
+  ${water}
+  <g transform="translate(170 193)"><g class="ferry">
+    <path d="M19-43v-28h17v28" fill="#ff7565"/>
+    <path d="M17-73h21v7H17Z" fill="#7767bd"/>
+    <path d="M-14-62v-25m0 3 21 6-21 6" fill="#ffbf37"/>
+    <path d="M-45-36l5-25h41l8 25" fill="#fff6df"/>
+    <path d="M-44-61H5" stroke-width="4"/>
+    <path d="M-35-55h12v12h-15Zm19 0h12l2 12h-14Z" fill="#7064ae"/>
+    <rect x="-60" y="-38" width="119" height="23" rx="6" fill="#fff9e9"/>
+    ${repeat(6,i=>`<rect x="${-51+18*i}" y="-32" width="12" height="11" rx="2" fill="#64589b" stroke-width="1.7"/>`)}
+    <path d="M-78-22Q-35-15 68-18L57 1H-57Q-69-2-78-22Z" fill="#fa7465"/>
+    <path d="M-70-10q48 4 132 1" stroke="#fff2cb" stroke-width="4"/>
+    <circle cx="33" cy="-15" r="10" fill="#fff2da"/>
+    <path d="M33-23v16m-8-8h16" stroke="#ff7664" stroke-width="5"/>
+    <circle cx="33" cy="-15" r="4" fill="#62549a" stroke-width="1.7"/>
+    <path d="M-72 1H59" stroke-width="3"/>
+  </g></g>
+  <path d="M106 198h28m8 0h11m62-1h18" stroke="#efffff" stroke-width="3"/>
+`);
+
+// B1 · Bavarian Alps
+const fir=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M0 0v-13" stroke-width="4"/>
+  <path d="M0-65-15-37h8l-14 26h42L7-37h8Z" fill="var(--canopy)"/>
+  <path d="m-11-23 5-9m5-17 2-4" stroke="#e4fff2" stroke-width="3"/>
+</g>`;
+const alps=scene(`
+  ${sun(132,99,59)}
+  ${cloud(48,68,.77)}${cloud(196,80)}${cloud(278,48,.8)}
+  <path d="M30 181 91 99l28 29 49-62 72 111Z" stroke="none" fill="var(--skyline)"/>
+  <path d="m62 180 68-88 68 88" fill="#a097df"/>
+  <path d="M101 130l29-38 29 38-21-9-9 10-9-9Z" fill="#fafaff"/>
+  <path d="m168 177 90-128 70 111v38Z" fill="#9687d8"/>
+  <path d="m220 103 38-54 38 61-22-13-6 10-15-17-11 15-9-9Z" fill="#fffaff"/>
+  <path d="M32 192q35-54 89-37l76 24q59-53 120-47v91H65Z" fill="var(--hedge)"/>
+  <path d="M60 171 64 85h6l4 86Z" fill="#f5f1ff"/>
+  <path d="M55 88 316 1" stroke="var(--birds)" stroke-width="3"/>
+  <path d="M55 87l22-7" stroke-width="8"/>
+  <path d="M55 87l22-7" stroke="#b7adf6" stroke-width="3"/>
+  ${fir(94,173,.89)}${fir(268,166,.81)}${fir(111,187,.67)}
+  <path d="M61 211q40-30 97-22 94-24 160-17v49H72Z" fill="#e2eeff"/>
+  <g transform="translate(226 190) scale(.9)">
+    <path d="M-33 0v-33L0-56l33 23V0Z" fill="#ffdd98"/>
+    <path d="M14-45v-13h11v21" fill="#f99a75"/>
+    <path d="M-40-35 0-63l40 28-5 7L0-52l-35 24Z" fill="#fa7864"/>
+    <path d="M-39-37 0-65l39 28" stroke="#fff" stroke-width="5"/>
+    <circle cy="-34" r="5" fill="var(--glass)"/>
+    <path d="M-6 0v-19H6V0m-30-19h10v12h-10Zm38 0h10v12H14Z" fill="var(--glass)"/>
+  </g>
+  ${fir(66,198,1.07)}${fir(44,206,.67)}${fir(281,205,1.38)}${fir(306,194,.89)}
+  <path d="M10 207q47-12 98-6 33-13 80-6 44-12 83 5 26-8 51-3v25H32Z" fill="#fcfbff"/>
+  <path d="M48 211h24m11-3h8m64 2h51m25-6h13m38 7h20" stroke="var(--road)"/>
+  <g transform="translate(184 45)"><g class="cable-car">
+    <g transform="rotate(-18.435)">
+      <rect x="-16" y="-4" width="32" height="8" rx="4" fill="#fff4d2"/>
+      <path d="M-10 0h1M9 0h1" stroke-width="3"/>
+    </g>
+    <g class="car-swing">
+      <path d="M0 5v6q0 5-5 5h-4v10" stroke-width="5"/>
+      <rect x="-27" y="22" width="54" height="9" rx="4" fill="#ffdc7f"/>
+      <path d="M-29 28h58q8 0 9 10l3 22q0 24-16 24h-50q-16 0-16-24l3-22q1-10 9-10Z" fill="#ff7566"/>
+      <path d="M-39 63h78l-2 7h-74Z" stroke="none" fill="#fff1cb"/>
+      <path d="M-32 39q0-4 5-4h12v22h-20Zm23-4H9v22H-9Zm24 0h12q5 0 5 4l3 18H15Z" fill="#615491"/>
+      <path d="m-28 48 5-7m21 7 5-7m18 7 5-7" stroke="#bfb8ff" stroke-width="3.4"/>
+      <path d="M-7 76H7" stroke="#ffdec7" stroke-width="3"/>
+    </g>
+  </g></g>
+`);
+
+// B2 · Rhine valley
+const turret=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-14 72V0h28v72" fill="#ffe4ac"/>
+  <path d="M-18 0 0-43 18 0Z" fill="#8073cf"/>
+  <path d="M-17 0h34v7h-34Z" fill="#fff2d7"/>
+  <path d="M-3 22v-7a3 3 0 0 1 6 0v7Zm0 23v-7a3 3 0 0 1 6 0v7Z" fill="var(--glass)" stroke-width="1.5"/>
+</g>`;
+const rhine=scene(`
+  ${sun(230,91,65)}
+  ${cloud(46,70,.68)}${cloud(175,76,.85)}${cloud(258,51,.94)}
+  <path d="M22 178q48-81 136-40 99-61 162-25v69Z" fill="var(--skyline)" stroke="none"/>
+  ${gulls(185,24)}
+  <path d="M249 48V12l23 7-23 9" fill="#f88071"/>
+  ${turret(249,77,1.04)}
+  <path d="M214 167v-54h74v54" fill="#ffbf98"/>
+  <path d="M211 115v-11h10v5h10v-5h10v5h10v-5h10v5h10v-5h10v5h10v6Z" fill="#fff0d3"/>
+  <path d="M241 153v-20a9 9 0 0 1 18 0v20" fill="#995c74"/>
+  ${turret(213,107,.88)}${turret(285,98,.9)}
+  <path d="M62 179q40-41 91-25l29 7q30-30 67-20 26-12 68-10v50Z" fill="var(--hedge)"/>
+  ${tree(189,163,.81)}${tree(305,151,1.03)}
+  <path d="M85 176q9-14 20-12t25-8q21-12 45 6 20-7 42 1 47-23 98-9v28H80Z" fill="var(--canopy)"/>
+  <path d="M67 183v-22h248v28Z" fill="#ffc18f"/>
+  ${repeat(5,i=>`<path transform="translate(${74+i*50} 179)" d="M0 0a19 13 0 0 1 38 0" fill="var(--glass)"/>`)}
+  <path d="M67 160h250v5H67Z" fill="#fff2da"/>
+  ${water}
+  <path d="M120 185h32m16 0h20m31 4h20m-114 8h68m66 1h12" stroke="#e3fcff" stroke-width="3"/>
+  <g transform="translate(132 63)"><g class="balloon">
+    <path d="m-14 49 6 21M14 49 8 70"/>
+    <path d="M-11 66h22L9 80H-9Z" fill="#efa25c"/>
+    <path d="M-11 69h22"/>
+    <path d="M-12 53C-27 34-46 20-46-4a46 43 0 0 1 92 0C46 20 27 34 12 53Z" fill="#ff7665"/>
+    <path d="M-7 53C-22 24-29 19-29-5c0-24 15-42 29-42S29-29 29-5c0 24-7 29-22 58Z" fill="#fff3d3"/>
+    <path d="M0 52C-12 16-15-22 0-47 15-22 12 16 0 52Z" fill="#ffbf37"/>
+    <path d="M-45 5q7 13 17 4 9 15 19 4 9 13 18 0 10 11 19-4 10 9 17-4" stroke="#fff3d3" stroke-width="3.6"/>
+    <path d="M-14 49h28l-2 7h-24Z" fill="#ffc755"/>
+  </g></g>
+  <path d="M31 180q8-17 31-15 12-19 29 1 14-3 20 10 14 1 16 10H35Z" fill="var(--hedge)"/>
+  ${tree(65,181,.91)}
+  <path d="M26 186h103m-113 0h3"/>
+`);
+
+// TestDaF · University
+const sparkle=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+  <path class="glint" d="M0-12Q1-1 9 0 1 1 0 12-1 1-9 0-1-1 0-12Z" fill="#ffc643" stroke-width="1.8"/>
+</g>`;
+const campus=scene(`
+  ${sun(236,98,64)}
+  ${cloud(47,113,.87)}${cloud(171,61,.7)}${cloud(262,85)}
+  <path d="M53 200v-37h14v-35h13v12h12v-16h54V96h19v28h107v-22h27v31h23v70Z" stroke="none" fill="var(--skyline)"/>
+  <path d="M98 194v-66h220v66" fill="#ffad98"/>
+  <path d="M93 130l12-17h209v17Z" fill="#c96971"/>
+  <path d="M98 157h215M96 130h220v5H96Z" fill="#fff2d6"/>
+  ${repeat(2,r=>repeat(10,i=>`<rect x="${109+i*21}" y="${140+r*25}" width="9" height="13" rx="1.6" fill="var(--glass)" stroke-width="1.8"/>`))}
+  <g transform="translate(215 0)">
+    <path d="M0 41V26" stroke-width="3"/>
+    <circle cy="25" r="4" fill="#ffbd48"/>
+    <path d="M-8 51V39a8 8 0 0 1 16 0v12Z" fill="#66ccb7"/>
+    <path d="M-32 80a32 34 0 0 1 64 0Z" fill="#66ccb7"/>
+    <path d="M-14 80c0-18 6-34 14-34s14 16 14 34"/>
+    <path d="M-32 79h64v43h-64Z" fill="#ffdc9a"/>
+    <path d="M-36 78h72v7h-72Z" fill="#fff3db"/>
+    <path d="M-44 126h88v66h-88Z" fill="#ffc590"/>
+    <path d="M-10 192v-23a10 10 0 0 1 20 0v23Z" fill="#635498"/>
+    ${[-42,-24,14,32].map(x=>`<path d="M${x} 133h10v57h-10Z" fill="#fff7df"/>`).join('')}
+    <path d="M-53 128 0 91l53 37Z" fill="#fff3d7"/>
+    <path d="M-50 128H50v8H-50Z" fill="#ffd18a"/>
+    <circle cy="113" r="10" fill="#fff"/>
+    <path d="M0 107v6l5 2"/>
+    <path d="M-50 195v-6H50v6" fill="#fff3d7"/>
+    <path d="M-55 201v-6H55v6" fill="#ffda9b"/>
+  </g>
+  <path d="M31 207q1-21 23-21 8-25 28-15 12-10 27 4 29-15 40 6 14 1 16 19h98q10-21 27-17 12-8 27-3v32" fill="var(--hedge)"/>
+  ${tree(76,199,.94)}${tree(133,196,1.33)}${tree(290,197,1.25)}
+  <path d="M11 201h307v21H39Z" stroke="none" fill="var(--road)"/>
+  <path d="M11 201h310M2 201h2m57 9h27m19 2h38m118-3h33" stroke-width="2"/>
+  <path d="M145 218l24-17h92l24 17" fill="#fff1d7"/>
+  <g transform="translate(122 57)"><g class="grad-cap">
+    <g transform="rotate(-14)">
+      <path d="M-29 1v28q29-12 58 0V1Z" fill="#61549d"/>
+      <path d="M-51-3 0-23 51-3 0 16Z" fill="#8777e6"/>
+      <path d="m-34-4 22-9" stroke="#c7bcff" stroke-width="3.5"/>
+      <path d="M0-3 37 5v26" stroke-width="5"/>
+      <path d="M0-3 37 5v26" stroke="#ffcc50"/>
+      <ellipse cy="-3" rx="5" ry="3" fill="#ffcf50"/>
+      <path d="M32 41q0-15 5-15t5 15Z" fill="#ffc64a"/>
+    </g>
+  </g></g>
+  ${sparkle(74,37,.84)}${sparkle(116,14,.74)}${sparkle(90,95,.62)}
+`);
+
+const scenes={a1:berlin,a2:harbour,b1:alps,b2:rhine,testdaf:campus};
+export const studyArt=level=>scenes[level]||berlin;
+
 const pictures={
   cards:`<rect x="10" y="5" width="27" height="34" rx="4" fill="var(--tone)" transform="rotate(16 24 22)"/>
     <g transform="rotate(-11 21 26)"><rect x="6" y="10" width="27" height="32" rx="4" fill="white"/>
