@@ -1,3 +1,4 @@
+import {berlin,modeArt,modeTone,topicArt} from './art.mjs';
 import {resume} from './learning.mjs';
 import {fields} from './vocab.mjs';
 import {icon} from './icons.mjs';
@@ -12,7 +13,6 @@ export const progress = (n,d) => `<span class="track" role="progressbar" aria-la
 export const iconButton = (a,name,label,other='') =>
   `<button type="button" class="icon-btn" data-a="${a}" aria-label="${esc(label)}" title="${esc(label)}" ${other}>${icon(name)}</button>`;
 export const back = (link, text) => `<a class="back" href="${link}">${icon('left',17)}${esc(text)}</a>`;
-export const speakButton = id=>iconButton('speak','voice','Almanca telaffuzu dinle',`data-id="${esc(id)}"`);
 
 export function saveButton(id, stats) {
   const active = stats.saved.includes(id);
@@ -23,8 +23,8 @@ export function saveButton(id, stats) {
 export function modeButtons(plans) {
   return `<div class="modes" role="group" aria-label="Çalışma seçenekleri">${Object.entries(modes).map(([id,title])=>{
     const {reason}=plans[id];
-    return `<button class="mode" data-a="setup" data-id="${id}" ${reason?'disabled':''}>
-      ${icon(id,21)}<span>${title}${reason?`<small>${esc(reason)}</small>`:''}</span></button>`;
+    return `<button class="mode ${modeTone(id)}" data-a="setup" data-id="${id}" ${reason?'disabled':''}>
+      ${modeArt(id)}<span>${title}${reason?`<small>${esc(reason)}</small>`:''}</span></button>`;
   }).join('')}</div>`;
 }
 
@@ -73,27 +73,31 @@ export function topicList({course,stats}, all) {
   return `<section class="section"><div class="title-row"><h2>Konular</h2>
     ${course.topics.length>6?`<button data-a="all-topics" aria-expanded="${all}" class="link">${all?'Daha az':'Tümü ('+course.topics.length+')'} ${icon(all?'down':'right',17)}</button>`:''}</div>
     <div class="topics">${course.topics.slice(0,all?undefined:6).map(t=>{
-      const count=learnedCount(t.words,stats);
+      const count=learnedCount(t.words,stats), value=percent(count,t.words.length);
       const parts=/^Ünite (\d+) · (.+)$/.exec(t.title);
       return `<a class="topic" href="#topic/${course.id}/${t.id}">
-        ${parts?`<span class="unit-no"><span class="sr-only">Ünite </span>${parts[1].padStart(2,'0')}</span>`:''}
-        <div class="topic-name"><h3>${esc(parts?.[2]||t.title)}</h3><small>${t.words.length} kelime · ${t.sets.length} set</small></div>
-        <div class="topic-foot"><small>%${percent(count,t.words.length)}</small>${progress(count,t.words.length)}</div>
-        ${icon('next',17)}
+        ${topicArt(t,course.id)}
+        <div class="topic-name">
+          <h3>${parts?`<span class="unit-no"><span class="sr-only">Ünite </span>${parts[1]}.</span> `:''}${esc(parts?.[2]||t.title)}</h3>
+          <small>${t.words.length} kelime · ${t.sets.length} set</small>
+        </div>
+        ${count?`<span class="topic-meter${count===t.words.length?' complete':''}" style="--value:${value}%" role="img" aria-label="İlerleme %${value}">
+          ${count===t.words.length?icon('check',18):`%${value}`}
+        </span>`:`<span class="topic-enter">${icon('next',18)}<span class="sr-only">Henüz başlanmadı</span></span>`}
       </a>`;
     }).join('')}</div></section>`;
 }
 
 function goalPanel(stats,today,now) {
   const weekday=(now.getDay()+6)%7;
-  return `<section class="goal">
-    <div class="title-row"><h2>Günlük hedef</h2>
+  return `<section class="goal panel">
+    <div class="title-row"><h2>${icon('target',20)} Günlük hedef</h2>
       <strong>${today} <span>/ ${stats.goal} kelime</span></strong>${iconButton('goal','pencil','Günlük hedefi değiştir')}
     </div>
     ${progress(Math.min(today,stats.goal),stats.goal)}
     <div class="week">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map((short,i)=>{
       const d=shift(now,i-weekday), count=stats.history[day(d)]?.unique || 0;
-      return `<div class="${count?'done ':''}${weekday===i?'today':''}" aria-label="${d.toLocaleDateString('tr-TR',{weekday:'long'})}, ${count} kelime">
+      return `<div class="${count?'done ':''}${weekday===i?'today':''}" role="img" aria-label="${d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}, ${count} kelime">
         <span>${short}</span><b>${count?icon('check',15):d.getDate()}</b></div>`;
     }).join('')}</div></section>`;
 }
@@ -111,8 +115,9 @@ export function home(ctx) {
     review && review+' tekrar',
     daily.length>review && (daily.length-review)+' yeni kelime'
   ].filter(Boolean).join(' · ');
-  return `<div class="dashboard panel">
+  return `<div class="dashboard">
     <section class="hero">
+      ${berlin}
       <div class="hero-copy">
         <h2>${title}</h2>
         <p>${pending?pending.items.length+' kart kaldı':daily.length?subtitle:edit?'Bu çalışma için eksik alanları ekle.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'Bugünkü sınıra ulaştın.'}</p>
@@ -135,7 +140,7 @@ export function topicPage({course,stats,topic}) {
   const n=learnedCount(topic.words,stats), total=topic.words.length;
   return `<div class="unit-nav">${back('#study/'+course.id,course.label)}
     <a class="link" href="#words/${course.id}/all/${topic.id}">Kelimeleri gör ${icon('right',17)}</a></div>
-    <header class="unit-title"><h1>${esc(topic.title)}</h1>
+    <header class="unit-title"><div class="unit-name">${topicArt(topic,course.id)}<h1>${esc(topic.title)}</h1></div>
       <div class="unit-count"><span>${total} kelime · ${topic.sets.length} set</span>
         <strong>%${percent(n,total)}</strong></div>
       ${progress(n,total)}
@@ -241,7 +246,7 @@ export function detail(ctx,w) {
   const data={...w,plural:w.term.includes(', '+w.plural)?'':w.plural};
   const details=[...['plural','present','past','perfect','prefix','level','group','note','target','alternatives'].map(k=>[fields[k],data[k]]),...(w.extra||[])];
   return dialogShell(ctx.course.byTopic.get(w.category)?.title||ctx.course.label,`<div class="detail">
-    <div class="title-row"><h3 lang="de">${articleText(w)}</h3>${speakButton(w.id)}${w.archived?'':saveButton(w.id,ctx.stats)}</div>
+    <div class="title-row"><h3 lang="de">${articleText(w)}</h3>${w.archived?'':saveButton(w.id,ctx.stats)}</div>
     <div role="status" class="warn"></div>
     <p>${esc(w.tr||'Anlam eklenmedi')}</p>
     ${details.filter(([,v])=>v).map(([k,v])=>`<p><b>${esc(k)}</b> · ${esc(v)}</p>`).join('')}

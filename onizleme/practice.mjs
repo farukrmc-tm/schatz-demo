@@ -1,10 +1,10 @@
 import {buildDeck, buildTest, makeBoard, selectTile, fmtDuration, fallDuration} from './vendor/studydeck.mjs';
 import {grades, recordPractice, Rating, percent} from './model.mjs';
-import {esc, modes, progress, iconButton, saveButton, speakButton} from './ui.mjs';
+import {esc, modes, progress, iconButton, saveButton} from './ui.mjs';
 import {icon} from './icons.mjs';
+import {articleText,notes} from './german.mjs';
 
 const sizeClass = s => s.length>64?'very-long':s.length>31?'long':'';
-import {articleText,notes} from './german.mjs';
 const letters = 'ABCD';
 
 export class Practice {
@@ -63,15 +63,18 @@ export class Practice {
 
   flashFace() {
     const w=this.word;
-    const front=this.reverse?w.tr:w.term;
-    const germanVisible=!this.reverse || this.flipped;
-    return `<div class="card-surface panel">
-      <button class="flash-card ${this.flipped?'flipped':''}" data-a="flip" aria-pressed="${this.flipped}">
-        <strong lang="${this.reverse?'tr':'de'}" class="${sizeClass(front)}">${this.reverse?esc(w.tr):articleText(w)}</strong>
-        ${this.flipped?`<span class="translation" lang="${this.reverse?'de':'tr'}">${this.reverse?articleText(w):esc(w.tr)}</span>`:''}
-      </button>
-      ${germanVisible?speakButton(w.id):''}
-      ${this.flipped?`<div class="word-notes">${notes(w)}</div>`:''}
+    const german=this.flipped===this.reverse;
+    const face=german?w.term:w.tr;
+    const details=this.flipped?notes(w):'';
+    return `<div class="sheet-stack">
+      <div class="card-surface">
+        <button class="flash-card ${this.flipped?'flipped':''}" data-a="flip" aria-pressed="${this.flipped}">
+          <span class="eyebrow">${german?'Almanca':'Türkçe'}</span>
+          <span class="card-line ${sizeClass(face)}" lang="${german?'de':'tr'}"><strong class="card-word">${german?articleText(w):esc(w.tr)}</strong></span>
+          <span class="flip-tip">${icon('repeat',16)} Kartı çevir</span>
+        </button>
+        ${details?`<div class="word-notes">${details}</div>`:''}
+      </div>
     </div>`;
   }
   reveal() {
@@ -89,7 +92,7 @@ export class Practice {
     const race=this.mode==='race', q=this.question;
     const strong=`<strong lang="${this.reverse?'tr':'de'}" class="${sizeClass(q.prompt)}">${this.reverse?esc(q.prompt):articleText(this.course.byId.get(q.id))}</strong>`;
     return `${race?`<div class="quiz-top"><b>${this.good} puan</b>
-        <span class="countdown" role="timer"></span><span class="lives">${this.lives} hak</span>
+        <span class="countdown">${icon('time',16)}<span role="timer"></span></span><span class="lives">${this.lives} hak</span>
       </div><section class="field"><div class="falling">${strong}</div></section>`:
       `<section class="panel prompt">${strong}${q.shown?`<span class="separator">=</span><b lang="${this.reverse?'de':'tr'}">${this.optionText(q.shown)}</b>`:''}</section>`}
     <div class="options ${q.type}">${q.options.map((o,i)=>`<button data-a="answer" data-id="${i}">
@@ -110,7 +113,7 @@ export class Practice {
     const clock=this.host.querySelector('.clock strong');
     const field=this.host.querySelector('.field');
     const falling=field?.querySelector('.falling');
-    const countdown=this.host.querySelector('.countdown');
+    const countdown=this.host.querySelector('[role=timer]');
     let seconds;
     const duration=field ? fallDuration(this.good,this.question) : Infinity;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -115,6 +115,7 @@ export function personal({ctx,modal,showDialog,closeDialog,update,theme,get}) {
         <a class="link" href="vendor/ts-fsrs.LICENSE.txt" target="_blank" rel="noopener">ts-fsrs 5.4.2 · MIT</a><br>
         <a class="link" href="vendor/studydeck.LICENSE.txt" target="_blank" rel="noopener">StudyDeck · MIT</a><br>
         <a class="link" href="assets/OFL.txt" target="_blank" rel="noopener">DM Sans · SIL OFL 1.1</a><br>
+        <a class="link" href="assets/Grandstander.OFL.txt" target="_blank" rel="noopener">Grandstander · SIL OFL 1.1</a>
       </details>`);
   }
   function collection(id,word,back) {

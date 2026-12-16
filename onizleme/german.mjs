@@ -54,11 +54,6 @@ export function articleText(word) {
   }
   return result+segment(text.slice(start),!start && articles.has(w.article),nominal());
 }
-export function pronunciation(word) {
-  const text=termText(word);
-  const first=text.split(/\s+(?:=|\/|\()/u,1)[0].split(',')[0];
-  return (leading.test(first)?first:text.split(/\s+\(/,1)[0]).trim();
-}
 export function notes(w,{plural=true}={}) {
   const parts=[plural && w.plural && !w.term.includes(', '+w.plural)?'Çoğul · '+w.plural:'',
     w.present,w.past,w.perfect,w.prefix].filter(Boolean);

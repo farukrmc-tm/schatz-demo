@@ -1,4 +1,3 @@
-import {pronounce,stopSpeaking} from './pronounce.mjs';
 import {labels, buildCourse, readStats} from './model.mjs';
 import {openStore,writer} from './store.mjs';
 import {begin} from './learning.mjs';
@@ -88,7 +87,6 @@ async function update(next,changes,message) {
 const manage=personal({ctx,modal,showDialog,closeDialog,update,theme,get});
 
 function closeDialog() {
-  stopSpeaking();
   if (modal.open) modal.close();
   modal.innerHTML='';
 }
@@ -199,7 +197,6 @@ function choose(mode,event) {
 
 let returning=false;
 function restorePage() {
-  stopSpeaking();
   practice?.stop();
   practice=null;
   returning=false;
@@ -281,12 +278,6 @@ function click(event) {
       Math.hypot(event.clientX-launchTap.clientX,event.clientY-launchTap.clientY)<32) return;
   if (!el || el.tagName==='SUMMARY' || el.disabled || locking || practice?.busy) return;
   const {a,id}=el.dataset;
-  if (a==='speak') {
-    const word=ctx.course.all.find(w=>w.id===id);
-    if(word && el.isConnected && event.isTrusted) pronounce(word,el,notify);
-    return;
-  }
-  stopSpeaking();
   if (a==='save') return bookmark(id);
   if (practice) return practice.act(a,id);
   const {course,stats}=ctx;
@@ -361,7 +352,6 @@ function change({target}) {
 function keydown(e) {
   if (!practice || modal.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if (locking || practice.busy) return;
-  if(e.key==='Escape'||e.code==='Space'||/^[1-4]$/.test(e.key)) stopSpeaking();
   if (e.key==='Escape') {practice.act('exit');return;}
   if (practice.done || practice.paused) return;
   if (practice.mode==='drill') {
@@ -386,8 +376,6 @@ document.addEventListener('keydown',keydown);
 document.addEventListener('input',e=>{
   if (e.target.id==='search') {ctx.query=e.target.value;ctx.visible=40;refreshWords();}
 });
-modal.addEventListener('close',stopSpeaking);
-window.addEventListener('pagehide',stopSpeaking);
 modal.addEventListener('click',e=>{
   if (e.target!==modal) return;
   const r=modal.getBoundingClientRect();
@@ -435,7 +423,6 @@ try {
     else if (['study','progress'].includes(ctx.view) && !locking) render();
   }
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden) stopSpeaking();
     if (document.hidden && practice?.timed && !practice.paused) practice.pause();
     if(!document.hidden) nextRefresh=0;
     refreshDue();
