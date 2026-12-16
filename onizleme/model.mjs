@@ -4,7 +4,7 @@ import {noun} from './vocab.mjs';
 import {lists} from './levels.mjs';
 
 export {Rating, State};
-export const labels = {a1:'A1', a2:'A2', b1:'B1', b2:'B2', testdaf:'TestDaF'};
+export const labels = {a1:'A1', a2:'A2', b1:'B1+', b2:'B2', testdaf:'TestDaF'};
 export const grades = ['Tekrar', 'Zor', 'İyi', 'Kolay'];
 export const number = n => n.toLocaleString('tr-TR');
 export const percent = (n, d) => d ? Math.round(n / d * 100) : 0;
@@ -44,11 +44,18 @@ export function buildCourse(id, testdaf, groups = lists[id], changes=[]) {
   const topics = categories.map((group, index) => {
     const items = words.filter(w => w.category === group.id);
     const sets = [];
-    // Keep each topic together, with its remainder in the last set.
-    for (let i = 0; i < items.length;) {
-      const end = items.length - i < 20 ? items.length : i + 10;
-      sets.push(items.slice(i, end));
-      i = end;
+    if (group.bySection) {
+      // Keep each workbook module and the unit's closing expressions together.
+      for (const section of new Set(items.map(w => w.sectionId))) {
+        sets.push(items.filter(w => w.sectionId === section));
+      }
+    } else {
+      // Keep each topic together, with its remainder in the last set.
+      for (let i = 0; i < items.length;) {
+        const end = items.length - i < 20 ? items.length : i + 10;
+        sets.push(items.slice(i, end));
+        i = end;
+      }
     }
     return {...group, index, words:items, sets};
   }).filter(t => t.words.length);
