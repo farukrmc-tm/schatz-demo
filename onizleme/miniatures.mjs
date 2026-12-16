@@ -1,4 +1,4 @@
-import {topicArt} from './art.mjs';
+import {illustration} from './illustrations.mjs';
 
 const shine=`<path d="M0-5Q1-1 4 0 1 1 0 5-1 1-4 0-1-1 0-5Z" fill="#fff6c0" stroke="none"/>`;
 const building=(x,y,width,color)=>`<g transform="translate(${x} ${y})">
@@ -51,8 +51,11 @@ const mini={
     <g class="butterfly"><path fill="#ffba58" stroke-width="1.6" d="M49 20q-9-2-7-8 4-4 7 4 4-9 8-4 2 6-8 8Z"/></g>
     <path stroke="#fff8cb" d="M5 54h3m26 3h4m10-5h2" stroke-width="3"/>`]
 };
-export function unitArt(topic,level) {
+export function unitPicture(topic,level) {
   const entry=level==='b1' && Object.hasOwn(mini,topic.id) && mini[topic.id];
-  if(!entry)return topicArt(topic,level);
+  return entry||illustration(topic,level);
+}
+export function unitArt(topic,level) {
+  const entry=unitPicture(topic,level);
   return `<svg class="topic-art miniature" style="--paper:${entry[0]}" viewBox="0 0 64 64" fill="none" stroke="#44355e" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${entry[1]}</svg>`;
 }

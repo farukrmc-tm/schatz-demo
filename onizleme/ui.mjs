@@ -1,5 +1,6 @@
 import {modeArt,modeTone} from './art.mjs';
 import {unitArt} from './miniatures.mjs';
+import {panorama} from './panoramas.mjs';
 import {landscape} from './scenery.mjs';
 import {learned as learnedCount,journey,ticket,unitCard} from './journey.mjs';
 import {resume} from './learning.mjs';
@@ -154,6 +155,7 @@ export function topicPage({course,stats,topic}) {
     </header>
     ${n===total?unitCard(topic):''}
     <section aria-label="Kelime setleri" class="sets">
+      ${panorama(topic,course.id)}
       ${topic.sets.map((words,i)=>{
         const count=learnedCount(words,stats), done=count===words.length;
         const started=count || words.some(w=>wasSeen(w,stats) || stats.ratings?.[w.id]);
