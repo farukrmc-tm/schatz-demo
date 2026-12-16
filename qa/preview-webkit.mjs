@@ -26,7 +26,10 @@ try {
     await page.locator('.hero').waitFor();
     assert.equal(await page.locator('.switcher a[aria-current]').innerText(),'A1');
     assert.match(await page.locator('a[href="#topic/a1/u1"]').innerText(),/91 kelime/);
-    assert.equal(await page.locator('audio,video').count(),0);
+    assert.equal(await page.locator('audio,video,[data-a=speak]').count(),0);
+    assert.equal(await page.locator('.hero .berlin .tram').count(),1);
+    assert.equal(await page.locator('.hero button').count(),1);
+    assert.equal(await page.locator('.mode').count(),0);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await tap('daily');
     await tap('flip');
@@ -54,7 +57,14 @@ try {
       await page.locator('.mode[data-id="'+mode+'"]').tap();
       await page.locator(target).waitFor();
       assert.equal(await page.locator('.practice.classic,dialog[open]').count(),0);
-      if(mode==='cards') assert.equal(await page.locator('.flash-card strong').textContent(),first);
+      assert.equal(await page.locator('audio,video,[data-a=speak]').count(),0);
+      if(mode==='cards') {
+        assert.equal(await page.locator('.flash-card strong').textContent(),first);
+        await tap('flip');
+        await page.locator('.flash-card.flipped').waitFor();
+        assert.equal(await page.locator('.ratings button').count(),4);
+      }
+      if(mode==='race') await page.locator('.countdown [role=timer]').waitFor();
       await tap('exit');
       await page.locator('.mode').first().waitFor();
     }

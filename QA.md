@@ -1,6 +1,20 @@
-# Schatz görsel kontrolleri · 15 Aralık 2026
+# Schatz görsel kontrolleri · 16 Aralık 2026
 
-[Son Chrome koşusu](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49506433411) · [Canlı önizleme](https://farukrmc-tm.github.io/schatz-demo/onizleme/#study/a1)
+[Canlı önizleme](https://farukrmc-tm.github.io/schatz-demo/onizleme/#study/a1) · [Sessiz kartlar](https://farukrmc-tm.github.io/schatz-demo/onizleme/#set/a1/u1/9)
+
+Her turda ayrı bir Chrome profiliyle 375, 390, 430, 768, 820 ve 1024 px genişlikte 24 görünüm kaydedildi. Ekran görüntüleri ve dokunma kaydı ilgili koşunun `schatz-mobile` arşivinde yer alır. Fiziksel telefon veya tablet kullanılmadı.
+
+| Koşu | Görsel kontrol |
+| --- | --- |
+| [Kartlar](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49509362569) | Grandstander, sarı vurgu ve kartın iki yüzü kontrol edildi. Ses düğmeleri ve telaffuz kodu kaldırıldı. |
+| [Günlük çalışma](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49877269476) | Berlin çizimi, ünite simgeleri ve modlar karşılaştırıldı. 375 px ekranda eşleştirme etiketi ikinci satıra taşıyordu. |
+| [Telefon](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49877985734) | Dört modun adı 375 px genişlikte tek satıra sığdı. Başlanmamış konularda yinelenen sıfır oranları kaldırıldı. |
+| [Tablet](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49878582456) | A1 Ünite 1 üçer setlik üç sıra halinde görüntülendi. Modlar sette tek sıraya alındı. %150 yazı boyutu ve 320 px ana sayfa incelendi. |
+| [Kısa ekran](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49879194236) | 320 × 568 ekranda hafta tek satırda. İlk ünitenin başlığı alt menünün üstünde görünür durumda. Çevrimdışı açılış, geri dönüş, çift dokunma ve 33 birim testi geçti. |
+
+## 15 Aralık 2026
+
+[Önceki görünüm](https://github.com/farukrmc-tm/schatz-demo/actions/runs/49506433411) · [Canlı önizleme](https://farukrmc-tm.github.io/schatz-demo/onizleme/#study/a1)
 
 ## İnceleme turları
 
