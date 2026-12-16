@@ -97,7 +97,7 @@ function goalPanel(stats,today,now) {
     ${progress(Math.min(today,stats.goal),stats.goal)}
     <div class="week">${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map((short,i)=>{
       const d=shift(now,i-weekday), count=stats.history[day(d)]?.unique || 0;
-      return `<div class="${count?'done ':''}${weekday===i?'today':''}" aria-label="${d.toLocaleDateString('tr-TR',{weekday:'long'})}, ${count} kelime">
+      return `<div class="${count?'done ':''}${weekday===i?'today':''}" role="img" aria-label="${d.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}, ${count} kelime">
         <span>${short}</span><b>${count?icon('check',15):d.getDate()}</b></div>`;
     }).join('')}</div></section>`;
 }

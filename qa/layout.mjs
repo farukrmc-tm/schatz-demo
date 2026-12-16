@@ -96,6 +96,9 @@ export async function layout(browser,url,capture=true) {
       assert.equal((await page.locator('.topic-meter').innerText()).trim(),'%18');
       await page.setViewportSize({width:320,height:568});
       await shot('small-home',320);
+      const firstTopic=await page.locator('.topic h3').first().boundingBox();
+      const nav=await page.locator('.navigation').boundingBox();
+      assert.ok(firstTopic.y+firstTopic.height<=nav.y,'First unit should be visible at 320 × 568');
       await page.setViewportSize({width:375,height:812});
       const large=await page.addStyleTag({content:'html{font-size:150%}'});
       await shot('zoom-home',375);

@@ -558,6 +558,28 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
   .add-bar .link{font-size:.8125rem}
   .ratings button{font-size:.8125rem}
 }
+/* Keep a unit in reach on short phones. The week still shows today and
+   completed days, with full dates and counts available to assistive tech. */
+@media(max-width:760px) and (max-height:700px){
+  .main[data-view="study"]{padding-top:8px}
+  .main[data-view="study"] .course-line{margin-bottom:8px}
+  .dashboard{gap:8px}
+  .hero{min-height:126px;padding-block:10px}
+  .hero-copy{max-width:65%}
+  .hero h2{font-size:1.375rem}
+  .hero p{margin-top:3px}
+  .hero .primary{margin-top:8px}
+  .berlin{max-width:46%}
+  .goal{padding-block:10px}
+  .goal>.track{margin:6px 0 8px}
+  .week b{display:none}
+  .week span{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%}
+  .week .today span{background:var(--brand);color:white}
+  .week .done span{background:var(--green);color:var(--panel)}
+  .week .done.today span{outline:2px solid var(--accent);outline-offset:2px}
+  #topics .section{margin-top:6px}
+  #topics .title-row{margin-bottom:0}
+}
 @media(max-height:700px){
   .play-top,.quiz-top,.classic-score{margin:4px 0 8px}
   .card-surface{padding:52px 12px;min-height:clamp(172px,42dvh,290px)}
