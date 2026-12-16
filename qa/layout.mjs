@@ -22,6 +22,14 @@ export async function layout(browser,url,capture=true) {
       await page.goto(url+'#study/a1');
       await page.locator('.topics').waitFor();
       await shot('home',width);
+      assert.equal(await page.locator('.berlin[aria-hidden=true]').count(),1);
+      assert.equal(await page.locator('.topic-art').count(),await page.locator('.topic').count());
+      assert.equal(await page.locator('.topic-meter').count(),0);
+      assert.equal(await page.locator('.hero button').count(),1);
+      assert.equal(await page.locator('.hero button').evaluate(el=>{
+        const box=el.getBoundingClientRect(), panel=el.parentElement.getBoundingClientRect();
+        return box.width>=44 && box.height>=44 && box.bottom<=panel.bottom;
+      }),true);
       const practiceUI='.modes,.mode-title,[data-a="setup"],[data-a="settings"],[data-a="exercises"],[data-a="resume"]';
       assert.equal(await page.locator(practiceUI).count(),0);
       await page.locator('a[href="#topic/a1/u1"]').tap();
@@ -44,6 +52,9 @@ export async function layout(browser,url,capture=true) {
       await page.locator('.word-row').first().waitFor();
       await shot('set',width);
       assert.equal(await page.locator('.mode').count(),4);
+      const modeRows=await page.locator('.mode').evaluateAll(items=>
+        new Set(items.map(button=>button.offsetTop)).size);
+      assert.equal(modeRows,width>=768?1:2);
       assert.equal(await page.locator('.mode-title,.mode:not(:disabled) small').count(),0);
       assert.deepEqual((await page.locator('.mode').allTextContents()).map(t=>t.trim()),['Kartlar','Test','İkili eşleştirme','Kelime yarışı']);
       assert.equal((await page.locator('#main').innerText()).match(/Set 1\b/g)?.length,1);
@@ -81,6 +92,14 @@ export async function layout(browser,url,capture=true) {
       await page.goto(url+'#study/a1');
       await page.locator('.hero').waitFor();
       await shot('dark-home',820);
+      assert.equal(await page.locator('.topic-meter').count(),1);
+      assert.equal((await page.locator('.topic-meter').innerText()).trim(),'%18');
+      await page.setViewportSize({width:320,height:568});
+      await shot('small-home',320);
+      await page.setViewportSize({width:375,height:812});
+      const large=await page.addStyleTag({content:'html{font-size:150%}'});
+      await shot('zoom-home',375);
+      await large.evaluate(el=>el.remove());
       await page.locator('[data-a="theme"]').tap();
       await page.setViewportSize({width:390,height:844});
       await page.locator('[data-a="goal"]').tap();

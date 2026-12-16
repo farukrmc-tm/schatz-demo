@@ -104,13 +104,12 @@ small{font-size:.875rem;color:var(--muted);font-weight:450}
 .hero-copy{max-width:52%}
 .hero h2{font:710 clamp(1.5rem,3.2vw,1.95rem)/1.08 var(--display);letter-spacing:-.035em;color:var(--card-ink);text-wrap:balance}
 .hero p{color:var(--card-ink);font-weight:540;font-size:.9375rem;margin-top:6px}
-.hero .primary{margin-top:16px;min-width:120px;max-width:54%;gap:16px}
+.hero .primary{margin-top:16px;min-width:120px;max-width:54%;gap:12px;text-wrap:balance}
 .goal{padding:20px;display:flex;flex-direction:column;justify-content:center;border-radius:20px}
 .goal h2{display:flex;align-items:center;font-size:1.0625rem;margin-right:auto;gap:8px}
 .goal h2 .ico{color:var(--accent);stroke-width:2.2}
-.goal .icon-btn{margin:-8px -8px -8px -4px;color:var(--accent)}
+.goal .icon-btn{margin:-8px -8px -8px -4px;color:var(--accent);position:relative;isolation:isolate}
 .goal .icon-btn .ico{width:17px}
-.goal .icon-btn{position:relative;isolation:isolate}
 .goal .icon-btn::before{content:"";position:absolute;inset:6px;border-radius:10px;background:var(--tint);z-index:-1}
 .goal .title-row{gap:8px;flex-wrap:wrap}
 .goal strong{font-size:1rem;white-space:nowrap}
@@ -129,7 +128,7 @@ small{font-size:.875rem;color:var(--muted);font-weight:450}
 .topic h3{font-size:1.0625rem;font-weight:660}
 .topic-name small{display:block;margin-top:4px}
 .unit-no{color:var(--accent);font-variant-numeric:tabular-nums}
-.topic-meter{display:grid;place-items:center;width:44px;aspect-ratio:1;flex:none;position:relative;isolation:isolate;color:var(--muted);font-size:.8125rem;font-weight:650;letter-spacing:-.02em}
+.topic-meter{display:grid;place-items:center;min-width:3em;width:44px;aspect-ratio:1;flex:none;position:relative;isolation:isolate;color:var(--muted);font-size:.8125rem;font-weight:650;letter-spacing:-.02em}
 .topic-meter::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--accent) var(--value),var(--subtle) 0);z-index:-1}
 .topic-meter::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--panel);z-index:-1}
 .topic-enter{display:flex;align-items:center;justify-content:center;color:var(--accent);margin-inline:4px}
@@ -461,12 +460,16 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
 @media(hover:hover){
   .icon-btn:hover,.secondary:hover,.ratings button:hover,.chips button[aria-pressed=false]:hover{background:var(--subtle);color:var(--accent)}
   .mode:not(:disabled):hover,.topic:hover,.set-row:hover,.options button:not(:disabled):hover,.tile:not(:disabled):hover{border-color:var(--accent)}
-  .topic:hover,.set-row:hover,.mode:not(:disabled):hover{transform:translateY(-2px)}
+  .topic:hover:not(:active),.set-row:hover:not(:active),.mode:not(:disabled):hover:not(:active){transform:translateY(-2px)}
   .topic:hover h3,.link:hover,.back:hover,.metrics a:hover strong{color:var(--accent)}
   .primary:hover{filter:brightness(.94)}
 }
 @media(max-width:880px){
-  .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modes{gap:10px}
+  .mode{font-size:.9375rem;gap:6px;padding:10px 8px;min-height:72px}
+  .mode-art{width:36px;height:36px;padding:2px}
+  .goal{padding:16px}
+  .goal h2{font-size:1rem}
   .hero{padding:20px}
   .topic{gap:10px;padding:12px}
   .topic h3{font-size:1rem}
@@ -495,7 +498,6 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
   .hero h2{font-size:1.625rem}
   .hero .primary{margin-top:12px;gap:10px;min-height:44px;padding:10px 14px}
   .berlin{width:min(54%,265px)}
-  .goal{padding:16px}
   .goal>.track{margin:8px 0 12px}
   .week b{min-width:28px;min-height:28px}
   .section{margin-top:16px}
@@ -503,7 +505,7 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
   .topics{grid-template-columns:1fr}
   .unit-title{margin:8px 0 16px}
   .mode{font-size:1rem;gap:8px;padding:12px 10px;min-height:72px}
-  .modes{gap:10px}
+  .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mode-art{width:38px;height:38px;padding:2px}
   .word-row>button:first-child{grid-template-columns:minmax(0,1fr);gap:2px}
   .word-row>button:first-child>span{font-size:.9375rem}
@@ -539,6 +541,7 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
   .hero{padding:14px}
   .hero-copy{max-width:64%}
   .hero h2{font-size:1.43rem}
+  .berlin{width:49%}
   .hero .primary{padding-inline:10px;gap:6px}
   .goal{padding:12px}
   .goal h2{font-size:.95rem}
