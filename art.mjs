@@ -21,7 +21,7 @@ export const berlin=`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218
     <path d="M243 68q3-12 16-12c2-21 35-21 38 0q15 0 17 12Z"/>
   </g>
   <g stroke="var(--drawing)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M68 46q7-1 11 5 3-8 10-10m-2 20q5-1 8 3 3-6 7-6"/>
+    <path stroke="var(--birds)" d="M68 46q7-1 11 5 3-8 10-10m-2 20q5-1 8 3 3-6 7-6"/>
     <g transform="translate(128 0)">
       <path d="M-7 157-3 72h6l7 85Z" fill="#f7f3ff"/>
       <path d="M0 10v39" stroke-width="4.6"/>
@@ -41,7 +41,7 @@ export const berlin=`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218
     ${tree(85,189,1.16)}${tree(56,202,.73)}${tree(289,199,1.37)}
     <path d="M10 205h317v18H32Z" stroke="none" fill="var(--road)"/>
     <path d="M11 204h320M0 204h4m36 10h41m36 0h115m35-6h22" stroke-width="2"/>
-    <g transform="translate(94 150)">
+    <g transform="translate(94 150)"><g class="tram">
       <path d="m64-17 17-13 17 13-17 13Zm3-13h27"/>
       <rect x="18" y="-6" width="112" height="9" rx="3" fill="#f6f2ff"/>
       <path d="M9 1h133q8 1 8 9v37H1V12Q1 3 9 1Z" fill="#ffbf37"/>
@@ -56,7 +56,7 @@ export const berlin=`<svg class="berlin" aria-hidden="true" viewBox="0 0 312 218
       <path d="M-1 44h153v4H-1Z" fill="#fef4e1"/>
       <path d="M2 34h7m128 0h8" stroke="white" stroke-width="4"/>
       ${repeat(4,i=>`<circle cx="${[14,58,105,139][i]}" cy="51" r="3" fill="var(--drawing)"/>`)}
-    </g>
+    </g></g>
   </g>
 </svg>`;
 
@@ -101,6 +101,9 @@ const pictures={
   lab:`<path d="M18 6v14L6 37q-3 5 2 5h32q5 0 2-5L30 20V6Z" fill="white"/>
     <path d="M14 28h20l7 11H7Z" fill="var(--tone)" stroke="none"/><path d="M14 5h20m-12 8h-4m4 6h-4"/>`,
   ball:`<circle cx="24" cy="24" r="19" fill="var(--tone)"/><path d="M11 11l26 26M11 37l26-26M23 5q-1 19 20 20M5 23q19 0 20 20"/>`,
+  shirt:`<path d="M17 6q7 9 14 0l13 9-6 9-4-3v20H14V21l-4 3-6-9Z" fill="var(--tone)"/><path d="M14 21v-6m20 6v-6M20 7q4 3 8 0" />`,
+  sofa:`<rect x="8" y="9" width="32" height="23" rx="6" fill="white"/><path d="M8 36v5m32-5v5M24 10v13"/>
+    <path d="M4 33V22a4 4 0 0 1 8 0v4h24v-4a4 4 0 0 1 8 0v11q0 4-4 4H8q-4 0-4-4Z" fill="var(--tone)"/>`,
   world:`<circle cx="24" cy="24" r="18" fill="white"/><ellipse cx="24" cy="24" rx="8" ry="18" fill="var(--tone)"/><path d="M6 24h36M9 15h30M9 33h30"/>`
 };
 const motifs={
@@ -112,16 +115,20 @@ const motifs={
 const tones={
   cards:'violet',test:'blue',match:'mint',race:'honey',
   chat:'violet',clock:'blue',city:'mint',basket:'honey',house:'rose',cup:'honey',
-  screen:'blue',bag:'violet',health:'rose',books:'mint',train:'blue',lab:'blue',ball:'rose',world:'mint'
+  shirt:'rose',sofa:'honey',screen:'blue',bag:'violet',health:'rose',books:'mint',train:'blue',lab:'blue',ball:'rose',world:'mint'
 };
 function picture(name,type) {
   return `<svg aria-hidden="true" class="${type} ${tones[name]}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${pictures[name]}</svg>`;
 }
 export const modeTone=name=>tones[name];
 export const modeArt=name=>picture(name,'mode-art');
+// A few units share legacy glyphs despite having different subjects.
+const unitMotifs={
+  a1:{u9:'sofa',u11:'shirt'},
+  testdaf:{'5.1':'world','5.2':'lab','2.2':'health','3.3':'bag','3.2':'bag','4.2':'chat'}
+};
 export function topicArt(topic,level) {
   const key=topic.icon;
-  const science=level==='testdaf' && {'5.1':'world','5.2':'lab','2.2':'health','3.3':'bag','3.2':'bag','4.2':'chat'}[topic.id];
-  const name=science||motifs[key]||(Object.hasOwn(pictures,key)?key:'books');
+  const name=unitMotifs[level]?.[topic.id]||motifs[key]||(Object.hasOwn(pictures,key)?key:'books');
   return picture(name,'topic-art');
 }

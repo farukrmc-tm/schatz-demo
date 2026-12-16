@@ -92,7 +92,7 @@ export class Practice {
     const race=this.mode==='race', q=this.question;
     const strong=`<strong lang="${this.reverse?'tr':'de'}" class="${sizeClass(q.prompt)}">${this.reverse?esc(q.prompt):articleText(this.course.byId.get(q.id))}</strong>`;
     return `${race?`<div class="quiz-top"><b>${this.good} puan</b>
-        <span class="countdown" role="timer"></span><span class="lives">${this.lives} hak</span>
+        <span class="countdown">${icon('time',16)}<span role="timer"></span></span><span class="lives">${this.lives} hak</span>
       </div><section class="field"><div class="falling">${strong}</div></section>`:
       `<section class="panel prompt">${strong}${q.shown?`<span class="separator">=</span><b lang="${this.reverse?'de':'tr'}">${this.optionText(q.shown)}</b>`:''}</section>`}
     <div class="options ${q.type}">${q.options.map((o,i)=>`<button data-a="answer" data-id="${i}">
@@ -113,7 +113,7 @@ export class Practice {
     const clock=this.host.querySelector('.clock strong');
     const field=this.host.querySelector('.field');
     const falling=field?.querySelector('.falling');
-    const countdown=this.host.querySelector('.countdown');
+    const countdown=this.host.querySelector('[role=timer]');
     let seconds;
     const duration=field ? fallDuration(this.good,this.question) : Infinity;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

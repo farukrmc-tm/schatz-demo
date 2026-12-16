@@ -81,9 +81,9 @@ export function topicList({course,stats}, all) {
           <h3>${parts?`<span class="unit-no"><span class="sr-only">Ünite </span>${parts[1]}.</span> `:''}${esc(parts?.[2]||t.title)}</h3>
           <small>${t.words.length} kelime · ${t.sets.length} set</small>
         </div>
-        <span class="topic-meter" style="--value:${value}%" aria-label="İlerleme %${value}">
-          ${value===100?icon('check',18):`%${value}`}
-        </span>
+        ${count?`<span class="topic-meter${count===t.words.length?' complete':''}" style="--value:${value}%" role="img" aria-label="İlerleme %${value}">
+          ${count===t.words.length?icon('check',18):`%${value}`}
+        </span>`:`<span class="topic-enter">${icon('next',18)}<span class="sr-only">Henüz başlanmadı</span></span>`}
       </a>`;
     }).join('')}</div></section>`;
 }
