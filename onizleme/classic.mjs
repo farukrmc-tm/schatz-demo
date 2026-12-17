@@ -171,7 +171,7 @@ export class Classic extends Practice {
         const w=this.course.byId.get(id);
         const text=lang==='de'?w.term:w.tr;
         return `<button class="tile ${text.length>60?'very-long':text.length>30?'long':''}" lang="${lang}"
-          data-a="pair" data-id="${key}-${i}" aria-pressed="false">${lang==='de'?articleText(w):esc(text)}</button>`;
+          data-a="pair" data-id="${key}-${i}" aria-pressed="false"><span class="card-word">${lang==='de'?articleText(w):esc(text)}</span></button>`;
       }).join('')}
     </section>`;
     return `<p class="instruction sr-only" role="status">Bir kelimeye ve diğer sütundaki karşılığına dokun.</p>
@@ -234,14 +234,7 @@ export class Classic extends Practice {
     window.scrollTo(0,0);
   }
   quiz() {
-    const q=this.current;
-    return `<section class="panel prompt">
-        <strong lang="${this.reverse?'tr':'de'}" class="${q.prompt.length>60?'very-long':q.prompt.length>32?'long':''}">${this.reverse?esc(q.prompt):articleText(this.course.byId.get(q.id))}</strong>
-        ${this.canReverse!==false?iconButton('direction','repeat','Soru yönünü değiştir'):''}
-      </section>
-      <div class="options mc">${q.options.map((o,i)=>`<button data-a="answer" data-id="${i}">
-        <kbd>${i+1}</kbd><span lang="${this.reverse?'de':'tr'}">${this.optionText(o.text)}</span></button>`).join('')}</div>
-      <div role="status" class="response"></div>`;
+    return super.quiz({numbered:true,allowReverse:this.canReverse!==false});
   }
   answer(index) {
     const q=this.current;

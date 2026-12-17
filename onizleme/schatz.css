@@ -310,7 +310,6 @@ dialog header+.goal-options{margin-top:16px}
 .library .list-title{margin-top:8px}
 .library #results>.panel:first-child{margin-top:16px}
 .library .empty{min-height:24dvh}
-.course-line>.back{align-self:flex-start}
 .link,.back,.primary.small,.segmented button,.switcher a,summary,.check-row{min-height:44px}
 .icon-btn,.tools .icon-btn,.goal .icon-btn{min-width:44px;min-height:44px}
 .goal-options button{overflow-wrap:anywhere}
@@ -343,28 +342,32 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:580;paddin
 .play-top>:nth-child(3){justify-self:end}
 .practice>.track{margin-bottom:20px}
 .card-surface,.recall{position:relative;display:flex;flex-direction:column;text-align:center;align-items:center;justify-content:center;min-height:clamp(250px,49dvh,460px);padding:24px 20px;overflow-wrap:anywhere}
-/* Only word cards use the original stacked paper, face type and marker. */
+/* Flashcards and test prompts share the same stack, ink and highlighter. */
 .sheet-stack{position:relative;isolation:isolate;margin:0 2px 40px}
 .sheet-stack::before,.sheet-stack::after{content:"";position:absolute;inset:0 14px -9px;z-index:-1;border:1px solid var(--card-edge);border-radius:24px;background:var(--panel)}
 .sheet-stack::before{inset:0 28px -17px;z-index:-2}
-.card-surface{min-height:clamp(300px,49dvh,460px);padding:64px 24px;background:var(--panel);color:var(--card-ink);border:1.5px solid var(--card-edge);border-radius:25px;box-shadow:4px 5px 0 var(--card-edge);animation:turn .22s ease-out}
+.card-surface,.test .prompt{background:var(--panel);color:var(--card-ink);border:1.5px solid var(--card-edge);border-radius:25px;box-shadow:4px 5px 0 var(--card-edge)}
+.card-surface{min-height:clamp(300px,49dvh,460px);padding:64px 24px;animation:turn .22s ease-out}
 @keyframes turn{from{transform:perspective(800px) rotateY(-14deg);opacity:.75}}
 .card-surface:has(.flipped){background:var(--card-back)}
-.flash-card{display:block;width:100%;overflow-wrap:anywhere;font-family:Grandstander,DM,system-ui,sans-serif}
+.flash-card{display:block;width:100%;overflow-wrap:anywhere;font-family:var(--display)}
 .flash-card::after{content:"";position:absolute;inset:0;border-radius:25px}
 .flash-card:active:not(:disabled){transform:none}
 .flash-card .eyebrow,.flip-tip{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center}
-.flash-card .eyebrow{top:26px;margin:0;color:var(--accent);font-size:.75rem;letter-spacing:.07em;font-weight:740;text-transform:uppercase}
+.flash-card .eyebrow,.test .prompt .eyebrow,.pair-column h2{
+  margin:0;color:var(--accent);font:740 .75rem/1.5 var(--display);letter-spacing:.07em;text-transform:uppercase
+}
+.flash-card .eyebrow{top:26px}
 .flip-tip{bottom:24px;font-size:.8125rem;color:var(--muted);gap:8px;font-weight:600}
 .card-line{display:block;font-size:clamp(2rem,4.5vw,2.8125rem);line-height:1.24;hyphens:auto}
-.card-line.long,.prompt strong.long{font-size:clamp(1.5rem,4vw,2rem)}
-.card-line.very-long,.prompt strong.very-long{font-size:1.375rem}
-.card-word{font-family:Grandstander,DM,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.24; padding-inline:.12em;
-  background:linear-gradient(transparent 63%,var(--card-marker) 63% 89%,transparent 89%);
+.card-line.long{font-size:clamp(1.5rem,4vw,2rem)}
+.card-line.very-long{font-size:1.375rem}
+.card-word{font-family:var(--display);font-weight:700;letter-spacing:-.01em;line-height:1.24; padding-inline:.12em;
+  background:linear-gradient(transparent 63%,var(--marker-ink,var(--card-marker)) 63% 89%,transparent 89%);
   -webkit-box-decoration-break:clone;box-decoration-break:clone}
 .card-word .notation{color:inherit;font:inherit;letter-spacing:inherit}
 .planned .recall:not(:has(.solution)) .plural{display:none}
-.recall h2,.prompt strong{hyphens:auto;font-size:clamp(1.8125rem,6vw + .5rem,2.5rem);letter-spacing:-.032em;line-height:1.25;font-weight:610;width:100%}
+.recall h2{hyphens:auto;font-size:clamp(1.8125rem,6vw + .5rem,2.5rem);letter-spacing:-.032em;line-height:1.25;font-weight:610;width:100%}
 .solution strong{font-size:clamp(1.3125rem,4vw,1.75rem);color:var(--ink);font-weight:510;line-height:1.35}
 .word-notes:not(:empty),.solution{width:100%;border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 .word-notes:empty{display:none}
@@ -429,14 +432,17 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:580;paddin
 .classic-score .hits::before,.classic-score .errors::before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
 .classic-score span:first-child:not(.hits){margin-right:auto}
 .classic-score span{white-space:nowrap}
-.prompt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:32px 20px;min-height:clamp(108px,23dvh,240px)}
-.prompt strong{font-size:clamp(1.625rem,5vw,2rem)}
-.prompt strong,.falling strong{font-family:var(--display);font-weight:660;letter-spacing:-.018em}
-.prompt,.planned .recall,.drill .recall,.field{border-radius:20px;box-shadow:0 3px 0 var(--line)}
-.prompt .icon-btn{color:var(--accent)}
-.prompt b{font-size:1.25rem;font-weight:500}
-.prompt .icon-btn{position:absolute;right:4px;top:4px}
-.test .prompt:has(.icon-btn){padding-block:46px}
+.test .sheet-stack{margin:0 5px 30px 2px}
+.test .prompt{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:clamp(122px,21dvh,235px);padding:44px 16px 28px;gap:4px;text-align:center
+}
+.test .prompt .eyebrow{position:absolute;top:16px;left:50%;transform:translateX(-50%)}
+.test .prompt .icon-btn{position:absolute;right:5px;top:4px;color:var(--accent)}
+.test .card-line{width:100%;overflow-wrap:anywhere}
+.test .prompt b{font:640 1.25rem/1.25 var(--display);max-width:100%;hyphens:auto}
+.falling strong{font-family:var(--display);font-weight:660;letter-spacing:-.018em}
+.planned .recall,.drill .recall,.field{border-radius:20px;box-shadow:0 3px 0 var(--line)}
 .separator{color:var(--muted)}
 .options,.tiles{display:grid;gap:12px;margin:20px 0}
 .options{grid-template-columns:minmax(0,1fr)}
@@ -470,7 +476,7 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
 .tiles .matched{color:var(--green)}
 .pair-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:auto repeat(var(--pairs,5),auto);gap:12px}
 .pair-column{display:contents}
-.pair-column h2{text-align:center;font-weight:650;font-size:.9375rem;color:var(--accent);grid-row:1}
+.pair-column h2{text-align:center;font-size:.875rem;grid-row:1}
 .pair-column:last-child h2{color:var(--green)}
 .pair-column:first-child>*{grid-column:1}
 .pair-column:last-child>*{grid-column:2}
@@ -505,6 +511,49 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
   .topic:hover h3,.link:hover,.back:hover,.metrics a:hover strong{color:var(--accent)}
   .primary:hover{filter:brightness(.94)}
 }
+/* Scale the same paper edge down for two-column pairs and test choices. */
+.test .options,.match :is(.pair-board,.tiles){
+  margin-inline:1px 3px;gap:12px
+}
+.test .options{margin-top:0}
+.test .options button,.match .tile{
+  --edge:var(--card-edge);
+  color:var(--card-ink);font-family:var(--display);font-weight:680;
+  letter-spacing:-.01em;line-height:1.28;
+  border:1.5px solid var(--edge);border-radius:16px;
+  box-shadow:2px 3px 0 var(--edge);
+  transition:transform .12s,box-shadow .12s,background-color .12s
+}
+.test .options button{font-size:clamp(1.025rem,2.2vw,1.2rem);padding:10px 14px}
+.test .options kbd{font-family:var(--display);font-weight:700}
+.match .tile{font-size:clamp(1rem,2.3vw,1.25rem);padding:10px 8px}
+.match .tile.long{font-size:clamp(.9375rem,2vw,1.0625rem)}
+.match .tile.very-long{font-size:.875rem}
+.match .tile .card-word{--marker-ink:color-mix(in srgb,var(--card-marker) 64%,transparent)}
+.match .tile[aria-pressed=true]:not(.matched,.wrong){
+  --edge:var(--accent);border-color:var(--edge);background:var(--tint);
+  box-shadow:1px 1px 0 var(--edge),inset 0 0 0 1px var(--edge);transform:translate(1px,2px)
+}
+.match .tile[aria-pressed=true] .card-word{--marker-ink:var(--card-marker)}
+.test .options button.correct,.match .tile.matched{--edge:var(--success)}
+.test .options button.wrong,.match .tile.wrong{--edge:var(--error)}
+.match .tile:is(.matched,.wrong) .card-word{--marker-ink:color-mix(in srgb,var(--edge) 28%,transparent)}
+.match .tiles .matched{color:var(--green)}
+.test .options button:active:not(:disabled),.match .tile:active:not(:disabled){
+  transform:translate(2px,3px);box-shadow:none
+}
+@media(hover:hover){
+  .test .options button:not(:disabled):hover,.match .tile:not(:disabled,.matched,.wrong):hover{--edge:var(--accent)}
+}
+@media(max-width:760px){
+  .match :is(.pair-board,.tiles),.test .options{gap:10px}
+  .match .tile{padding:8px 6px}
+  .match .pair-column h2{font-size:.8125rem}
+}
+@media(max-height:700px){
+  .match .tile{font-size:.96875rem}
+  .test .options button{padding:8px 10px}
+}
 @media(max-width:880px){
   .modes{gap:10px}
   .mode{font-size:.9375rem;gap:6px;padding:10px 8px;min-height:72px}
@@ -531,7 +580,6 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
   .navigation a[aria-current] .ico{width:22px;height:22px}
   .navigation{box-shadow:0 -4px 16px #30235e06}
   .course-line{flex-direction:column;align-items:stretch;margin-bottom:16px}
-  .course-line:has(>.back){gap:6px;margin:-8px 0 12px}
   .switcher{width:100%}
   .switcher a{padding:8px 4px;font-size:.875rem}
   .switcher a:last-child{flex-grow:1}
@@ -629,7 +677,7 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
   .options button{padding:8px}
   .classic-score{font-size:.875rem;gap:8px}
   kbd{min-width:24px;line-height:24px;font-size:.875rem}
-  .prompt{padding:20px 12px}
+  .test .sheet-stack{margin-bottom:27px}
   .ratings button{min-height:44px}
   .drill .recall{min-height:80px;padding:12px}
   #task,#task .form-field,#task .wide,.letters{margin-top:8px}

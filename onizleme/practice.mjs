@@ -88,15 +88,27 @@ export class Practice {
   optionText(value) {
     return this.reverse?articleText(this.choices.find(w=>w.term===value) || value):esc(value);
   }
-  quiz() {
+  testPrompt(q,allowReverse) {
+    const lang=this.reverse?'tr':'de';
+    const word=this.reverse?esc(q.prompt):articleText(this.course.byId.get(q.id));
+    return `<div class="sheet-stack">
+      <section class="panel prompt">
+        <span class="eyebrow">${this.reverse?'Türkçe':'Almanca'}</span>
+        <span class="card-line ${sizeClass(q.prompt)}" lang="${lang}"><strong class="card-word">${word}</strong></span>
+        ${q.shown?`<span class="separator">=</span><b lang="${this.reverse?'de':'tr'}">${this.optionText(q.shown)}</b>`:''}
+        ${allowReverse?iconButton('direction','repeat','Soru yönünü değiştir'):''}
+      </section>
+    </div>`;
+  }
+  quiz({numbered=false,allowReverse=false}={}) {
     const race=this.mode==='race', q=this.question;
-    const strong=`<strong lang="${this.reverse?'tr':'de'}" class="${sizeClass(q.prompt)}">${this.reverse?esc(q.prompt):articleText(this.course.byId.get(q.id))}</strong>`;
+    const strong=race?`<strong lang="${this.reverse?'tr':'de'}" class="${sizeClass(q.prompt)}">${this.reverse?esc(q.prompt):articleText(this.course.byId.get(q.id))}</strong>`:'';
     return `${race?`<div class="quiz-top"><b>${this.good} puan</b>
         <span class="countdown">${icon('time',16)}<span role="timer"></span></span><span class="lives">${this.lives} hak</span>
       </div><section class="field"><div class="falling">${strong}</div></section>`:
-      `<section class="panel prompt">${strong}${q.shown?`<span class="separator">=</span><b lang="${this.reverse?'de':'tr'}">${this.optionText(q.shown)}</b>`:''}</section>`}
+      this.testPrompt(q,allowReverse)}
     <div class="options ${q.type}">${q.options.map((o,i)=>`<button data-a="answer" data-id="${i}">
-      <kbd>${letters[i]}</kbd><span lang="${this.reverse&&q.type==='mc'?'de':'tr'}">${q.type==='tf'?esc(o.text):this.optionText(o.text)}</span></button>`).join('')}</div>
+      <kbd>${numbered?i+1:letters[i]}</kbd><span lang="${this.reverse&&q.type==='mc'?'de':'tr'}">${q.type==='tf'?esc(o.text):this.optionText(o.text)}</span></button>`).join('')}</div>
     <div role="status" class="response"></div>`;
   }
   match() {
@@ -104,7 +116,7 @@ export class Practice {
       <span class="clock">${icon('time',18)} <strong>${fmtDuration(this.elapsed)}</strong></span></div>
       <div class="tiles">${this.board.tiles.map((t,i)=>`<button data-a="tile" data-id="${i}" aria-pressed="${this.board.selected===i}"
         class="tile ${sizeClass(t.text)} ${t.matched?'matched':''}" lang="${t.role==='term'?'de':'tr'}" ${t.matched?'disabled':''}>
-        ${t.matched?icon('check',22):t.role==='term'?articleText(this.board.picked[t.pairId]):esc(t.text)}</button>`).join('')}</div>
+        ${t.matched?icon('check',22):`<span class="card-word">${t.role==='term'?articleText(this.board.picked[t.pairId]):esc(t.text)}</span>`}</button>`).join('')}</div>
       <p role="status" class="instruction">${this.board.mistakes?this.board.mistakes+' hata':''}</p>`;
   }
 

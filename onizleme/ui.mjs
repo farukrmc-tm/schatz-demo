@@ -56,7 +56,10 @@ export function shell({course,stats,view,category,filter}, content) {
   <main class="wrap main" id="main" data-view="${view}">
     ${['study','words','progress'].includes(view)?`
     <div class="course-line">
-      ${topic?back('#topic/'+course.id+'/'+topic.id,'Üniteye dön'):
+      ${topic?`<div class="word-heading">
+        <a class="back" href="#topic/${course.id}/${topic.id}" aria-label="Üniteye dön" title="Üniteye dön">${icon('left',21)}</a>
+        <div><h1>${esc(topic.title)}</h1><small>${number(topic.words.length)} kelime</small></div>
+      </div>`:
         `<h1 class="heading${view==='study'?' sr-only':''}">${view==='study'?course.label:view==='words'?wordTitle:'İlerleme'}</h1>`}
       <nav aria-label="Seviye seç" class="switcher">
         ${Object.entries(labels).map(([id,label])=>`<a href="#${view}/${id}" ${course.id===id?'aria-current="page"':''}>${label}</a>`).join('')}
@@ -174,6 +177,14 @@ export function rows(words,stats) {
     ${saveButton(w.id,stats)}</div>`).join('');
 }
 
+// Keep the unit's landscape outside the changing search results.
+function wordScene(course,topic,contents) {
+  return `<section class="word-scene" aria-label="Kelimeler">
+    ${panorama(topic,course.id)}
+    ${contents}
+  </section>`;
+}
+
 export function setPage({course,stats,topic,setIndex,plans,resume,moreOpen,extras,errors}) {
   const words=topic.sets[setIndex];
   return `<div class="set-title">
@@ -192,7 +203,7 @@ export function setPage({course,stats,topic,setIndex,plans,resume,moreOpen,extra
       </div>
       ${errors.length?`<button class="link" data-a="corrections">Hatalarımı çalış (${errors.length})</button>`:''}
     </details>
-    <section aria-label="Kelimeler"><div class="panel words">${rows(words,stats)}</div></section>
+    ${wordScene(course,topic,`<div class="words">${rows(words,stats)}</div>`)}
     <div class="set-nav">${setIndex?back(`#set/${course.id}/${topic.id}/${setIndex}`,'Önceki set'):'<span></span>'}
     ${setIndex+1<topic.sets.length?`<a class="link" href="#set/${course.id}/${topic.id}/${setIndex+2}">Sonraki set ${icon('right',17)}</a>`:''}</div>`;
 }
@@ -207,14 +218,10 @@ export function filtered(ctx) {
 export function library(ctx) {
   const {course,category,query}=ctx;
   const topic=course.byTopic.get(category);
-  return `<section class="library">
-    ${topic?`<header class="word-scene">
-      ${panorama(topic,course.id)}
-      <h1>${esc(topic.title)}</h1>
-      <span>${number(topic.words.length)} kelime</span>
-    </header>`:''}
+  const list=`<div id="results">${results(ctx)}</div>`;
+  return `<section class="library${topic?' unit-library':''}">
     <label class="search">${icon('search')}<input type="search" aria-label="Kelime ara" placeholder="Almanca veya Türkçe ara" autocomplete="off" id="search" value="${esc(query)}"></label>
-    <div id="results">${results(ctx)}</div>
+    ${topic?wordScene(course,topic,list):list}
   </section>`;
 }
 export function results(ctx) {
@@ -231,7 +238,7 @@ export function results(ctx) {
   const limit=unit?words.length:ctx.visible;
   const count=!unit || searching || ctx.filter!=='all';
   return `${count?`<div class="title-row list-title"><strong role="status">${number(words.length)} ${searching?'sonuç':'kelime'}</strong></div>`:''}
-    <div class="panel words">${rows(words.slice(0,limit),ctx.stats)}</div>
+    <div ${unit?'class="words" tabindex="0" role="region" aria-label="Ünite kelimeleri"':'class="panel words"'}>${rows(words.slice(0,limit),ctx.stats)}</div>
     ${words.length>limit?`<button class="secondary more" data-a="more">Daha fazla göster ${icon('down',17)}</button>`:''}`;
 }
 
