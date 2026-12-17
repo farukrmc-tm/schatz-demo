@@ -1,7 +1,7 @@
 import {Practice} from './practice.mjs';
 import {buildQuestion, shuffle} from './vendor/studydeck.mjs';
 import {recordPractice, Rating, percent} from './model.mjs';
-import {esc, modes, iconButton, saveButton, progress} from './ui.mjs';
+import {esc, modes, iconButton, saveButton} from './ui.mjs';
 import {articleText} from './german.mjs';
 import {icon} from './icons.mjs';
 
@@ -154,11 +154,11 @@ export class Classic extends Practice {
     const status=match?'':`Soru ${this.good+this.wrong+(this.answered?0:1)}`;
     this.host.innerHTML=`<main class="practice classic ${this.mode} ${this.done?'finished':''}">
       <header class="play-top">
-        ${iconButton('exit','close','Çalışmadan çık')}
-        ${cards&&!this.done?`<strong>${this.index+1} / ${this.total}</strong>${saveButton(this.word.id,this.stats)}`:
+        ${iconButton('exit',cards&&!this.done?'left':'close','Çalışmadan çık')}
+        ${cards&&!this.done?`<strong aria-live="polite" aria-atomic="true"><span class="sr-only">Kart </span>${this.index+1} <span>/ ${this.total}</span></strong>${saveButton(this.word.id,this.stats)}`:
           `<h1>${modes[this.mode]}</h1>${this.done?'':'<button class="link" data-a="finish">Bitir</button>'}`}
       </header>
-      ${this.done?'':cards?progress(this.index,this.total):`<div class="classic-score">
+      ${this.done||cards?'':`<div class="classic-score">
         ${status?`<span>${status}</span>`:''}<span class="hits">${this.good} doğru</span><span class="errors">${this.wrong} hata</span>
       </div>`}
       <div id="round">${content}</div>
