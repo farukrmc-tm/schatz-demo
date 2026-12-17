@@ -185,7 +185,7 @@ function wordScene(course,topic,contents) {
   </section>`;
 }
 
-export function setPage({course,stats,topic,setIndex,plans,resume,moreOpen,extras,errors}) {
+export function setPage({course,stats,topic,setIndex,plans,resume}) {
   const words=topic.sets[setIndex];
   return `<div class="set-title">
       <a class="back" href="#topic/${course.id}/${topic.id}" aria-label="${esc(topic.title)} ekranına dön">${icon('left',21)}</a>
@@ -196,13 +196,6 @@ export function setPage({course,stats,topic,setIndex,plans,resume,moreOpen,extra
     ${resume?`<button class="panel resume-match" data-a="resume">
       ${icon('match')}<span><strong>Eşleştirmeye devam et</strong>
       <small>${resume.good} doğru · ${resume.wrong} hata</small></span>${icon('right',18)}</button>`:''}
-    <details class="extras" ${moreOpen?'open':''}>
-      <summary data-a="exercises">Diğer alıştırmalar ${icon('down',16)}</summary>
-      <div class="goal-options">
-        ${extras.map(({id,name,count})=>`<button data-a="drill" data-id="${id}" ${count?'':'disabled'}>${name}<small>${count?count+' uygun':'Bilgi eksik'}</small></button>`).join('')}
-      </div>
-      ${errors.length?`<button class="link" data-a="corrections">Hatalarımı çalış (${errors.length})</button>`:''}
-    </details>
     ${wordScene(course,topic,`<div class="words">${rows(words,stats)}</div>`)}
     <div class="set-nav">${setIndex?back(`#set/${course.id}/${topic.id}/${setIndex}`,'Önceki set'):'<span></span>'}
     ${setIndex+1<topic.sets.length?`<a class="link" href="#set/${course.id}/${topic.id}/${setIndex+2}">Sonraki set ${icon('right',17)}</a>`:''}</div>`;

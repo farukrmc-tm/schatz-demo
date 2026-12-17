@@ -91,8 +91,8 @@ small{font-size:.875rem;color:var(--muted);font-weight:450}
 [data-theme="dark"] .streak{color:#FFCF84}
 [data-theme="dark"] .streak::before{background:#473124}
 .course-line{margin-bottom:20px;flex-wrap:wrap}
-.switcher,.segmented{display:flex;align-items:stretch;padding:4px;background:var(--subtle);border-radius:12px}
-.switcher a,.segmented button{flex:1;color:var(--muted);font-size:.9375rem;font-weight:580;min-height:44px;padding:8px 16px;line-height:1.3;border-radius:9px}
+.switcher{display:flex;align-items:stretch;padding:4px;background:var(--subtle);border-radius:12px}
+.switcher a{flex:1;color:var(--muted);font-size:.9375rem;font-weight:580;min-height:44px;padding:8px 16px;line-height:1.3;border-radius:9px}
 .switcher{width:min(100%,26rem);border-radius:15px}
 .switcher a{white-space:nowrap;flex:1 0 auto;padding-inline:8px;font-weight:650;border-radius:12px}
 .switcher a[aria-current]{background:var(--brand);color:white;box-shadow:0 2px 5px #35208430}
@@ -197,11 +197,6 @@ small{font-size:.875rem;color:var(--muted);font-weight:450}
 .set-row.complete{border-color:color-mix(in srgb,var(--green) 32%,var(--panel));background:color-mix(in srgb,var(--green) 6%,var(--panel))}
 .set-row.complete .ico{color:var(--green);stroke-width:3}
 .set-row.complete i{background:var(--green)}
-.extras{margin:4px 0 8px}
-.extras summary{display:flex;align-items:center;gap:6px;width:fit-content;list-style:none}
-.extras summary::-webkit-details-marker{display:none}
-.extras[open] summary .ico{transform:rotate(180deg)}
-.extras .goal-options button{background:var(--panel);padding:10px}
 @media(max-width:21em){.sets{grid-template-columns:1fr}}
 @media(min-width:42em){
   .sets{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -224,9 +219,7 @@ small{font-size:.875rem;color:var(--muted);font-weight:450}
 .mode:disabled{color:var(--muted)}
 .mode:disabled .mode-art{filter:grayscale(1)}
 .mode small{display:block;margin-top:4px;line-height:1.3;font-size:.8125rem}
-.extras[open]{margin-bottom:16px}
-.extras summary{color:var(--accent);font-size:.9375rem;font-weight:610}
-.extras summary .ico{margin-left:4px}
+.main[data-view="set"] .word-scene{margin-top:24px}
 .resume-match{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px;margin-top:12px}
 .resume-match small{display:block}
 .resume-match>.ico:last-child{margin-left:auto}
@@ -280,10 +273,8 @@ dialog .title-row h2{font-size:1.25rem}
 dialog header .icon-btn{margin:-4px -8px -4px 0}
 .dialog-desc{font-size:14px;margin:12px 0 20px}
 .form-field,fieldset{margin-top:16px;display:block;min-width:0;border:0;font-size:14px;font-weight:580}
-.form-field select,.segmented{margin-top:8px}
+.form-field select{margin-top:8px}
 .form-field select{font-weight:500}
-.segmented{border:0;border-radius:10px;padding:4px}
-.segmented{background:transparent;padding:0;gap:12px}.segmented button{color:var(--ink);font-size:1.125rem;padding:12px;border:1px solid var(--line);background:var(--panel)}
 .check-row{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:18px;cursor:pointer}
 input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--brand)}
 .goal-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -310,7 +301,7 @@ dialog header+.goal-options{margin-top:16px}
 .library .list-title{margin-top:8px}
 .library #results>.panel:first-child{margin-top:16px}
 .library .empty{min-height:24dvh}
-.link,.back,.primary.small,.segmented button,.switcher a,summary,.check-row{min-height:44px}
+.link,.back,.primary.small,.switcher a,summary,.check-row{min-height:44px}
 .icon-btn,.tools .icon-btn,.goal .icon-btn{min-width:44px;min-height:44px}
 .goal-options button{overflow-wrap:anywhere}
 .goal-options small{display:block;margin-top:5px}
@@ -327,13 +318,14 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:580;paddin
 .practice{max-width:680px;width:calc(100% - 32px);margin:auto;padding:calc(16px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
 /* Centre the active exercise in the usable viewport. Intrinsic heights still
    allow a long answer or a small landscape screen to scroll from the top. */
-.practice:is(.test,.race,.match):not(.finished){
+.practice:is(.cards,.test,.race,.match):not(.finished){
   display:flex;flex-direction:column;justify-content:center;
   min-height:100vh;min-height:100dvh;
   padding-block:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-bottom))
 }
 .practice:is(.test,.race,.match):not(.finished) .play-top{margin-block:0}
 .practice:is(.test,.match)>.track{margin-block:16px}
+.cards .card-nav{margin-bottom:0}
 .play-top{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;align-items:center;text-align:center;margin-bottom:16px}
 .play-top h1{font-size:1.1875rem}
 .play-top .icon-btn,.set-title .icon-btn{color:var(--card-ink);background:var(--panel);border:1px solid var(--line);border-radius:14px}
@@ -375,52 +367,47 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:580;paddin
 .word-notes small,.solution small{display:block;margin-top:4px}
 .word-notes p,.solution p{margin-top:8px}
 .eyebrow{font-size:.9375rem;color:var(--muted);margin-bottom:16px}
-.reveal,.judge,.daily-actions,#task{margin-top:20px}
+.reveal,.judge,.daily-actions{margin-top:20px}
 .reveal,.daily-actions .primary{width:100%;margin-top:20px;min-height:52px}
 .daily-actions .primary{margin-top:0}
 .ratings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.classic-ratings{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ratings button{border:1px solid var(--line);font-size:.9375rem;background:var(--panel);min-height:52px;border-radius:10px;padding:12px 4px}
 .ratings small{display:block;margin-top:4px}
 .ratings button[aria-pressed=true],.ratings button:last-child{border-color:var(--accent);color:var(--accent)}
 .ratings button[aria-pressed=true]{background:var(--tint)}
-/* Classic self-assessment remains available on either face. */
-.classic-ratings{font-family:var(--display)}
 .ratings button[data-a="grade"]{font-weight:700;border-radius:13px;border:0}
 .ratings button[data-a="grade"] small{color:inherit}
-.ratings .grade-1[data-a]{color:#ac3444;background:#ffe3e1}
-.ratings .grade-2[data-a]{color:#864512;background:#ffebc9}
-.ratings .grade-3[data-a]{color:#08764f;background:#dbf9eb}
-:root[data-theme="dark"] .ratings .grade-1{color:#ffafb6;background:#502632}
-:root[data-theme="dark"] .ratings .grade-2{color:#ffcc88;background:#493225}
-:root[data-theme="dark"] .ratings .grade-3{color:#7eebbf;background:#173e32}
+/* Daily and four-point reviews use the original scheduling colours. */
+.ratings:not(.classic-ratings) .grade-1{color:#ac3444;background:#ffe3e1}
+.ratings:not(.classic-ratings) .grade-2{color:#864512;background:#ffebc9}
+.ratings:not(.classic-ratings) .grade-3{color:#08764f;background:#dbf9eb}
+[data-theme="dark"] .ratings:not(.classic-ratings) .grade-1{color:#ffafb6;background:#502632}
+[data-theme="dark"] .ratings:not(.classic-ratings) .grade-2{color:#ffcc88;background:#493225}
+[data-theme="dark"] .ratings:not(.classic-ratings) .grade-3{color:#7eebbf;background:#173e32}
 .ratings .grade-4[data-a]{background:var(--tint);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.classic-ratings [aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+/* Keep the classic three choices legible on both faces of the card. */
+.classic-ratings{grid-template-columns:repeat(3,minmax(0,1fr));font-family:var(--display)}
+.classic-ratings button[data-a="grade"]{
+  --edge:color-mix(in srgb,var(--card-edge) 46%,var(--panel));
+  color:var(--card-ink);background:var(--panel);
+  border:1px solid var(--edge);box-shadow:0 3px 0 var(--edge);
+  padding:10px 2px;line-height:1.3
+}
+.classic-ratings button.grade-2{
+  --edge:color-mix(in srgb,var(--accent) 55%,var(--panel));
+  background:color-mix(in srgb,var(--tint) 86%,var(--accent))
+}
+.classic-ratings button.grade-3{--edge:#392ba4;background:var(--brand);color:white}
+[data-theme="dark"] .classic-ratings .grade-3{--edge:#9286ed}
+.classic-ratings button[aria-pressed=true]{
+  box-shadow:0 1px 0 var(--edge),inset 0 0 0 2px currentColor;transform:translateY(2px)
+}
+.classic-ratings button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
 .card-nav,.quiz-top,.classic-score{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-variant-numeric:tabular-nums}
 .card-nav button:first-child{color:var(--muted)}
 .undo{display:flex;margin:12px auto;color:var(--muted)}
 .daily-actions [role=alert]:not(:empty),.finished [role=alert]{color:var(--red);margin:12px auto}
 .planned .recall{justify-content:flex-start;padding-top:clamp(40px,13dvh,120px)}
-.drill .recall{min-height:clamp(140px,28dvh,300px)}
-.drill:has(.segmented,.article-result) .recall{min-height:clamp(180px,38dvh,352px)}
-#task .form-field{text-align:left}
-.letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;margin-top:12px}
-.letters button{border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:44px}
-.article-result{margin-top:12px;max-width:100%}
-.article-result .attempt,.article-result .context{color:var(--muted);font-size:.9375rem;margin-top:8px}
-#task>.wide:only-child{margin-top:0}
-.feedback p{margin-top:6px}
-#task .link{margin-top:8px}
-.feedback{text-align:left;overflow-wrap:anywhere;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.article-result{margin-top:12px;max-width:100%}
-.article-result .attempt,.article-result .context{color:var(--muted);font-size:.9375rem;margin-top:8px}
-#task>.wide:only-child{margin-top:0}
-.feedback p{color:var(--muted);font-size:.9375rem}
-.feedback .attempt{margin-bottom:8px}
-.feedback .context{margin-top:12px}
-.feedback strong{font-weight:600}
-#task .letters{grid-template-columns:repeat(5,minmax(44px,1fr));gap:8px}
-.letters [aria-pressed=true]{background:var(--tint);color:var(--accent)}
 .classic-score,.quiz-top{font-size:.9375rem;color:var(--muted);gap:16px}
 .classic-score{justify-content:flex-end;flex-wrap:wrap;font-weight:560;gap:12px}
 .match .classic-score{justify-content:center}
@@ -442,7 +429,7 @@ summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:580;paddin
 .test .card-line{width:100%;overflow-wrap:anywhere}
 .test .prompt b{font:640 1.25rem/1.25 var(--display);max-width:100%;hyphens:auto}
 .falling strong{font-family:var(--display);font-weight:660;letter-spacing:-.018em}
-.planned .recall,.drill .recall,.field{border-radius:20px;box-shadow:0 3px 0 var(--line)}
+.planned .recall,.field{border-radius:20px;box-shadow:0 3px 0 var(--line)}
 .separator{color:var(--muted)}
 .options,.tiles{display:grid;gap:12px;margin:20px 0}
 .options{grid-template-columns:minmax(0,1fr)}
@@ -505,7 +492,8 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
 .mistakes p{display:grid;gap:3px;border-top:1px solid var(--line);padding:12px;overflow-wrap:anywhere}
 .mistakes strong{color:var(--ink)}
 @media(hover:hover){
-  .icon-btn:hover,.secondary:hover,.ratings button:hover{background:var(--subtle);color:var(--accent)}
+  .icon-btn:hover,.secondary:hover,.ratings:not(.classic-ratings) button:hover{background:var(--subtle);color:var(--accent)}
+  .classic-ratings button:hover:where(:not(:active,[aria-pressed=true])){transform:translateY(-2px);box-shadow:0 5px 0 var(--edge)}
   .mode:not(:disabled):hover,.topic:hover,.set-row:hover,.options button:not(:disabled):hover,.tile:not(:disabled):hover{border-color:var(--accent)}
   .topic:hover:not(:active),.set-row:hover:not(:active),.mode:not(:disabled):hover:not(:active){transform:translateY(-2px)}
   .topic:hover h3,.link:hover,.back:hover,.metrics a:hover strong{color:var(--accent)}
@@ -678,8 +666,6 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
   kbd{min-width:24px;line-height:24px;font-size:.875rem}
   .test .sheet-stack{margin-bottom:27px}
   .ratings button{min-height:44px}
-  .drill .recall{min-height:80px;padding:12px}
-  #task,#task .form-field,#task .wide,.letters{margin-top:8px}
   dialog{max-height:calc(100dvh - 16px);padding:16px}
 }
 @media(max-width:22rem){

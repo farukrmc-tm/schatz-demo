@@ -3,9 +3,8 @@ import {milestones,visited,showReward,clearReward} from './journey.mjs';
 import {labels, buildCourse, readStats,day} from './model.mjs';
 import {openStore,writer} from './store.mjs';
 import {begin} from './learning.mjs';
-import {Daily,Drill,drills} from './session.mjs';
+import {Daily} from './session.mjs';
 import {createSettings} from './personal.mjs';
-import {exercises} from './vocab.mjs';
 import {
   modes, shell, home, emptyLevel, topicPage, setPage, library,
   results, filters, detail, saveButton, progressPage, dialogShell
@@ -85,14 +84,11 @@ function setPreference(mode,field,value) {
   prefs[mode][field]=value;
   put(prefKey,JSON.stringify(prefs));
 }
-// All free practice, including corrections and resumed pairs, belongs to this set.
+// Resume a match only if every saved word still belongs to this set.
 function prepareSet() {
   const {course,stats,topic,setIndex}=ctx;
   const words=topic.sets[setIndex];
   ctx.plans=Object.fromEntries(Object.keys(modes).map(id=>[id,plan(ctx,id,prefs)]));
-  ctx.extras=Object.entries(drills).map(([id,name])=>({id,name,count:exercises(words,id).length}));
-  const mistakes=new Set(stats.corrections);
-  ctx.errors=words.filter(w=>w.tr && mistakes.has(w.id));
   const saved=savedMatch(course,stats);
   ctx.resume=saved && saved.scope===ctx.plans.match.scope && saved.ids.every(id=>words.includes(course.byId.get(id)))?saved:null;
 }
@@ -148,7 +144,7 @@ function route() {
   if ((view==='set' && !topic?.sets[setIndex]) || (view==='topic' && !topic)) view='missing';
   const filter=page==='saved'?'saved':Object.hasOwn(filters,param)?param:'all';
   const category=page==='category'?level:position;
-  Object.assign(ctx,{view,course,stats,topic,setIndex,moreOpen:false,filter,visible:40,query:'',
+  Object.assign(ctx,{view,course,stats,topic,setIndex,filter,visible:40,query:'',
     category:course.byTopic.has(category)?category:''});
   put('schatz:preview:course',id);
   if (!location.hash) history.replaceState(null,'',`#study/${id}`);
@@ -209,16 +205,11 @@ async function daily() {
   finally {locking=false;}
 }
 
-function extraPractice(action,id) {
-  if(ctx.view!=='set') return;
-  const scope=ctx.plans.cards.scope;
-  if(action==='corrections' && ctx.errors.length)
-    return launch({scope,originalMode:'cards',name:'Hatalarım',source:ctx.errors});
-  if(action==='drill' && ctx.extras.some(extra=>extra.id===id && extra.count))
-    return launch({scope,Session:Drill,source:ctx.topic.sets[ctx.setIndex],kind:id});
-  const resume=ctx.resume;
-  if(action==='resume' && resume)
-    launch({classic:true,originalMode:'match',name:resume.name,scope,source:resume.ids.map(key=>ctx.course.byId.get(key)),resume});
+function resumeMatch() {
+  const {view,resume,course}=ctx;
+  if(view!=='set' || !resume) return;
+  launch({classic:true,originalMode:'match',name:resume.name,scope:resume.scope,
+    source:resume.ids.map(key=>course.byId.get(key)),resume});
 }
 function refreshWords() {
   const container=document.querySelector('#results');
@@ -281,7 +272,7 @@ function click(event) {
     case 'set-goal':stats.goal=Number(id);save();closeDialog();render();break;
     case 'progress':location.hash='#progress/'+course.id;break;
     case 'daily':return daily();
-    case 'drill':case 'corrections':case 'resume':return extraPractice(a,id);
+    case 'resume':return resumeMatch();
     case 'setup':return choose(id,event);
     case 'clear-search': {
       const input=document.getElementById('search');
@@ -326,10 +317,6 @@ function keydown(e) {
   if (locking || practice.busy) return;
   if (e.key==='Escape') {practice.act('exit');return;}
   if (practice.done || practice.paused) return;
-  if (practice.mode==='drill') {
-    if (e.key==='Enter' && e.target.id==='typed') practice.act('check');
-    return;
-  }
   if (practice.mode==='cards') {
     if (e.code==='Space' && e.target.tagName!=='BUTTON') {e.preventDefault();practice.act('flip');}
     if (/^[1-4]$/.test(e.key)) practice.act('grade',e.key);
@@ -339,9 +326,6 @@ function keydown(e) {
   }
 }
 
-document.addEventListener('toggle',event=>{
-  if(event.target.matches('.extras') && event.target.isConnected) ctx.moreOpen=event.target.open;
-},true);
 document.addEventListener('click',click);
 document.addEventListener('change',change);
 document.addEventListener('keydown',keydown);
