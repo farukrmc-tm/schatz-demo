@@ -3,7 +3,7 @@ import {unitPicture} from './miniatures.mjs';
 
 // A common 960 × 176 stage. All essential foreground elements sit in the last
 // 350 units, so the scene can extend under the cards on a narrow screen.
-const {A1,A2,TestDaF,bookStack,plant,note,globe,cap,caseArt,train,flower,ball,bicycle,pole,
+const {A1,A2,B2,TestDaF,bookStack,plant,note,globe,cap,caseArt,train,flower,ball,bicycle,pole,
   fruit,gleam,star,heart,coin,dial,bubble,dots,at,g,p,r,c,move,stroke,repeat,windowPane,
   cream,mango,coral,lilac,rose,marine,mint,plum,ink,teal,flat,fine}=props;
 const place=(x,y,s,body,angle=0)=>g(`translate(${x} ${y}) scale(${s}) rotate(${angle})`,body);
@@ -134,6 +134,20 @@ const B1sets={
   u10:['park',()=>solar+tree(839,152,1.67)+tree(891,152,1.08,'#bddf80')+sprig(784,152)+sprig(756,152,mango)+at(881,46,birds)]
 };
 
+const b2Subject=(i,x,y,s,angle=0)=>object(x,y,s,B2['u'+i][1],angle);
+const B2sets={
+  u1:['town',()=>tree(628,152,1.2)+place(692,152,.83,posts)+b2Subject(1,789,103,2.3)+tree(901,152,1.38)+sprig(865,152)+at(674,32,birds)],
+  u2:['studio',()=>pot(647,2.25)+books(726,1.02)+b2Subject(2,787,79,2.32)+at(887,152,mug)+gleam(866,49,coral)],
+  u3:['study',()=>at(651,152,pens)+b2Subject(3,747,96,2.16,3)+object(862,117,1.73,caseArt)+gleam(886,47,rose)],
+  u4:['park',()=>tree(640,152,1.61)+tree(683,152,.88,'#b8de88')+b2Subject(4,776,98,2.26)+sprig(856,152,mango)+light(902,1.1)+at(837,39,birds)],
+  u5:['lab',()=>place(662,152,.9,tubes)+b2Subject(5,783,86,2.21)+object(889,116,1.56,flask)],
+  u6:['room',()=>books(657,1.44)+b2Subject(6,777,97,2.36)+place(893,152,.92,bag)+gleam(705,56,coral)],
+  u7:['city',()=>light(618)+place(677,113,.96,painting)+b2Subject(7,796,97,2.27)+tree(897,152,1.32)+sprig(868,152)],
+  u8:['night',()=>pine(638,152,1.38)+pine(685,152,.82)+b2Subject(8,786,97,2.32)+pine(895,152,1.69)+gleam(709,44,cream)],
+  u9:['arts',()=>pot(645,2.26)+move('float',place(697,67,1.35,note,-16))+b2Subject(9,775,100,2.67)+books(887,1.37)+move('bob',heart(889,60,1.25,coral))],
+  u10:['sky',()=>tower(649,152,.96,marine)+tower(696,152,.66,lilac)+b2Subject(10,788,99,2.28)+place(898,125,1.06,satellite)+gleam(688,37,coral)]
+};
+
 const TestSets={
   '1.1':['study',()=>books(675,1.62)+object(779,97,2.22,exam('1.1'))+at(885,152,pens)+gleam(658,58)],
   '1.2':['academy',()=>academy+tree(885,152,1.32)+light(645)+object(681,120,1.43,cap,-12)+at(820,27,birds)],
@@ -162,7 +176,7 @@ const TestSets={
   '5.2':['lab',()=>pot(661,2.86)+object(784,93,2.51,exam('5.2'))+place(893,152,.91,tubes)],
   '5.3':['lab',()=>at(681,152,tubes)+object(790,96,2.42,flask)+object(888,118,1.42,exam('1.3'))]
 };
-const themes={a1:A1sets,a2:A2sets,b1:B1sets,testdaf:TestSets};
+const themes={a1:A1sets,a2:A2sets,b1:B1sets,b2:B2sets,testdaf:TestSets};
 const swatches={
   sky:['#bfe0ff','#c8bcf4','#fdf1cd'],city:['#c8c1fe','#b8b7ed','#ffddaf'],
   town:['#bdebe6','#a9d2d4','#fff1bf'],park:['#c0e7ff','#9dc5dc','#c1f0da'],

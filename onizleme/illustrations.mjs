@@ -178,8 +178,45 @@ const TestDaF={
 };
 
 
-// User-added groups, including those on B2, use their title when it matches a theme.
-const library={a1:A1,a2:A2,testdaf:TestDaF};
+// B2 is illustrated in the same 64-unit space as the other courses. The
+// larger landscapes use these subjects with their local animation pivots.
+const arch=(x,y)=>at(x,y,r(-2.5,0,5,18,cream,1)+p('M-4 0h8M-4 18h8'));
+const orbit=angle=>g(`rotate(${angle})`,'<ellipse rx="25" ry="10" stroke-width="1.85"/>');
+const castleSide=x=>at(x,0,p('M-8 55V31l-2-3v-9h5v5h4v-5h4v5h4v-5h4v9l-2 3v24Z',lilac)+
+  p('M-8 31H9M0 38v6')+stroke('M-6 50h3',cream,1.9));
+const B2={
+  u1:[sky,p('M8 53V26L26 12l18 14v27Z',cream)+p('M4 26 26 7l22 19-4 4-18-15L8 30Z',coral)+
+    p('M16 53V36a6 6 0 0 1 12 0v17',teal)+p('M5 53h53')+
+    move('bob',p('M41 37v-5h9v5')+r(32,36,26,18,mango,3)+p('M38 37v16m14-16v16')+
+      g('rotate(-12 45 45)',r(42,43,6,5,cream,1)))+gleam(51,13)],
+  u2:[iris,move('talk',g('translate(63 25) scale(-1.13 1.13)',bubble(0,0,mint)+p('M11 9v1m14-1v1m-12 4q5 6 10 0')))+
+    move('bob',g('translate(4 8) scale(1.12)',bubble(0,0,cream)+dots(11,11)))+gleam(12,51)],
+  u3:[honey,g('rotate(-7 31 32)',r(10,10,37,46,lilac,4)+r(14,8,37,46,cream,4)+
+    c(26,20,4,coral)+p('M19 31q1-7 7-7t7 7Z',marine)+stroke('M37 18h8m-8 6h6M21 37h22M21 44h11',plum,2.5))+
+    tick(48,46)+gleam(5,12,coral)],
+  u4:[aqua,profile(15,37,lilac,plum)+profile(49,37,mango,'#935c49')+profile(32,40,coral,ink)+
+    revolve(32,16,heart(0,0,1.07,rose),'beat')+gleam(12,14)+gleam(51,18)],
+  u5:[iris,revolve(32,32,orbit(0)+orbit(60)+orbit(120)+c(25,0,4,coral)+c(-12.5,-21.65,4,mint)+c(-12.5,21.65,4,marine),'slow')+
+    c(32,32,6,mango)+gleam(9,11,coral)+gleam(54,53)],
+  u6:[sky,screen(9,12,46,35)+p('M9 46h46l6 6q0 3-5 3H8q-5 0-5-3Z',lilac)+p('M27 50h10')+
+    move('bob',p('M26 29v-5a6 6 0 0 1 12 0v5',cream)+r(22,27,20,13,mango,3)+p('M32 32v3'))+
+    gleam(54,10,coral)],
+  u7:[honey,r(10,25,44,24,'#ffa984',1)+repeat(4,i=>arch(15+11.3*i,28))+
+    r(8,24,48,5,cream,1)+p('M5 24 32 7l27 17Z',coral)+r(8,47,48,5,cream,1)+r(5,52,54,4,mango,1)+
+    revolve(32,18,c(0,0,3.6,mango),'beat')+gleam(9,11,teal)+gleam(53,9)],
+  u8:[sky,p('M32 25V5')+at(32,6,move('swing',p('M0 0h16l-4 4 4 5H0Z',coral)))+
+    r(20,22,24,33,cream,1)+p('M24 55V43a8 8 0 0 1 16 0v12Z',plum)+p('M28 28v1m8-1v1')+
+    castleSide(14)+castleSide(50)+p('M3 55h58')],
+  u9:[pink,p('M10 38v-6a22 22 0 0 1 44 0v6h-6v-6a16 16 0 0 0-32 0v6Z',lilac)+
+    r(6,31,12,20,marine,5)+r(46,31,12,20,marine,5)+
+    revolve(32,38,heart(0,0,1.04,coral),'beat')+move('float',g('translate(46 18) scale(.67)',note))],
+  u10:[aqua,r(19,41,26,14,marine,5)+p('M16 55h32M32 11v7')+move('beat',c(32,9,4,coral))+
+    r(6,26,52,12,lilac,4)+r(10,16,44,29,cream,8)+r(15,22,34,17,ink,6)+
+    move('blink',stroke('M23 28v4m18-4v4',mint,3.6))+stroke('M29 33q3 4 6 0',cream,1.8)+
+    c(32,50,2.2,mango,flat)+gleam(54,11)]
+};
+
+const library={a1:A1,a2:A2,b2:B2,testdaf:TestDaF};
 const personalThemes=[
   [/evcil|hayvan|tier/,A2.u10],[/seyahat|tatil|reise|urlaub|turizm/,TestDaF['4.5']],
   [/sağlık|gesund/,TestDaF['2.3']],[/vücu|körper/,TestDaF['2.2']],[/spor|sport/,TestDaF['2.4']],
@@ -196,5 +233,5 @@ export function illustration(topic,level) {
   const title=(topic.title||'').toLocaleLowerCase('tr');
   return personalThemes.find(([match])=>match.test(title))?.[1]||A2.u8;
 }
-export const props={A1,A2,TestDaF,bookStack,plant,note,globe,cap,caseArt,train,leaves,flower,ball,bicycle,pole,
+export const props={A1,A2,B2,TestDaF,bookStack,plant,note,globe,cap,caseArt,train,leaves,flower,ball,bicycle,pole,
   fruit,tick,gleam,star,heart,coin,profile,dial,bubble,dots,at,g,p,r,c,move,stroke,repeat,windowPane,cream,mango,coral,lilac,rose,marine,mint,plum,ink,teal,flat,fine};
