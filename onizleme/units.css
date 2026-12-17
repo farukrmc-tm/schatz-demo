@@ -72,7 +72,7 @@
   --distance:var(--shade);--disc:#ffce72;--mist:#fffefa;--water:#8ad7ed;--bank:#9bdcbe;--shelf:#f5d9c2;
   position:absolute;inset:-12px -12px 0;z-index:-1;pointer-events:none;
   overflow:hidden;border-radius:24px;
-  background:linear-gradient(180deg,var(--bg) 0%,transparent 42%),
+  background:linear-gradient(180deg,var(--bg) 0%,transparent var(--sky-fade,42%)),
     linear-gradient(to top,color-mix(in srgb,var(--horizon) 66%,var(--bg)),transparent var(--scene-height)),
     color-mix(in srgb,var(--air) 58%,var(--bg))
 }
@@ -87,7 +87,7 @@
 .sets .unit-land~.set-row:not(.complete):not(:hover),.word-scene .words .word-row{border-color:color-mix(in srgb,var(--line) 68%,var(--accent))}
 [data-theme=dark] :is(.sets,.word-scene) .unit-land{
   --distance:#736ba0;--mist:#bcb8de;--water:#427c9d;--bank:#4e787c;--shelf:#54435c;--disc:#ffe8af;
-  background:linear-gradient(180deg,var(--bg),transparent 55%),
+  background:linear-gradient(180deg,var(--bg),transparent var(--sky-fade,55%)),
     linear-gradient(to top,color-mix(in srgb,var(--horizon) 16%,var(--panel)),transparent var(--scene-height)),
     color-mix(in srgb,var(--air) 20%,var(--panel))
 }
@@ -108,14 +108,16 @@
 }
 
 /* Use the same sky, ground and uncropped illustration behind the word cards.
-   The scrollable region ends above the drawing so no word or button is covered. */
+   Let the document scroll, with the illustration after the last result. */
 .main[data-view=set],.unit-library{container-type:inline-size}
 .main[data-view=words]:has(.unit-library){max-width:1056px}
 .word-heading{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 16rem}
 .word-heading .back{flex:none;width:44px;margin-left:-10px;color:var(--card-ink)}
 .word-heading h1{font:680 clamp(1.2rem,2.2vw,1.6rem)/1.2 var(--display);letter-spacing:-.025em;color:var(--card-ink)}
 .word-heading small{display:block;margin-top:3px}
-.unit-library .word-scene{margin-top:18px}
+/* Keep the sky visible near the start even on very long lists. */
+.unit-library .word-scene{margin-top:18px;--sky-fade:min(42%,20rem)}
+[data-theme=dark] .unit-library .word-scene{--sky-fade:min(55%,26rem)}
 .word-scene .words{padding:0}
 .word-scene .word-row{
   padding-inline:16px;border:1px solid var(--line);border-radius:var(--radius);
@@ -131,28 +133,4 @@
   .unit-library .word-scene{margin-top:14px}
   .word-scene .word-row{padding-inline:13px}
   .word-scene .word-row+.word-row{margin-top:8px}
-}
-
-/* On short landscape screens let the page scroll normally. For longer
-   lists, reserve the space under the search box for the whole scene. */
-@media (min-height:36rem){
-  #app:has(.unit-library){display:flex;flex-direction:column;height:100vh;height:100dvh}
-  #app:has(.unit-library)>.site,.unit-library>.search{flex:none}
-  .main:has(>.unit-library),.unit-library{
-    display:flex;flex-direction:column;flex:1 0 auto;margin-block:0
-  }
-  .main:has(>.unit-library){padding-bottom:24px}
-  .unit-library .word-scene{flex:1;min-height:calc(184px + var(--scene-height))}
-  .unit-library #results{
-    position:absolute;inset:0 0 var(--scene-height);
-    display:flex;flex-direction:column
-  }
-  .unit-library .words{
-    overflow-y:auto;padding:3px 5px 7px;margin:-3px -5px 0;
-    scroll-padding-block:6px;scrollbar-width:thin;scrollbar-color:var(--muted) transparent
-  }
-  .unit-library .words:focus-visible{outline-offset:0;border-radius:16px}
-}
-@media (min-height:36rem) and (max-width:760px){
-  .main:has(>.unit-library){padding-bottom:calc(77px + env(safe-area-inset-bottom))}
 }

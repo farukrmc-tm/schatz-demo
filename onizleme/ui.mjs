@@ -238,7 +238,7 @@ export function results(ctx) {
   const limit=unit?words.length:ctx.visible;
   const count=!unit || searching || ctx.filter!=='all';
   return `${count?`<div class="title-row list-title"><strong role="status">${number(words.length)} ${searching?'sonuç':'kelime'}</strong></div>`:''}
-    <div ${unit?'class="words" tabindex="0" role="region" aria-label="Ünite kelimeleri"':'class="panel words"'}>${rows(words.slice(0,limit),ctx.stats)}</div>
+    <div ${unit?'class="words" role="region" aria-label="Ünite kelimeleri"':'class="panel words"'}>${rows(words.slice(0,limit),ctx.stats)}</div>
     ${words.length>limit?`<button class="secondary more" data-a="more">Daha fazla göster ${icon('down',17)}</button>`:''}`;
 }
 
