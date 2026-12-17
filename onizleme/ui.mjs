@@ -38,10 +38,12 @@ function nav(active,id) {
   ].map(([page,name,label]) => `<a href="#${page}/${id}" ${active===page?'aria-current="page"':''}>${icon(name)}${label}</a>`).join('')}</nav>`;
 }
 
-export function shell({course,stats,view}, content) {
+export function shell({course,stats,view,category,filter}, content) {
   const current = ['progress','words'].includes(view) ? view : 'study';
   const dark = document.documentElement.dataset.theme === 'dark';
   const days = streak(stats);
+  const topic=view==='words' && course.byTopic.get(category);
+  const wordTitle=filter && filter!=='all'?filters[filter]:'Kelimeler';
   return `<header class="site"><div class="wrap site-row">
     <a class="brand" href="#study/${course.id}"><img width="30" height="30" alt="" src="assets/mark.svg">Schatz</a>
     ${nav(current,course.id)}
@@ -54,7 +56,8 @@ export function shell({course,stats,view}, content) {
   <main class="wrap main" id="main" data-view="${view}">
     ${['study','words','progress'].includes(view)?`
     <div class="course-line">
-      <h1 class="heading${view==='study'?' sr-only':''}">${view==='study'?course.label:view==='words'?'Kelimeler':'İlerleme'}</h1>
+      ${topic?back('#topic/'+course.id+'/'+topic.id,'Üniteye dön'):
+        `<h1 class="heading${view==='study'?' sr-only':''}">${view==='study'?course.label:view==='words'?wordTitle:'İlerleme'}</h1>`}
       <nav aria-label="Seviye seç" class="switcher">
         ${Object.entries(labels).map(([id,label])=>`<a href="#${view}/${id}" ${course.id===id?'aria-current="page"':''}>${label}</a>`).join('')}
       </nav>
@@ -69,15 +72,13 @@ export function emptyLevel(view,course) {
     ${scene?`<button class="landscape-preview ${scene.classes}" data-a="scenes" aria-label="Manzaraları keşfet">${scene.svg}</button>`:''}
     <h2>${course.label} kelimeleri henüz eklenmedi</h2>
     <p>${view==='progress'?'Bu seviyede çalışmaya başladığında ilerlemen burada görünecek.':'Bu seviyenin kelime listesi eklendiğinde çalışmaya başlayabilirsin.'}</p>
-    <button data-a="upload" class="primary">Kelimelerimi ekle ${icon('right',18)}</button>
     </section>`;
 }
 
 
-export function topicList({course,stats}, all) {
-  return `<section class="section"><div class="title-row"><h2>Konular</h2>
-    ${course.topics.length>6?`<button data-a="all-topics" aria-expanded="${all}" class="link">${all?'Daha az':'Tümü ('+course.topics.length+')'} ${icon(all?'down':'right',17)}</button>`:''}</div>
-    <div class="topics">${course.topics.slice(0,all?undefined:6).map(t=>{
+export function topicList({course,stats}) {
+  return `<section class="section"><h2>Konular</h2>
+    <div class="topics">${course.topics.map(t=>{
       const count=learnedCount(t.words,stats), value=percent(count,t.words.length);
       const parts=/^Ünite (\d+) · (.+)$/.exec(t.title);
       return `<a class="topic" href="#topic/${course.id}/${t.id}">
@@ -113,10 +114,9 @@ export function home(ctx) {
   const scene=landscape(course.id,today,stats.goal,now);
   const review=daily.filter(i=>stats.cards[i.key]).length;
   const pending=resume(course,stats,now);
-  const incomplete=!course.words.some(w=>w.tr);
-  const edit=!pending && !daily.length && (!upcoming.length && !fresh.length || incomplete);
-  const title=edit?'Listeni tamamla':pending||daily.length?'Günlük çalışma':'Bugünlük tamam';
-  const action=pending?'Devam et':daily.length?review?'Tekrarları çalış':'Başla':edit?'Listeyi düzenle':'İlerlemeyi gör';
+  const unavailable=!pending && !daily.length && !upcoming.length && !fresh.length;
+  const title=pending||daily.length||unavailable?'Günlük çalışma':'Bugünlük tamam';
+  const action=pending?'Devam et':daily.length?review?'Tekrarları çalış':'Başla':unavailable?'Ayarları aç':'İlerlemeyi gör';
   const subtitle = [
     review && review+' tekrar',
     daily.length>review && (daily.length-review)+' yeni kelime'
@@ -127,12 +127,12 @@ export function home(ctx) {
       <button class="scene-tap" data-a="scenes" aria-label="Manzaraları keşfet" title="Manzaraları keşfet"></button>
       <div class="hero-copy">
         <h2>${title}</h2>
-        <p>${pending?pending.items.length+' kart kaldı':daily.length?subtitle:edit?'Bu çalışma için eksik alanları ekle.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'Bugünkü sınıra ulaştın.'}</p>
+        <p>${pending?pending.items.length+' kart kaldı':daily.length?subtitle:unavailable?'Bu yönde uygun kart yok.':upcoming.length?'Sonraki tekrar '+formatDue(stats.cards[upcoming[0].key]):'Bugünkü sınıra ulaştın.'}</p>
       </div>
-      <button class="primary" data-a="${pending||daily.length?'daily':edit?'manage':'progress'}">${action} ${icon('right',19)}</button>
+      <button class="primary" data-a="${pending||daily.length?'daily':unavailable?'general':'progress'}">${action} ${icon('right',19)}</button>
     </section>${goalPanel(stats,today,now)}
   </div>
-  <div id="topics">${topicList(ctx,ctx.allTopics)}</div>`;
+  <div id="topics">${topicList(ctx)}</div>`;
 }
 
 export function formatDue(card) {
@@ -170,7 +170,7 @@ export function topicPage({course,stats,topic}) {
 
 export function rows(words,stats) {
   return words.map(w=>`<div class="word-row">
-    <button data-a="word" data-id="${esc(w.id)}"><strong lang="de">${articleText(w)}</strong><span>${esc(w.tr||'Anlam ekle')}</span></button>
+    <button data-a="word" data-id="${esc(w.id)}"><strong lang="de">${articleText(w)}</strong><span>${esc(w.tr||'Anlam eklenmedi')}</span></button>
     ${saveButton(w.id,stats)}</div>`).join('');
 }
 
@@ -204,46 +204,35 @@ export function filtered(ctx) {
   return filterWords(words,stats,filter,category,query).filter(w=>
     (!c||c.ids.includes(w.id)) && (!levelTag||w.level===levelTag) && (!groupTag||w.group===groupTag));
 }
-function tagFilter(course,key,title,selected) {
-  const tags=[...new Set(course.words.map(w=>w[key]).filter(Boolean))];
-  return tags.length?`<select id="${key}Tag" aria-label="${title}"><option value="">${title}</option>
-    ${tags.map(t=>`<option ${selected===t?'selected':''} value="${esc(t)}">${esc(t)}</option>`).join('')}</select>`:'';
-}
 export function library(ctx) {
-  const {course,filter,category,query}=ctx;
-  const active=[filter!=='all'&&filters[filter],course.byTopic.get(category)?.title,ctx.levelTag,ctx.groupTag,
-    ctx.stats.collections.find(c=>c.id===ctx.collection)?.name].filter(Boolean);
+  const {course,category,query}=ctx;
+  const topic=course.byTopic.get(category);
   return `<section class="library">
+    ${topic?`<header class="word-scene">
+      ${panorama(topic,course.id)}
+      <h1>${esc(topic.title)}</h1>
+      <span>${number(topic.words.length)} kelime</span>
+    </header>`:''}
     <label class="search">${icon('search')}<input type="search" aria-label="Kelime ara" placeholder="Almanca veya Türkçe ara" autocomplete="off" id="search" value="${esc(query)}"></label>
-    <div class="utility add-bar">
-      <button class="link" data-a="toggle-filters" aria-controls="filter-panel" aria-expanded="${!!ctx.filterOpen}">Filtreler${active.length?' ('+active.length+')':''} ${icon('down',16)}</button>
-      <button class="link" data-a="add">${icon('pencil',16)} Kelime ekle</button>
-      <button class="link" data-a="upload">İçe aktar</button>
-    </div>
-    ${active.length?`<div class="active-filters"><span>${active.map(esc).join(' · ')}</span>${iconButton('clear','close','Filtreleri temizle')}</div>`:''}
-    <div id="filter-panel" ${ctx.filterOpen?'':'hidden'}>
-    <div class="extra-filters">
-      <select aria-label="Konu seç" id="category"><option value="">Tüm konular</option>${course.topics.map(t=>`<option value="${esc(t.id)}" ${category===t.id?'selected':''}>${esc(t.title)}</option>`).join('')}</select>
-      ${ctx.stats.collections.length?`<select aria-label="Koleksiyon" id="collection"><option value="">Tüm koleksiyonlar</option>
-      ${ctx.stats.collections.map(c=>`<option value="${c.id}" ${ctx.collection===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}
-      ${ctx.collection?`<button data-a="collection" data-id="${esc(ctx.collection)}" class="link">Adını değiştir</button>`:''}
-      ${tagFilter(course,'level','Tüm seviyeler',ctx.levelTag)}${tagFilter(course,'group','Tüm kategoriler',ctx.groupTag)}
-    </div>
-    <div class="chips" role="group" aria-label="Kelime filtresi">${Object.entries(filters)
-      .filter(([id])=>id===filter || (id==='archived'?course.all.length>course.words.length:id!=='missing'||course.words.some(w=>!w.tr))).map(([id,text])=>
-      `<button data-a="filter" data-id="${id}" aria-pressed="${filter===id}">${text}</button>`).join('')}
-    </div>
-    <button class="link" data-a="collection">Koleksiyon oluştur</button>
-    </div><div id="results">${results(ctx)}</div></section>`;
+    <div id="results">${results(ctx)}</div>
+  </section>`;
 }
 export function results(ctx) {
   const words=filtered(ctx);
-  return words.length?`<div class="title-row list-title"><strong role="status">${number(words.length)} kelime</strong>
-    ${ctx.category?back('#topic/'+ctx.course.id+'/'+ctx.category,'Üniteye dön'):''}</div>
-    <div class="panel words">${rows(words.slice(0,ctx.visible),ctx.stats)}</div>
-    ${words.length>ctx.visible?`<button class="secondary more" data-a="more">Daha fazla göster ${icon('down',17)}</button>`:''}`:
-    `<div class="empty panel"><h2>${ctx.filter==='saved'?'Kaydedilen kelime bulunamadı':ctx.filter==='due'?'Bekleyen tekrar yok':'Kelime bulunamadı'}</h2>
-    <button class="secondary" data-a="clear">Tüm kelimeleri göster</button></div>`;
+  const searching=!!ctx.query?.trim();
+  const unit=ctx.course.byTopic.has(ctx.category);
+  if (!words.length) {
+    const message=searching?'Kelime bulunamadı':ctx.filter==='saved'?'Henüz kelime kaydetmedin':ctx.filter==='due'?'Bekleyen tekrar yok':'Kelime bulunamadı';
+    return `<div class="empty panel"><h2 role="status">${message}</h2>
+      ${searching?'<button class="secondary" data-a="clear-search">Aramayı temizle</button>':back('#words/'+ctx.course.id,'Kelimelere dön')}
+    </div>`;
+  }
+  // A unit is a single short list. Only page the larger level-wide library.
+  const limit=unit?words.length:ctx.visible;
+  const count=!unit || searching || ctx.filter!=='all';
+  return `${count?`<div class="title-row list-title"><strong role="status">${number(words.length)} ${searching?'sonuç':'kelime'}</strong></div>`:''}
+    <div class="panel words">${rows(words.slice(0,limit),ctx.stats)}</div>
+    ${words.length>limit?`<button class="secondary more" data-a="more">Daha fazla göster ${icon('down',17)}</button>`:''}`;
 }
 
 export function dialogShell(title,body) {
@@ -265,9 +254,6 @@ export function detail(ctx,w) {
     ${w.hint?`<p class="hint">${esc(w.hint)}</p>`:''}
     <div class="detail-bottom"><b>Sonraki tekrar</b>
       ${times.length?times.map(([label,c])=>`<p>${label} · ${formatDue(c)}</p>`).join(''):' · Henüz çalışılmadı'}</div>
-    <button class="primary wide" data-a="edit" data-id="${esc(w.id)}">Düzenle</button>
-    <div class="utility">${!ctx.stats.collections.length?`<button class="link" data-a="member" data-id="${esc(w.id)}">Koleksiyon oluştur</button>`:'<small>Koleksiyonları düzenleme ekranından seçebilirsin.</small>'}
-      <button class="link" data-a="archive" data-id="${esc(w.id)}">${w.archived?'Geri yükle':'Arşivle'}</button></div>
     </div>`);
 }
 

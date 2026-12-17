@@ -4,11 +4,10 @@ import {labels, buildCourse, readStats,day} from './model.mjs';
 import {openStore,writer} from './store.mjs';
 import {begin} from './learning.mjs';
 import {Daily,Drill,drills} from './session.mjs';
-import {personal} from './personal.mjs';
+import {createSettings} from './personal.mjs';
 import {exercises} from './vocab.mjs';
-import {icon} from './icons.mjs';
 import {
-  modes, shell, home, emptyLevel, topicList, topicPage, setPage, library,
+  modes, shell, home, emptyLevel, topicPage, setPage, library,
   results, filters, detail, saveButton, progressPage, dialogShell
 } from './ui.mjs';
 import {Practice} from './practice.mjs';
@@ -20,7 +19,7 @@ const modal = document.querySelector('#dialog');
 const toast = document.querySelector('#toast');
 const courses = new Map(), cache = new Map();
 const ctx = {};
-const overlays=new Map(),writers=new Map();
+const writers=new Map();
 let data,store,locking=false;
 let practice, launchTap, notifyTimer, savedTop = 0;
 let stored = true;
@@ -54,39 +53,7 @@ function theme(style) {
 }
 system.addEventListener?.('change',()=>{if(get('schatz:preview:theme')==='system') theme('system');});
 
-async function update(next,changes,message) {
-  const {id}=ctx.course;
-  const merged=new Map(overlays.get(id).map(w=>[w.id,w]));
-  for(const row of changes) {
-    const {term,definition,query,...raw}=row;
-    merged.set(row.id,raw);
-  }
-  const words=[...merged.values()];
-  const course=changes.length?buildCourse(id,data,undefined,words):ctx.course;
-  if(changes.length) {
-    const ids=new Set(changes.map(w=>w.id));
-    if(next.session?.items.some(i=>ids.has(i.id))) next.session=null;
-    if(next.undo?.session.items.some(i=>ids.has(i.id))) delete next.undo;
-    if(next.classicMatch?.ids.some(i=>ids.has(i))) delete next.classicMatch;
-  }
-  await writers.get(id)(next,changes.length?words:undefined);
-  courses.set(id,course);
-  overlays.set(id,words);
-  if(ctx.course.id!==id) return;
-  ctx.course=course;
-  closeDialog();
-  if(ctx.view==='topic'||ctx.view==='set') {
-    ctx.topic=course.byTopic.get(ctx.topic.id);
-    if (!ctx.topic || (ctx.view==='set'&&!ctx.topic.sets[ctx.setIndex])) {
-      location.hash='#words/'+id;
-      return;
-    }
-  }
-  if(!course.byTopic.has(ctx.category)) ctx.category='';
-  render();
-  notify(message);
-}
-const manage=personal({ctx,modal,showDialog,closeDialog,update,theme,get});
+const showSettings=createSettings({ctx,modal,showDialog,get});
 
 function closeDialog() {
   if (modal.open) modal.close();
@@ -154,7 +121,7 @@ function follow(event) {
     route();
   } else if(link.matches('.topic,.set-row,.unit-nav .link')) {
     event.preventDefault();
-    history.replaceState({...history.state,top:window.scrollY,expanded:ctx.allTopics},'');
+    history.replaceState({...history.state,top:window.scrollY},'');
     history.pushState({parent:location.hash},'',target);
     route();
   }
@@ -181,8 +148,7 @@ function route() {
   if ((view==='set' && !topic?.sets[setIndex]) || (view==='topic' && !topic)) view='missing';
   const filter=page==='saved'?'saved':Object.hasOwn(filters,param)?param:'all';
   const category=page==='category'?level:position;
-  const allTopics=history.state?.expanded ?? (ctx.allTopics && ctx.course?.id===id);
-  Object.assign(ctx,{view,course,stats,allTopics,topic,setIndex,moreOpen:false,filter,visible:40,query:'',filterOpen:false,collection:'',levelTag:'',groupTag:'',
+  Object.assign(ctx,{view,course,stats,topic,setIndex,moreOpen:false,filter,visible:40,query:'',
     category:course.byTopic.has(category)?category:''});
   put('schatz:preview:course',id);
   if (!location.hash) history.replaceState(null,'',`#study/${id}`);
@@ -271,11 +237,10 @@ function bookmark(id) {
   if (!practice && ctx.view==='words' && ctx.filter==='saved') refreshWords();
   notify(existing<0?'Kelime kaydedildi':'Kaydedilenlerden kaldırıldı');
 }
-function updateFilter() {
+function searchWords(query) {
+  ctx.query=query;
   ctx.visible=40;
-  const url=`#words/${ctx.course.id}/${ctx.filter}${ctx.category?'/'+ctx.category:''}`;
-  history.replaceState(history.state,'',url);
-  render();
+  refreshWords();
 }
 function showScenery(action,index) {
   const preview=modal.querySelector('.scene-preview');
@@ -308,47 +273,37 @@ function click(event) {
       theme(style);break;
     }
     case 'close':closeDialog();break;
-    case 'all-topics':
-      ctx.allTopics=!ctx.allTopics;
-      document.querySelector('#topics').innerHTML=topicList(ctx,ctx.allTopics);
-      document.querySelector('[data-a="all-topics"]').focus({preventScroll:true});
-      break;
-    case 'general':return manage('settings','general');
+    case 'settings':return showSettings();
+    case 'general':return showSettings('general');
     case 'goal':
       showDialog(dialogShell('Günlük hedef',`
         <div class="goal-options">${[5,10,15,20,30,40].map(n=>`<button data-a="set-goal" data-id="${n}" aria-pressed="${n===stats.goal}">${n} kelime</button>`).join('')}</div><button class="link" data-a="general">Akıllı tekrar ve tema</button>`));break;
     case 'set-goal':stats.goal=Number(id);save();closeDialog();render();break;
     case 'progress':location.hash='#progress/'+course.id;break;
     case 'daily':return daily();
-    case 'manage':
-      closeDialog();
-      if(ctx.view==='words') render();
-      else location.hash='#words/'+course.id;
-      break;
     case 'drill':case 'corrections':case 'resume':return extraPractice(a,id);
     case 'setup':return choose(id,event);
-    case 'toggle-filters':
-      ctx.filterOpen=!ctx.filterOpen;
-      document.getElementById('filter-panel').hidden=!ctx.filterOpen;
-      el.setAttribute('aria-expanded',String(ctx.filterOpen));
+    case 'clear-search': {
+      const input=document.getElementById('search');
+      input.value='';
+      searchWords('');
+      input.focus();
       break;
-    case 'filter':ctx.filterOpen=false;ctx.filter=id;updateFilter();break;
-    case 'clear':ctx.filterOpen=false;ctx.levelTag=ctx.groupTag=ctx.collection='';ctx.filter='all';ctx.category='';ctx.query='';updateFilter();break;
+    }
     case 'more':ctx.visible+=40;refreshWords();break;
     case 'word':showDialog(detail(ctx,course.all.find(w=>w.id===id)));break;
     case 'reload':location.reload();break;
-    default:return manage(a,id);
   }
 }
 function change({target}) {
-  if(target.id==='mode-setting') return manage('settings',target.value);
+  if(target.id==='mode-setting') return showSettings(target.value);
   if(target.dataset.pref) {
     const mode=document.getElementById('mode-setting').value;
     const field=target.dataset.pref;
     const value=field==='limit'?(target.value==='all'?'all':Number(target.value)):target.value==='true';
     setPreference(mode,field,value);
     render();
-    return manage('settings',mode);
+    return showSettings(mode);
   }
   if(target.closest('#general-settings')) {
     const byId=id=>document.getElementById(id);
@@ -364,10 +319,6 @@ function change({target}) {
     save();
     theme(byId('style').value);
     return;
-  }
-  switch (target.id) {
-    case 'levelTag':case 'groupTag':case 'collection':ctx[target.id]=target.value;updateFilter();break;
-    case 'category':ctx.category=target.value;updateFilter();break;
   }
 }
 function keydown(e) {
@@ -395,7 +346,7 @@ document.addEventListener('click',click);
 document.addEventListener('change',change);
 document.addEventListener('keydown',keydown);
 document.addEventListener('input',e=>{
-  if (e.target.id==='search') {ctx.query=e.target.value;ctx.visible=40;refreshWords();}
+  if (e.target.id==='search') searchWords(e.target.value);
 });
 modal.addEventListener('click',e=>{
   if (e.target!==modal) return;
@@ -427,7 +378,6 @@ try {
       }
     }
     writers.set(id,writer(store,id,stats));
-    overlays.set(id,words);
     courses.set(id,words.length?buildCourse(id,data,undefined,words):course);
     cache.set(id,stats);
   }

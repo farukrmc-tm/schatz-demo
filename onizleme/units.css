@@ -61,38 +61,38 @@
 @keyframes ill-scan{0%,100%{transform:none}30%{transform:translate(-8px,-6px)}65%{transform:translate(3px,-9px)}}
 @keyframes ill-rise{0%{transform:translateY(4px);opacity:0}22%,56%{opacity:1}100%{transform:translateY(-27px);opacity:0}}
 
-/* The illustrated layer belongs to the whole set grid. Keep links and meters
-   above it, and crop only scenery (never the focus rings of the links). */
+/* The same panorama frames both the set grid and its vocabulary.
+   Crop scenery only, never focus rings or controls. */
 .main[data-view=topic] .sets{
   --scene-height:clamp(120px,19.5cqi,210px);
   position:relative;isolation:isolate;
   padding-bottom:calc(var(--scene-height) - var(--overlap,0px))
 }
-.sets .unit-land{
+:is(.sets,.word-scene) .unit-land{
   --distance:var(--shade);--disc:#ffce72;--mist:#fffefa;--water:#8ad7ed;--bank:#9bdcbe;--shelf:#f5d9c2;
   position:absolute;inset:-12px -12px 0;z-index:-1;pointer-events:none;
   overflow:hidden;border-radius:24px;
-  background:linear-gradient(180deg,var(--bg) 0%,transparent 42%),
+  background:linear-gradient(180deg,var(--sky-fade,var(--bg)) 0%,transparent 42%),
     linear-gradient(to top,color-mix(in srgb,var(--horizon) 66%,var(--bg)),transparent var(--scene-height)),
     color-mix(in srgb,var(--air) 58%,var(--bg))
 }
-.sets .unit-land.night{--bank:#8177bb}
-.sets .unit-land svg{
+:is(.sets,.word-scene) .unit-land.night{--bank:#8177bb}
+:is(.sets,.word-scene) .unit-land svg{
   position:absolute;bottom:0;right:0;display:block;
   width:auto;height:var(--scene-height);max-width:none
 }
-.sets .unit-land .unit-foreground{stroke-width:2.55}
-.sets .unit-land .delay{animation-delay:-1.5s}
+:is(.sets,.word-scene) .unit-land .unit-foreground{stroke-width:2.55}
+:is(.sets,.word-scene) .unit-land .delay{animation-delay:-1.5s}
 .sets .unit-land~.set-row.new{background:color-mix(in srgb,var(--panel) 91%,transparent)}
 .sets .unit-land~.set-row:not(.complete):not(:hover){border-color:color-mix(in srgb,var(--line) 68%,var(--accent))}
-[data-theme=dark] .sets .unit-land{
+[data-theme=dark] :is(.sets,.word-scene) .unit-land{
   --distance:#736ba0;--mist:#bcb8de;--water:#427c9d;--bank:#4e787c;--shelf:#54435c;--disc:#ffe8af;
-  background:linear-gradient(180deg,var(--bg),transparent 55%),
+  background:linear-gradient(180deg,var(--sky-fade,var(--bg)),transparent 55%),
     linear-gradient(to top,color-mix(in srgb,var(--horizon) 16%,var(--panel)),transparent var(--scene-height)),
     color-mix(in srgb,var(--air) 20%,var(--panel))
 }
-[data-theme=dark] .sets .unit-land.night{--bank:#44537d;--distance:#665b96}
-[data-theme=dark] .sets .unit-land svg{filter:brightness(.9) saturate(.92)}
+[data-theme=dark] :is(.sets,.word-scene) .unit-land.night{--bank:#44537d;--distance:#665b96}
+[data-theme=dark] :is(.sets,.word-scene) .unit-land svg{filter:brightness(.9) saturate(.92)}
 @container (max-width:39rem){
   .sets .unit-land{inset:-8px -8px 0;border-radius:20px}
   .main[data-view=topic] .sets{--scene-height:clamp(110px,33cqi,151px)}
@@ -107,3 +107,25 @@
   .sets:has(>a:nth-of-type(3n+1):last-child){--overlap:50px}
 }
 
+
+/* Keep the illustration in view before the first word, including on long lists.
+   The last 350 of the SVG's 960 units contain the subject. */
+.library{container-type:inline-size}
+.word-scene{
+  --scene-height:clamp(72px,23cqi,170px);
+  --sky-fade:color-mix(in srgb,var(--bg) 50%,transparent);
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;
+  min-height:calc(var(--scene-height) + 10px);gap:6px;margin-bottom:16px;
+  padding:18px calc(var(--scene-height) * 2.1) 18px clamp(16px,3cqi,28px)
+}
+.word-scene .unit-land{inset:0;border-radius:18px}
+.word-scene .unit-land svg{
+  -webkit-mask-image:linear-gradient(to right,transparent 48%,black 63%);
+  mask-image:linear-gradient(to right,transparent 48%,black 63%)
+}
+.word-scene h1{font:680 clamp(1.2rem,3.4cqi,1.75rem)/1.2 var(--display);letter-spacing:-.025em;color:var(--card-ink);text-wrap:balance}
+.word-scene>span{font-size:.9375rem;font-weight:540;color:var(--card-ink)}
+@container (max-width:21rem){
+  .word-scene{padding:14px 14px 48px;gap:8px}
+  .word-scene>span{max-width:45%}
+}
