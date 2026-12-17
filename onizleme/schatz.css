@@ -529,12 +529,11 @@ kbd{font:680 .9375rem/1 DM,system-ui;flex:none;text-align:center;color:var(--acc
 .match .tile{font-size:clamp(1rem,2.3vw,1.25rem);padding:10px 8px}
 .match .tile.long{font-size:clamp(.9375rem,2vw,1.0625rem)}
 .match .tile.very-long{font-size:.875rem}
-.match .tile .card-word{--marker-ink:color-mix(in srgb,var(--card-marker) 64%,transparent)}
+.match .tile:not(.matched,.wrong) .card-word{background:none}
 .match .tile[aria-pressed=true]:not(.matched,.wrong){
   --edge:var(--accent);border-color:var(--edge);background:var(--tint);
   box-shadow:1px 1px 0 var(--edge),inset 0 0 0 1px var(--edge);transform:translate(1px,2px)
 }
-.match .tile[aria-pressed=true] .card-word{--marker-ink:var(--card-marker)}
 .test .options button.correct,.match .tile.matched{--edge:var(--success)}
 .test .options button.wrong,.match .tile.wrong{--edge:var(--error)}
 .match .tile:is(.matched,.wrong) .card-word{--marker-ink:color-mix(in srgb,var(--edge) 28%,transparent)}
