@@ -79,8 +79,20 @@ small{font-size:.875rem;color:var(--muted);font-weight:450}
 .site{background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .site-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
 .brand{min-width:0;width:120px;min-height:44px}
-.brand img{display:block;width:100%;height:auto}
-[data-theme="dark"] .brand img{background:white;border-radius:10px;padding:2px 5px}
+.wordmark{display:block;position:relative;width:100%}
+.wordmark img{display:block;width:100%;height:auto}
+[data-theme="dark"] .wordmark{background:white;border-radius:8px;box-shadow:0 0 0 2px white}
+/* Split in the transparent gap between the tricolor underline and the A.
+   Both layers scale with the original artwork, including its thin strokes. */
+@supports (mask-image:url("")) or (-webkit-mask-image:url("")){
+  .wordmark img{clip-path:inset(0 47.3% 0 0)}
+  .wordmark::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:var(--brand);clip-path:inset(0 0 0 52.7%);
+    -webkit-mask:url("assets/schatz-logo.png") center/100% 100% no-repeat;
+    mask:url("assets/schatz-logo.png") center/100% 100% no-repeat
+  }
+}
 .navigation{display:flex;align-self:stretch;gap:32px}
 .navigation a{position:relative;color:var(--muted);height:100%;font-size:15px;font-weight:580;letter-spacing:-.016em}
 .navigation a[aria-current]{color:var(--accent);font-weight:700}

@@ -45,7 +45,7 @@ export function shell({course,stats,view,category,filter}, content) {
   const topic=view==='words' && course.byTopic.get(category);
   const wordTitle=filter && filter!=='all'?filters[filter]:'Kelimeler';
   return `<header class="site"><div class="wrap site-row">
-    <a class="brand" href="#study/${course.id}"><img width="120" height="52" alt="Schatz" src="assets/schatz-logo.png"></a>
+    <a class="brand" href="#study/${course.id}"><span class="wordmark"><img width="120" height="52" alt="Schatz" src="assets/schatz-logo.png"></span></a>
     ${nav(current,course.id)}
     <div class="tools">
       <a href="#progress/${course.id}" class="streak" aria-label="${days} günlük seri">${icon('calendar',18)}${days} gün</a>
