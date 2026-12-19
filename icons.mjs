@@ -4,32 +4,21 @@ const paths = {
   chart:'M4 20v-7M12 20V5M20 20V9',
   moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
   sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
-  flame:'M12 22a8 8 0 0 1-8-8c0-4 3-7 3-7s0 3 2 4C8 6 13 5 12 2c6 4 8 9 8 12a8 8 0 0 1-8 8Zm0 0c-4-1-3-6 0-8 3 3 4 6 0 8Z',
+  calendar:'M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4',
   save:'M7 3h10a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2Z',
   right:'M4 12h16m-7-7 7 7-7 7', left:'M20 12H4m7 7-7-7 7-7', next:'m9 5 7 7-7 7',
   down:'m6 9 6 6 6-6', close:'M6 6l12 12M6 18 18 6', check:'m5 12 4 4L20 5',
   pencil:'m4 15 11-11 5 5L9 20l-6 1ZM13 6l5 5M15 4l1.5-1.5a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L20 9',
-  cards:'M7 8V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-2M4 8h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z',
+  cards:'m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
   test:'M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 3h8v4H8zM8 14l3 3 5-6',
-  match:'M3 3h7v7H3zM14 14h7v7h-7zM14 6h7m-3-3 3 3-3 3M10 18H3m3-3-3 3 3 3',
+  match:'M3 6h2c7 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2c3 0 4-2 5-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3',
   race:'M13 2 4 14h7l-1 8 10-13h-8z',
   search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 6 6',
   repeat:'M20 10a8 8 0 0 0-14-4L3 9M3 4v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5',
-  star:'M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z',
   time:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',
-  shuffle:'M3 6h2c7 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2c3 0 4-2 5-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3',
-  school:'m2 9 10-5 10 5-10 5ZM6 11v6q6 4 12 0v-6m4-2v7',
-  college:'m2 8 10-5 10 5ZM5 11v7m5-7v7m4-7v7m5-7v7M3 21h18',
-  flask:'M9 3h6M10 3v7L4 19a1.5 1.5 0 0 0 1.5 2h13a1.5 1.5 0 0 0 1.5-2l-6-9V3M7 15h10',
-  leaf:'M3 14C3 3 14 8 21 3c0 8-1 17-11 17a7 7 0 0 1-7-6Zm-1 8 12-12',
-  heart:'M20.5 5.5a5.1 5.1 0 0 0-7.3 0L12 7l-1.3-1.5A5.25 5.25 0 0 0 3 13l9 8 9-8a5.4 5.4 0 0 0-.5-7.5Z',
-  health:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
-  globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
-  people:'M15 9a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a7 7 0 1 1 14 0M18 5q5 3 0 7m1 3q3 2 3 6',
   play:'M6 3v18l14-9Z',pause:'M8 5v14M16 5v14',target:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
-  trophy:'M6 3h12v6c0 9-12 9-12 0ZM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 16v5M8 21h8',
   filter:'M3 7h4m5 0h9M3 17h9m5 0h4M7 7a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0Zm5 10a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0Z'
 };
 export function icon(name, size=20) {
-  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name] || paths.book}"/></svg>`;
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name] || paths.book}"/></svg>`;
 }

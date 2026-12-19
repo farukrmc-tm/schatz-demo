@@ -41,8 +41,10 @@ const key = text => text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').tri
 export function buildQuestion(type, target, all, reversed = false, choiceCount = 4) {
   const [front, back] = reversed ? ['definition', 'term'] : ['term', 'definition'];
   const seen = new Set([key(target[back])]);
+  const prompt=key(target[front]);
+  for(const c of all) if(c[back] && key(c[front])===prompt) seen.add(key(c[back]));
   const distractors = all.filter(c => {
-    if (c.id === target.id || key(c[front]) === key(target[front]) || seen.has(key(c[back]))) return false;
+    if (!c[front] || !c[back] || c.id === target.id || seen.has(key(c[back]))) return false;
     seen.add(key(c[back]));
     return true;
   });
@@ -72,6 +74,13 @@ export function makeBoard(allCards, limit = 6) {
     definitions.add(key(c.definition));
     picked.push(c);
     if (picked.length === limit) break;
+  }
+  // A single ambiguous entry can block two compatible pairs on a small board.
+  if (picked.length===1 && limit>1) {
+    const [first]=picked;
+    const a=allCards.find(c=>key(c.term)!==key(first.term));
+    const b=allCards.find(c=>key(c.definition)!==key(first.definition));
+    if (a && b) picked.splice(0,1,a,b);
   }
   const tiles = [];
   picked.forEach((c, i) => {
@@ -112,20 +121,4 @@ export function selectTile(board, i) {
 export function fallDuration(score, question) {
   const length = Math.max(question.prompt.length, ...question.options.map(o => o.text.length));
   return Math.max(4800, 9700 - score * 420) + Math.min(5000, Math.max(0, length - 18) * 80);
-}
-export function burst(field) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !field.animate) return;
-  const colors = ['#FFB454', '#FF7B66', '#5D50DF', '#29BD94'];
-  for (let i = 0; i < 12; i++) {
-    const p = document.createElement('i');
-    p.className = 'particle';
-    p.style.background = colors[i % colors.length];
-    field.appendChild(p);
-    const angle = (i / 12) * Math.PI * 2;
-    const distance = 60 + Math.random() * 40;
-    const dx = Math.cos(angle) * distance, dy = Math.sin(angle) * distance;
-    p.animate([{transform:'translate(0,0)', opacity:1},
-      {transform:`translate(${dx}px,${dy}px) scale(.4)`, opacity:0}],
-      {duration:600, easing:'cubic-bezier(.22,1,.36,1)'}).onfinish = () => p.remove();
-  }
 }
