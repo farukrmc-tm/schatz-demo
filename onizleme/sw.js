@@ -1,6 +1,6 @@
 // Bump the version with the app shell. Do not touch unrelated caches or study records.
 const prefix = 'schatz-2:' + self.registration.scope + ':';
-const cacheName = prefix + '20261218.1';
+const cacheName = prefix + '20261220.2';
 const files = [
   'index.html','manifest.webmanifest','schatz.css','schatz.mjs','data.json','levels.mjs','a1.mjs','a2.mjs','b1plus.mjs','b2.mjs',
   'scenery.mjs','miniatures.mjs','illustrations.mjs','panoramas.mjs','units.css','journey.mjs','journey.css',
@@ -8,7 +8,7 @@ const files = [
   'personal.mjs','session.mjs','assets/OFL.txt','vendor/ts-fsrs.LICENSE.txt','vendor/studydeck.LICENSE.txt',
   'vocab.mjs','store.mjs','learning.mjs',
   'german.mjs','assets/grandstander.woff2','assets/Grandstander.OFL.txt',
-  'assets/mark.svg','assets/dm-sans-latin-wght-normal.woff2',
+  'assets/mark.svg','assets/schatz-logo.png','assets/dm-sans-latin-wght-normal.woff2',
   'assets/dm-sans-latin-ext-wght-normal.woff2'
 ];
 const assets = new Set(files.map(path => new URL(path,self.registration.scope).href));
